@@ -248,7 +248,7 @@ Her prompt kümesinin kabul kriterleri (`AC-x.y`) nasıl doğrulanacağını bel
 ## 12. Git kuralları
 
 - Ana dal `main`'dir.
-- Push işlemini yalnızca öğrenci yapar. Commit, öğrencinin talimatıyla (prompt günlüğü G-011) her prompt bitip doğrulandıktan sonra yapay zekâ aracı tarafından öğrencinin git kimliğiyle atılır; araç kendiliğinden push yapmaz.
+- Commit ve push, öğrencinin talimatıyla (prompt günlüğü G-011, G-012) her prompt bitip doğrulandıktan sonra yapay zekâ aracı tarafından öğrencinin git kimliğiyle yapılır. Zorla push yapılmaz; geçmiş yeniden yazılmaz.
 - Commit mesajı biçimi: `<tür>(<modül>): <özet>`. Türler: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`. Örnek: `feat(auth): giriş, kayıt ve şifre sıfırlama ekranları (P-3.5)`.
 - Kod üreten her commit mesajının sonunda ilgili promptun numarası yazılır. Her prompt ayrı commit olur. Böylece commit geçmişinden prompta, prompttan gereksinime gidilebilir.
 - Doküman değişikliği ile ona bağlı kod değişikliği aynı commit'te ya da doküman önce olacak şekilde gönderilir.

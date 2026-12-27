@@ -141,3 +141,13 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karar** | Her prompt bitip doğrulandıktan sonra commit'i yapay zekâ aracı, öğrencinin git kimliğiyle ve araç imzası olmadan atar; her prompt yine ayrı commit'tir. Push'u yalnızca öğrenci yapar. Commit tarihleri gerçek tarihlerdir. İkinci öncelikli (Ö2) promptlar ancak süre kalırsa uygulanır. |
 | **Not** | 9–27 Aralık arasında yazılan dokümanlar ile P-1.1 ve P-1.2'nin kodu bu tarihe kadar commit edilmemişti; ilk üç commit (dokümanlar, P-1.1, P-1.2) bu kayıtla birlikte aynı gün atıldı. Her adımın gerçek tarihi bu günlükte yazar. |
 | **Doküman değişikliği** | `CLAUDE.md`, `docs/03` Bölüm 12 ve `docs/prompts/README.md` (Bölüm 1, 3, 4): commit kuralı bu karara göre güncellendi. |
+
+### G-012 — Çalışma düzeni: push
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Planlama |
+| **Komut (özet)** | Öğrenci, push işleminin de yapay zekâ aracı tarafından kendi adına yapılmasını istedi. |
+| **Karar** | G-011'deki "push'u yalnızca öğrenci yapar" kararı değişti: her promptun commit'inden sonra araç `main` dalını GitHub'a gönderir. Gönderim öğrencinin git kimliği ve bilgisayarında kayıtlı GitHub hesabıyla yapılır; araç imzası eklenmez. Zorla push yapılmaz, geçmiş yeniden yazılmaz. |
+| **Doküman değişikliği** | `CLAUDE.md`, `docs/03` Bölüm 12 ve `docs/prompts/README.md` Bölüm 4. |

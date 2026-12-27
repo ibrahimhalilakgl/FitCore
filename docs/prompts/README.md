@@ -79,8 +79,8 @@ Proje: "YeniFit – Spor Salonu ve Kişisel Antrenör (PT) Yönetim Sistemi".
 - Otomatik doğrulanabilen her kabul kriteri için test yaz; test adının başına kriter
   kodunu koy:  test('AC-6.1 30 günlük üyelik 30. günün sonunda biter', ...)
 - flutter analyze uyarısız, flutter test yeşil olmalı.
-- Yalnızca istenen dosyaları üret; mevcut davranışı bozma. Öğrenci istemedikçe commit atma;
-  push yapma.
+- Yalnızca istenen dosyaları üret; mevcut davranışı bozma. Öğrenci istemedikçe commit atma
+  ve push yapma.
 - İşin sonunda ne yaptığını ve neden öyle yaptığını sade bir dille anlat; geçmeyen testi,
   çalıştıramadığın adımı ve dokümandan saptığın yeri açıkça yaz.
 ```

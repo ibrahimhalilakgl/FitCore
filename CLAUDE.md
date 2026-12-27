@@ -40,8 +40,8 @@ YeniFit – Spor Salonu ve Kişisel Antrenör (PT) Yönetim Sistemi. Flutter + F
 
 ## Git
 
-- Push işlemini yalnızca öğrenci yapar; yapay zekâ aracı push yapmaz.
-- Commit, öğrencinin talimatıyla (prompt günlüğü G-011) her prompt bitip doğrulandıktan sonra yapay zekâ aracı tarafından öğrencinin git kimliğiyle atılır. Öğrenci bu talimatı geri alırsa commit de atılmaz.
+- Commit ve push, öğrencinin talimatıyla (prompt günlüğü G-011, G-012) her prompt bitip doğrulandıktan sonra yapay zekâ aracı tarafından öğrencinin git kimliğiyle yapılır. Öğrenci bu talimatı geri alırsa commit ve push yapılmaz.
+- Zorla push (`--force`) yapılmaz; geçmiş yeniden yazılmaz.
 - Commit mesajına ve PR açıklamasına araç imzası ya da `Co-Authored-By` satırı eklenmez.
 - Her prompt ayrı commit olur. Commit mesajı biçimi: `<tür>(<modül>): <özet> (P-x.y)`. Örnek: `feat(membership): üyelik hesapları ve testleri (P-6.1)`. Ayrıntı: `docs/03-technical-architecture.md`, Bölüm 12.
 - Servis hesabı anahtarı, şifre ve benzeri gizli değerler depoya girmez.
