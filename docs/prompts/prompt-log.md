@@ -177,3 +177,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 45 testin tamamı geçti (bu promptta eklenen 9 test: AC-1.6, AC-1.7, AC-1.8, AC-1.9 ve AC-1.16). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/01-project-setup.md`: AC-1.16 eklendi. Prompt dokuz doğrulayıcı istiyordu, kabul kriterleri ise yalnızca dördünü kapsıyordu; kalanların testleri bir kritere bağlansın diye eklendi. Kümenin kabul kriteri sayısı 15'ten 16'ya çıktı. |
+
+### G-015 — Ortak bileşenler (P-1.5)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-1.5 (`docs/prompts/01-project-setup.md`) |
+| **Verilen komut** | "Kümenin kalanını uygula" (küme 01, sıradaki prompt). |
+| **Çıktı** | `lib/widgets/` altında 18 bileşen, her biri kendi dosyasında: `AsyncValueView`, `LoadingView`, `ErrorState`, `EmptyState`, `PermissionGate`, `AppTextField`, `AppDropdown`, `AppDateField`, `PrimaryButton`, `SecondaryButton`, `StatusChip`, `StatCard`, `SectionHeader`, `InfoBanner`, `UserAvatar`, `SearchField`, `FilterChipsBar`, `ConfirmDialog`. Testler: `test/widget/test_app.dart` (ortak sarmalayıcı), `test/widget/common/` altında beş test dosyası. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 68 testin tamamı geçti (bu promptta eklenen 23 widget testi: AC-1.12 için 6, AC-1.13 için 3, AC-1.17 için 14). |
+| **Tasarım notları** | `PermissionGate` şimdilik boş küme döndüren `temporaryPermissionsProvider`'ı okur; gerçek `permissionsProvider` P-3.2'de bağlanacak. `AsyncValueView`, veri varken yenileme sürüyorsa eski veriyi ekranda tutar; hata mesajını `mapFailure` ile üretir. `ConfirmDialog` neden alanı da gösterebilir (`showWithReason`); `docs/05` Bölüm 9'daki "neden gerektiren işlem" kuralı için. Elle denenecekler (bileşenlerin gerçek ekrandaki görünümü, 360 dp genişlik ve büyük yazı ölçeği) bileşenler ekranlarda kullanıldığında denenecek. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/01-project-setup.md`: AC-1.17 eklendi. Prompt `EmptyState`, `ErrorState` ve `StatusChip` testlerini istiyordu ama bunları karşılayan bir kabul kriteri yoktu. Kümenin kabul kriteri sayısı 17 oldu. |

@@ -139,6 +139,7 @@ PermissionGate testlerini yaz.
 - **AC-1.14** Tema, sekiz hazır rengin her biriyle açık ve koyu modda üretilir. — birim testi
 - **AC-1.15** Depoda servis hesabı anahtarı ya da şifre yoktur. — elle
 - **AC-1.16** `requiredField`, `confirmPassword`, `fullName`, `numberRange`, `maxLength` ve `minLength` doğrulayıcıları geçerli değerde null, geçersiz değerde `docs/05` Bölüm 6'daki mesajı döndürür. — birim testi
+- **AC-1.17** `EmptyState` başlık, açıklama ve işlem düğmesini; `ErrorState` mesajı ve "Yeniden dene" düğmesini gösterir ve düğmeler geri çağrıyı tetikler; `StatusChip` metnini anlamına karşılık gelen renkle gösterir. — widget testi
 
 ## Kapsam Dışı
 
