@@ -1,0 +1,143 @@
+# Prompt Günlüğü
+
+Bu dosya, proje boyunca yapay zekâya hangi aşamada hangi komutun verildiğini ve sonucunda ne üretildiğini kayıt altında tutar.
+
+- **Kullanılan araç:** Claude Code (model: Claude Fable 5.2)
+- **Analiz ve dokümantasyon aşaması:** Komutlar sohbet içinde verilir; buraya özetlenerek yazılır.
+- **Kod üretim aşaması:** Komut, `docs/prompts/` altındaki ilgili dokümanın kendisidir; buraya dokümanın adı yazılır.
+
+Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üretilen çıktı, inceleme sonucu ve yapılan düzeltmeler.
+
+## Kayıtlar
+
+### G-001 — Ödev duyurusunun analizi
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-09 |
+| **Aşama** | Analiz |
+| **Komut (özet)** | Dersin proje duyurusu verildi; incelenmesi ve projenin nasıl yapılacağının değerlendirilmesi istendi. |
+| **Girdi** | Proje duyurusu |
+| **Çıktı** | Zorunlu kriterlerin özeti; teknoloji (Flutter + Firebase) ve süreç önerisi |
+| **Sonuç** | Öneri kabul edildi. |
+
+### G-002 — Proje tanımı ve kapsam taslağı
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-09 |
+| **Aşama** | Analiz |
+| **Komut (özet)** | Proje adı, açıklaması ve GitHub deposu verildi. |
+| **Girdi** | Proje adı ve açıklaması |
+| **Çıktı** | Depo yerel klasöre klonlandı. 4 rol, 20 koleksiyon ve 28 ekranlık kapsam taslağı önerildi. |
+| **Sonuç** | Kapsam taslağına itiraz gelmedi; roller için karar yapay zekânın önerisine bırakıldı (bkz. G-003). |
+
+### G-003 — Rollerin belirlenmesi ve genel bakış dokümanı
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-09 |
+| **Aşama** | Analiz |
+| **Komut (özet)** | Rollerin yapay zekânın önerisine göre belirlenmesi istendi; PDD'nin ne olduğu ve nasıl ilerleneceği soruldu. |
+| **Girdi** | G-002'deki kapsam taslağı |
+| **Çıktı** | `docs/01-project-overview.md` (taslak), `docs/prompts/prompt-log.md` |
+| **Sonuç** | Öğrenci incelemesi bekleniyor. Yapay zekânın önerisiyle alınan kararlar: 4 rol (admin, resepsiyon, antrenör, üye); gerçek ödeme entegrasyonu yok; tek salon; hedef platform Android; Cloud Functions kullanılmıyor. |
+
+### G-004 — Kapsam değişikliği: çok salonlu yapı
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-09 |
+| **Aşama** | Analiz |
+| **Komut (özet)** | Sistemin salonlar tarafından özelleştirilebilir olması; rollere "salon" eklenmesi; salonların yeni kullanıcılara üyelik verebilmesi; giriş-çıkış takibi, üyelik kontrolü ve kalan üyelik süresi özelliklerinin eklenmesi istendi. Dokümanlar yazılmadan önce kapsamın kesinleştirilmesi istendi. |
+| **Girdi** | `docs/01-project-overview.md` (sürüm 0.1) |
+| **Çıktı** | Çok salonlu yapıya göre revize edilmiş kapsam önerisi (sohbet içinde) |
+| **Sonuç** | Onaylandı (bkz. G-005). Sürüm 0.1'deki "tek salon" varsayımı geçersiz oldu. |
+
+### G-005 — Kapsam onayı ve PDD dokümanlarının üretilmesi
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-09 |
+| **Aşama** | Dokümantasyon |
+| **Komut (özet)** | Revize kapsam onaylandı. Resepsiyon rolüne gerek kalmadığı belirtildi; her rolün işlerinin boş kalmayacak biçimde tanımlanması ve gereken dokümanların hazırlanması istendi. Ayrıca iki çalışma kuralı verildi: commit ve push işlemlerini yalnızca öğrenci yapar ve commit'lere araç imzası eklenmez; proje tek seferde değil, 2-3 haftaya yayılarak adım adım geliştirilir. |
+| **Girdi** | G-004'teki kapsam önerisi; ödev duyurusu |
+| **Çıktı** | `docs/01` (sürüm 0.2) ve `02`–`06`; `docs/modules/` altında 11 modül dokümanı; `docs/prompts/` altında kılavuz (`README.md`) ve 14 prompt dokümanı (`00`–`13`); `CLAUDE.md`; `README.md` |
+| **Doğrulama** | Dokümanlar arası tutarlılık bir betikle denetlendi: 106 fonksiyonel gereksinim, 10 fonksiyonel olmayan gereksinim, 43 ekran, 37 yetki kodu, 24 koleksiyon, 132 iş kuralı, 155 test senaryosu, 25 kural testi. Tanımsız kimliğe ya da olmayan dosyaya atıf bulunmadı. Denetimde S25 ekranının hiçbir gereksinime bağlı olmadığı görüldü ve FR-APT-16 eklendi. |
+| **Sonuç** | Öğrenci incelemesi bekleniyor. Henüz kod üretilmedi. |
+| **Yapay zekânın önerisiyle alınan kararlar** | Mimari kararlar K-01 – K-10 (`03`, Bölüm 13); yetkilerin `roles` koleksiyonunda tutulup hem uygulama hem Security Rules tarafından okunması; QR kodla giriş-çıkış; kullanıcının tek salona bağlı olması; görsel yüklemenin kapsam dışı bırakılması (Cloud Storage ücretli plan gerektiriyor); gereksinimlerin P1 ve P2 olarak önceliklendirilmesi. |
+
+### G-006 — Prompt dokümanlarının dersin örnek projesine göre yeniden düzenlenmesi
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-20 |
+| **Aşama** | Dokümantasyon |
+| **Komut (özet)** | Dersin öğretim elemanının paylaştığı örnek PDD projesi (öğrenci otomasyonu) verildi. İncelenmesi, kendi dokümanlarımızın buna göre eksiksiz hâle getirilmesi ve yapılan her şeyin anlatılması istendi. |
+| **Girdi** | Örnek projenin `prompts/` klasörü, `README.md` dosyası ve kod ile testlerindeki prompt ve kabul kriteri izleri; mevcut `docs/` |
+| **Örnekten alınan biçim** | Her prompt dosyasında Amaç, Bağlam, Promptlar (`P-x.y`, kopyala-yapıştır hazır metinler), Kabul Kriterleri (`AC-x.y`), Kapsam Dışı, Çıktılar. Tüm promptlara eklenen genel kurallar. Prompt ↔ dosya ↔ test izlenebilirlik tablosu. Kod dosyalarının ilk satırında prompt numarası; test adlarının başında kabul kriteri kodu. |
+| **Çıktı** | `docs/prompts/README.md` (sürüm 0.2) baştan yazıldı. 14 prompt kümesi örnekteki biçimle baştan yazıldı: 85 prompt (9'u ikinci öncelik), 192 kabul kriteri. Prompt dosyaları `00`–`13` yerine `01`–`14` olarak numaralandı. `CLAUDE.md` ve `README.md` baştan yazıldı. `docs/01` (0.3), `docs/03` (0.2), `docs/05` ve `modules/auth.md` güncellendi. |
+| **Değişen adlandırmalar** | Günlük kayıt numaraları `P-nnn` yerine `G-nnn` oldu, çünkü `P-x.y` artık prompt numarasıdır. Öncelik etiketleri P1 ve P2 yerine Ö1 ve Ö2 oldu (G-005 kaydındaki "P1 ve P2" ifadesi o günkü adlandırmadır). |
+| **Doğrulama** | Betikle denetlendi: her kümede altı başlık var; prompt ve kabul kriteri numaraları sıralı; her promptun bir metin bloğu var; her kabul kriterinde doğrulama türü yazıyor (84 birim testi, 21 widget testi, 13 kural testi, 76 elle, 2 komut); 132 iş kuralının tamamı en az bir promptta geçiyor; tanımsız gereksinim, ekran, kural, yetki ya da dosyaya atıf yok. |
+| **Sonuç** | Öğrenci incelemesi bekleniyor. Henüz kod üretilmedi. Geliştirme ortamı (Flutter, Android Studio, Firebase CLI) henüz kurulu değil. |
+
+### G-007 — Geliştirme ortamının kurulması
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-20 |
+| **Aşama** | Ortam kurulumu |
+| **Komut (özet)** | Geliştirmeye başlanabilmesi için gerekli kurulumların yapay zekâ tarafından yapılması istendi. |
+| **Yapılanlar** | Flutter 3.50.3 indirildi (sağlama toplamı resmî değerle doğrulandı) ve kuruldu. Android SDK komut satırı araçları, platform 36, build-tools 36.0.0, emülatör, Android 16 sistem imajı ve NDK 28.2 kuruldu; SDK lisansları kabul edildi. `YeniFit_Pixel_8` sanal cihazı oluşturuldu. Firebase CLI 15.40.0 ve FlutterFire CLI 1.5.0 kuruldu. Kullanıcı ortam değişkenleri (`ANDROID_HOME`, `PATH`) ayarlandı. Flutter ve Dart kullanım verisi gönderimi kapatıldı. |
+| **Doğrulama** | `flutter doctor`: Flutter, Android araç zinciri ve lisanslar sorunsuz. Geçici bir deneme uygulaması derlendi, sanal cihaza kuruldu ve açıldığı ekran görüntüsüyle doğrulandı; sonra deneme uygulaması ve indirme dosyaları silindi. İlk derleme NDK eksikliğinden başarısız oldu; NDK elle kurulduktan sonra başarılı oldu. |
+| **Kalan** | `firebase login`, Firebase projesinin oluşturulması, Authentication ve Firestore'un açılması (öğrencinin Google hesabı gerekir). |
+| **Doküman değişikliği** | `docs/03` Bölüm 10'a kurulan sürümler eklendi; `docs/prompts/01-project-setup.md` ön koşulları güncellendi. Depoya kod eklenmedi. |
+
+### G-008 — Flutter projesinin oluşturulması (P-1.1)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-24 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-1.1 (`docs/prompts/01-project-setup.md`) |
+| **Verilen komut** | Öğrenci, dokümanların ödev duyurusundaki tüm istekleri karşılayıp karşılamadığını sordu ve buna göre başlanmasını istedi. Duyuru dokümanlarla madde madde karşılaştırıldı, tutarlılık betiği yeniden çalıştırıldı (sorun bulunmadı) ve sıradaki ilk prompt olan P-1.1 uygulandı. |
+| **Çıktı** | `flutter create` ile depo kökünde yalnızca Android platformlu "yenifit" projesi. Oluşturulan ya da düzenlenen dosyalar: `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `.gitignore`, `.metadata`, `lib/main.dart` (geçici giriş), `android/**` (uygulama kimliği `com.yenifit.app`, uygulama adı "YeniFit"). `docs/03` Bölüm 3'teki 26 `lib/` ve 3 `test/` klasörü `.gitkeep` dosyalarıyla açıldı. Şablonun sayaç örneği ve sayaç testi (`test/widget_test.dart`) kaldırıldı. `README.md`, `CLAUDE.md` ve `docs/` altındaki mevcut içerik `flutter create` tarafından değiştirilmedi (dosya özetleri karşılaştırıldı). |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `dart format`: değişiklik gerekmedi. `flutter test`: çalıştırıldı, test dosyası olmadığı için "test bulunamadı" sonucuyla bitti (bu promptun otomatik doğrulanan kabul kriteri yok; ilk testler P-1.4'te yazılır). `flutter build apk --debug`: başarılı (ilk derleme 670 sn). Üretilen APK'nın kimliği `com.yenifit.app`, adı "YeniFit", hedef SDK 36 olarak okundu. APK sanal cihaza kuruldu ve açıldığı ekran görüntüsüyle görüldü. Paket listesi `docs/03` Bölüm 9 ile betikle karşılaştırıldı: liste dışı ya da eksik paket yok. Elle işaretli kriterler (AC-1.3, AC-1.5) öğrencinin kontrolüne bırakıldı. |
+| **Sonuç** | Öğrenci incelemesi bekleniyor. |
+| **Doküman değişikliği** | `docs/03` (sürüm 0.3): kurulu Flutter sürümünde Material bileşenlerinin `material_ui` paketine taşındığı görüldü; paket Bölüm 9'a, içe aktarım kuralı Bölüm 8'e, karar K-11 olarak Bölüm 13'e eklendi; şablonun eklediği `cupertino_icons` paketinin kaldırıldığı Bölüm 9'a yazıldı; ilk derlemede Gradle'ın kurduğu Android platformları (34, 35) ve CMake 3.22.1 Bölüm 10'a eklendi. `docs/prompts/README.md` (sürüm 0.3): genel kurallara Material içe aktarım satırı eklendi; durum tablosu güncellendi. `docs/prompts/01-project-setup.md`: P-1.1'in `.gitignore` listesine `android/.kotlin/` eklendi (Kotlin derleyicisi derleme sırasında bu klasöre geçici dosya bırakıyor). |
+
+### G-009 — Sabitler ve hata türleri (P-1.2)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-1.2 (`docs/prompts/01-project-setup.md`) |
+| **Verilen komut** | Öğrenci teslim tarihinin 3 Ocak 2027 olarak belirlendiğini bildirdi ve geliştirmeye devam edilmesini istedi. Sıradaki prompt olan P-1.2 uygulandı. |
+| **Çıktı** | `lib/core/constants/collections.dart` (24 koleksiyon adı), `permissions.dart` (37 yetki kodu, dört grup, açıklamalar), `app_constants.dart` ("global" sabiti, sayfa boyutu, 81 il), `app_strings.dart` (ortak düğme, hata ve doğrulama metinleri); `lib/core/errors/app_failure.dart` (yedi hata türü), `failure_mapper.dart` (Firebase hatalarının çevrilmesi); `test/unit/core/constants_test.dart`, `test/unit/core/failure_mapper_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 20 testin tamamı geçti (AC-1.4: 5 test, AC-1.11: 15 test). AC-1.4 testleri beklenen adları elle yazılmış bir listeden değil, doğrudan `docs/04` Bölüm 3 ve `docs/06` Bölüm 4.1'deki tablolardan okur; doküman ile kod ayrışırsa test kırılır. İlk çalıştırmada iki sorun çıktı ve düzeltildi: testin dışında `expect` çağrısı ve gereksiz bir içe aktarım. |
+| **Sonuç** | Öğrenci incelemesi bekleniyor. |
+| **Doküman değişikliği** | `docs/prompts/01-project-setup.md`: AC-1.11, promptun istediği Firestore kodlarını (`permission-denied`, `unavailable`) da kapsayacak biçimde genişletildi; böylece bu çevirilerin testleri bir kabul kriterine bağlandı. |
+
+### G-010 — Firebase projesinin oluşturulması
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Ortam kurulumu |
+| **Komut (özet)** | Öğrenci Firebase konsolunu tarayıcıda açtı ve gereken ayarların yapay zekâ tarafından yapılmasını istedi. |
+| **Yapılanlar** | Öğrencinin gösterdiği adresteki proje başka bir uygulamaya ait olduğu için ona dokunulmadı; aynı hesapta YeniFit için ayrı bir proje oluşturuldu: "YeniFit", proje kimliği `yenifit-4b11b`, Spark (ücretsiz) plan. Proje oluşturulurken Gemini ve Google Analytics seçenekleri kapatıldı (kullanılmıyor). Authentication'da "E-posta/Şifre" yöntemi etkinleştirildi. Cloud Firestore veritabanı oluşturuldu: Standard sürüm, konum `europe-west3` (Frankfurt), üretim modu (başlangıç kuralı her isteği reddeder); zamanlanmış yedekleme ücretli plan istediği için açılmadı. |
+| **Doğrulama** | Konsolda "Email/Password enabled" ve "Your database is ready to go" bildirimleri görüldü. |
+| **Komut satırı girişi** | `firebase login` aynı gün öğrenci tarafından yapıldı (izin ve kod adımı öğrencide kaldı). `firebase projects:list` çıktısında `yenifit-4b11b` projesi görüldü. Küme 01'in ön koşullarının tamamı karşılandı. |
+| **Doküman değişikliği** | `docs/prompts/01-project-setup.md` ön koşulları işaretlendi; `docs/03` Bölüm 10'a proje kimliği ve Firestore konumu eklendi. |
+
+### G-011 — Çalışma düzeni: teslim tarihi ve commit'ler
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Planlama |
+| **Komut (özet)** | Öğrenci teslim tarihinin 3 Ocak 2027 olduğunu bildirdi. Kalan iş bir haftaya sığacak biçimde küme küme planlandı (27 Aralık: küme 01; 28: küme 02; 29: 03–04; 30: 05–06; 31: 07–08; 1 Ocak: 09–11; 2 Ocak: 12–14; 3 Ocak: yedek). Öğrenci commit'lerin yapay zekâ aracı tarafından atılmasını ve küme 01'in kalan promptlarının uygulanmasını istedi. |
+| **Karar** | Her prompt bitip doğrulandıktan sonra commit'i yapay zekâ aracı, öğrencinin git kimliğiyle ve araç imzası olmadan atar; her prompt yine ayrı commit'tir. Push'u yalnızca öğrenci yapar. Commit tarihleri gerçek tarihlerdir. İkinci öncelikli (Ö2) promptlar ancak süre kalırsa uygulanır. |
+| **Not** | 9–27 Aralık arasında yazılan dokümanlar ile P-1.1 ve P-1.2'nin kodu bu tarihe kadar commit edilmemişti; ilk üç commit (dokümanlar, P-1.1, P-1.2) bu kayıtla birlikte aynı gün atıldı. Her adımın gerçek tarihi bu günlükte yazar. |
+| **Doküman değişikliği** | `CLAUDE.md`, `docs/03` Bölüm 12 ve `docs/prompts/README.md` (Bölüm 1, 3, 4): commit kuralı bu karara göre güncellendi. |

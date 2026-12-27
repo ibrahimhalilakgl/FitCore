@@ -1,1 +1,66 @@
-# FitCore
+# YeniFit – Prompt Driven Development (PDD)
+
+Spor Salonu ve Kişisel Antrenör (PT) Yönetim Sistemi. Birden fazla spor salonunun kendi üyelerini, antrenörlerini ve günlük işleyişini aynı mobil uygulama üzerinden yönettiği bir platform.
+
+Uygulama **Prompt Driven Development** yöntemiyle geliştirilmektedir: her özellik `docs/prompts/` klasöründeki numaralı bir prompt kümesinden türetilir. Kod dosyalarının başındaki `// P-x.y` açıklamaları hangi prompttan üretildiklerini, test adlarının başındaki `AC-x.y` kodları hangi kabul kriterini doğruladıklarını gösterir.
+
+- **Teknoloji:** Flutter, Dart, Firebase (Authentication, Cloud Firestore, Security Rules)
+- **Platform:** Android
+- **Roller:** Platform yöneticisi, salon yöneticisi, antrenör, üye
+- **Kapsam:** 24 koleksiyon, 43 ekran, 37 yetki kodu
+
+## Özellikler
+
+| Özellik | Prompt kümesi |
+|---|---|
+| Katmanlı mimari, tema, ortak bileşenler, Firebase bağlantısı | [01](docs/prompts/01-project-setup.md) |
+| 24 koleksiyonun modelleri, Security Rules, kural testleri, başlangıç verisi | [02](docs/prompts/02-database-implementation.md) |
+| Kayıt, giriş, oturum, yetkiye dayalı yönlendirme, role göre menü | [03](docs/prompts/03-authentication.md) |
+| Profil, kullanıcı yönetimi, rol yetkilerinin düzenlenmesi, antrenör atama | [04](docs/prompts/04-user-role-management.md) |
+| Salon başvurusu ve onayı, salon ayarları ve tema rengi, salona katılma | [05](docs/prompts/05-gym-management.md) |
+| Paketler, üyelik verme, dondurma, iptal, kalan süre, ödeme kaydı | [06](docs/prompts/06-membership.md) |
+| QR kodla giriş-çıkış, girişte üyelik denetimi, anlık doluluk | [07](docs/prompts/07-check-in.md) |
+| Antrenör müsaitliği, randevu talebi ve onayı, çift randevu kilidi, öğrenci ilişkisi | [08](docs/prompts/08-trainer-appointment.md) |
+| Egzersiz kataloğu, kişiye özel antrenman programı | [09](docs/prompts/09-workout.md) |
+| Takviye kataloğu, kişiye özel takviye planı | [10](docs/prompts/10-supplement.md) |
+| Vücut ölçümleri ve gelişim grafiği | [11](docs/prompts/11-measurement.md) |
+| Uygulama içi bildirimler, salon ve sistem duyuruları | [12](docs/prompts/12-notification.md) |
+| Dört role özgü ana sayfa, salon raporları | [13](docs/prompts/13-dashboard-reporting.md) |
+| Bütünleşik test, doküman–kod tutarlılığı, teslim paketi | [14](docs/prompts/14-testing.md) |
+
+Kümelerin güncel durumu ve prompt ↔ dosya ↔ test eşleşmesi: [docs/prompts/README.md](docs/prompts/README.md), Bölüm 5.
+
+## Dokümanlar
+
+```
+docs/
+  01 – 06            proje tanımı, gereksinimler, mimari, veritabanı, arayüz, yetkilendirme
+  modules/           11 modülün ekranları, iş kuralları ve test senaryoları
+  prompts/           PDD prompt kümeleri (tek doğruluk kaynağı), yöntem ve prompt günlüğü
+CLAUDE.md            yapay zekâ aracının her oturumda uyduğu kalıcı kurallar
+```
+
+| Doküman | İçerik |
+|---|---|
+| [01 – Proje Genel Bakış](docs/01-project-overview.md) | Amaç, roller, kapsam, modüller, ödev kriterlerinin karşılanma planı |
+| [02 – Fonksiyonel Gereksinimler](docs/02-functional-requirements.md) | Rollerin işleri, numaralı gereksinimler, kullanıcı akışları |
+| [03 – Teknik Mimari](docs/03-technical-architecture.md) | Katmanlar, klasör yapısı, kodlama standartları, mimari kararlar |
+| [04 – Veritabanı Tasarımı](docs/04-database-design.md) | 24 koleksiyon, alanlar, ilişkiler, bütünlük kuralları |
+| [05 – Arayüz ve Kullanıcı Deneyimi](docs/05-ui-ux-guidelines.md) | Tema, ortak bileşenler, 43 ekranın listesi |
+| [06 – Kimlik Doğrulama ve Yetkilendirme](docs/06-authentication-authorization.md) | Roller, yetkiler, Security Rules tasarımı |
+| [Prompt günlüğü](docs/prompts/prompt-log.md) | Yapay zekâya hangi aşamada hangi komutun verildiği ve sonucu |
+
+## Kalite kapısı
+
+Her prompttan sonra:
+
+```bash
+flutter analyze
+flutter test
+```
+
+Security Rules değiştiyse ayrıca `firestore-tests` klasöründe `npm test`.
+
+## Kurulum ve çalıştırma
+
+Proje kurulumu `docs/prompts/01-project-setup.md` kümesiyle yapılacaktır; kurulum ve çalıştırma yönergeleri o adımda buraya eklenecektir.

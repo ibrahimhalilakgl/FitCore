@@ -1,0 +1,173 @@
+# Prompt Driven Development (PDD) – YeniFit
+
+| | |
+|---|---|
+| **Doküman sürümü** | 0.3 |
+| **Son güncelleme** | 2026-12-24 |
+| **Değişiklik** | 0.2: prompt dokümanları dersin örnek projesindeki biçime getirildi (numaralı promptlar, numaralı kabul kriterleri, çıktılar, izlenebilirlik). Bkz. prompt günlüğü G-006. 0.3: genel kurallara Material içe aktarım kuralı eklendi (G-008). |
+
+Bu klasör, yapay zekâya verilen komutların **tek doğruluk kaynağıdır**. Uygulamadaki her özellik, burada numaralandırılmış bir prompt kümesinden türetilir. Kod değişecekse önce ilgili prompt (ve dayandığı doküman) güncellenir, sonra kod prompttan yeniden üretilir ya da düzenlenir.
+
+## 1. Yöntem
+
+1. **Özelliği tanımla.** Gereksinimler `docs/02`, modülün ekranları ve iş kuralları `docs/modules/` altında yazılır.
+2. **Prompt kümesini yaz.** Her küme, sırayla verilecek 1..n adet net prompt içerir. Her prompt tek bir sorumluluğa odaklanır: model, iş kuralı, veri erişimi, ekran, test.
+3. **Kabul kriterlerini yaz.** Ölçülebilir, test edilebilir maddeler (`AC-x.y`).
+4. **Üret.** Promptlar yapay zekâ asistanına sırasıyla verilir.
+5. **Doğrula.** `flutter analyze` ve `flutter test` çalıştırılır; kabul kriterleri tek tek kontrol edilir; öğrenci uygulamayı emülatörde dener.
+6. **Kaydet.** Verilen prompt ve sonucu `prompt-log.md` dosyasına işlenir; Bölüm 5'teki izlenebilirlik tablosu güncellenir; commit atılır (`docs/03`, Bölüm 12).
+
+## 2. Prompt şablonu
+
+Her prompt dosyası aynı başlıkları kullanır:
+
+| Başlık | İçerik |
+|---|---|
+| **Amaç** | Özelliğin tek cümlelik hedefi |
+| **Bağlam** | Önceki promptlardan gelen bağımlılıklar ve dayanılan dokümanlar |
+| **Promptlar** | Asistana verilecek, kopyala-yapıştır hazır metinler (`P-x.y`) |
+| **Kabul Kriterleri** | Doğrulanabilir maddeler (`AC-x.y`); her birinin sonunda nasıl doğrulanacağı yazar |
+| **Kapsam Dışı** | Bilinçli olarak yapılmayanlar |
+| **Çıktılar** | Üretilen dosyalar ve testler |
+
+Numaralama: `P-6.4`, 06 numaralı kümenin dördüncü promptudur. `AC-6.4`, aynı kümenin dördüncü kabul kriteridir; prompt ile kriter numaraları birbirine karşılık gelmek zorunda değildir.
+
+Başlığında "(Ö2)" yazan promptlar ikinci öncelik gereksinimlerine aittir ve tüm kümelerin Ö1 promptları tamamlandıktan sonra verilir (`docs/01`, Bölüm 10).
+
+## 3. Promptlar nasıl verilir
+
+Asistana bir prompt iki yoldan biriyle verilir; ikisi de aynı sonucu doğurur:
+
+- Prompt metni dosyadan kopyalanıp yapıştırılır.
+- Numarasıyla istenir: "`docs/prompts/06-membership.md` dosyasındaki P-6.4'ü uygula."
+
+Kurallar:
+
+- Promptlar numara sırasıyla verilir. Bir kümenin "Bağlam" bölümündeki promptlar tamamlanmadan o kümeye başlanmaz.
+- Bir küme, "Bağlam" bölümünde sayılan modül dokümanının tamamına bağlıdır. Prompt metninde numarası geçmeyen iş kuralları (`BR`), doğrulama kuralları ve boş durum metinleri de geçerlidir; prompt metni bunların özeti, modül dokümanı ayrıntısıdır.
+- Varsayılan olarak tek seferde tek prompt verilir. Asistan promptu uygular, kabul kriterlerini doğrular, ne yaptığını anlatır ve durur. Öğrenci bir kümenin kalan promptlarını birlikte de isteyebilir; bu durumda promptlar yine sırayla, her biri ayrı doğrulama, ayrı günlük kaydı ve ayrı commit ile uygulanır.
+- Sonuç günlüğe işlenir ve promptun commit'i atılır; öğrenci üretilen kodu inceler ve uygulamayı dener. Sonra sıradaki prompt verilir.
+- Üretilen kod beklendiği gibi değilse prompt metni değiştirilmeden düzeltme istenir ve bu, günlükte ayrı bir kayıt olur. Eksiklik promptun kendisinden kaynaklanıyorsa önce prompt düzeltilir.
+
+## 4. Genel kurallar (tüm promptlara eklenen sistem bağlamı)
+
+Aşağıdaki metin her promptun başına eklenmiş sayılır. Claude Code kullanılırken bu kurallar depodaki `CLAUDE.md` dosyasından her oturumda kendiliğinden yüklenir; başka bir asistan kullanılırsa metin promptun başına yapıştırılır.
+
+```text
+Sen deneyimli bir Flutter ve Firebase geliştiricisisin.
+Proje: "YeniFit – Spor Salonu ve Kişisel Antrenör (PT) Yönetim Sistemi".
+
+- Teknoloji: Flutter (Material 3), Dart 3, Firebase Authentication, Cloud Firestore,
+  Riverpod, go_router. Paket listesi docs/03 Bölüm 9'dadır; listede olmayan paket ekleme.
+- Material bileşenlerini package:material_ui/material_ui.dart ile içe aktar;
+  package:flutter/material.dart kullanma (docs/03 Bölüm 13, K-11).
+- Arayüz dili Türkçe; kod (sınıf, değişken, koleksiyon ve alan adları) İngilizce.
+- Katmanlar: screens/widgets → providers → repositories → services. Ekranlar Firebase'e
+  doğrudan erişmez; iş kuralı ekranda yazılmaz.
+- Koleksiyon, alan ve enum adları docs/04 ile; yetki kodları docs/06 ile; ekranlar ve
+  rotalar docs/05 ile birebir aynıdır. Dokümanda olmayan koleksiyon, alan, yetki, paket,
+  ekran ya da rota ekleme; gerekiyorsa kod yazmadan önce bildir.
+- İki doküman ya da doküman ile kod çelişiyorsa tahmin yürütme; çelişkiyi bildir.
+- Veri gösteren her ekran yükleniyor, hata ve boş durumlarını AsyncValueView ile ele alır.
+- Yetki: işlem düğmeleri PermissionGate ile, rotalar yetki koduyla korunur; aynı kural
+  firestore.rules içinde de uygulanır. Arayüzde rol karşılaştırması yazma.
+- Birden fazla kayıt yazan işlem tek WriteBatch ile yapılır.
+- Her kod dosyasının ilk satırına üretildiği promptu yaz:  // P-x.y – kısa açıklama
+  Bir dosya birden fazla prompttan besleniyorsa hepsini yaz; dosya içindeki bölümleri
+  ilgili prompt numarasıyla işaretle.
+- İş kuralı uygulayan satıra kural numarasını yaz:  // BR-MBR-05
+- Otomatik doğrulanabilen her kabul kriteri için test yaz; test adının başına kriter
+  kodunu koy:  test('AC-6.1 30 günlük üyelik 30. günün sonunda biter', ...)
+- flutter analyze uyarısız, flutter test yeşil olmalı.
+- Yalnızca istenen dosyaları üret; mevcut davranışı bozma. Öğrenci istemedikçe commit atma;
+  push yapma.
+- İşin sonunda ne yaptığını ve neden öyle yaptığını sade bir dille anlat; geçmeyen testi,
+  çalıştıramadığın adımı ve dokümandan saptığın yeri açıkça yaz.
+```
+
+## 5. Küme sırası ve izlenebilirlik
+
+Gereksinimden prompta, prompttan koda ve teste bu tablodan gidilir. "Üretilen dosyalar" ve "Testler" sütunları planlanan konumları gösterir; her küme tamamlandığında gerçek dosya adlarıyla güncellenir.
+
+| # | Prompt kümesi | Modül dokümanı | Gereksinimler | Üretilen dosyalar | Testler | Durum | Günlük |
+|---|---|---|---|---|---|---|---|
+| 01 | [Proje kurulumu](01-project-setup.md) | — (`03`, `05`) | NFR-01–03, NFR-06, NFR-07 | `lib/main.dart`, `lib/app.dart`, `lib/core/**`, `lib/widgets/**`, `firebase.json` | `test/unit/core/`, `test/widget/common/` | Sürüyor (P-1.1, P-1.2 tamam) | G-008, G-009 |
+| 02 | [Veri katmanı ve güvenlik kuralları](02-database-implementation.md) | — (`04`, `06`) | NFR-04, NFR-10 | `lib/models/**`, `lib/services/**`, `firestore.rules`, `firestore.indexes.json`, `assets/seed/**` | `test/unit/models/`, `firestore-tests/` | Bekliyor | — |
+| 03 | [Kimlik doğrulama ve yönlendirme](03-authentication.md) | `modules/auth.md` | FR-AUTH-01–08, FR-USR-07 | `lib/core/router/**`, `lib/providers/auth/**`, `lib/screens/auth/**`, `lib/screens/common/settings_screen.dart` | `test/unit/auth/`, `test/widget/auth/` | Bekliyor | — |
+| 04 | [Kullanıcı ve rol yönetimi](04-user-role-management.md) | `modules/user-role-management.md` | FR-USR-01–09 | `lib/providers/user/**`, `lib/screens/common/profile_screen.dart`, `lib/screens/admin/**`, `lib/screens/gym/trainers_screen.dart` | `test/unit/user/`, `test/widget/user/` | Bekliyor | — |
+| 05 | [Salon yönetimi](05-gym-management.md) | `modules/gym-management.md` | FR-GYM-01–14 | `lib/providers/gym/**`, `lib/screens/member/gym_*`, `lib/screens/gym/gym_settings_screen.dart`, `lib/screens/admin/gym_*` | `test/unit/gym/`, `test/widget/gym/` | Bekliyor | — |
+| 06 | [Üyelik ve ödeme](06-membership.md) | `modules/membership.md` | FR-MBR-01–13 | `lib/core/utils/membership_utils.dart`, `lib/providers/membership/**`, `lib/screens/gym/member*`, `lib/screens/gym/packages_screen.dart`, `lib/screens/member/membership_screen.dart` | `test/unit/membership/`, `test/widget/membership/` | Bekliyor | — |
+| 07 | [Giriş-çıkış](07-check-in.md) | `modules/check-in.md` | FR-VIS-01–10 | `lib/core/utils/visit_utils.dart`, `lib/providers/visit/**`, `lib/screens/member/qr_screen.dart`, `lib/screens/gym/check_in_screen.dart` | `test/unit/visit/` | Bekliyor | — |
+| 08 | [Antrenör ve randevu](08-trainer-appointment.md) | `modules/trainer-appointment.md` | FR-APT-01–16 | `lib/core/utils/slot_utils.dart`, `lib/providers/appointment/**`, `lib/screens/member/trainer*`, `lib/screens/member/appointments_screen.dart`, `lib/screens/trainer/**` | `test/unit/appointment/` | Bekliyor | — |
+| 09 | [Antrenman](09-workout.md) | `modules/workout.md` | FR-WRK-01–09 | `lib/providers/workout/**`, `lib/screens/common/catalog_screen.dart`, `lib/screens/trainer/program_editor_screen.dart`, `lib/screens/member/program_screen.dart` | `test/unit/workout/` | Bekliyor | — |
+| 10 | [Takviye](10-supplement.md) | `modules/supplement.md` | FR-SUP-01–06 | `lib/providers/supplement/**`, `lib/screens/trainer/supplement_plan_editor_screen.dart`, `lib/screens/member/supplement_plan_screen.dart` | `test/unit/supplement/` | Bekliyor | — |
+| 11 | [Vücut ölçümü](11-measurement.md) | `modules/measurement.md` | FR-MSR-01–07 | `lib/providers/measurement/**`, `lib/widgets/measurement_view.dart`, `lib/screens/member/measurements_screen.dart` | `test/unit/measurement/` | Bekliyor | — |
+| 12 | [Bildirim ve duyuru](12-notification.md) | `modules/notification.md` | FR-NTF-01–07 | `lib/providers/notification/**`, `lib/screens/common/notifications_screen.dart`, `lib/screens/common/announcements_screen.dart` | `test/unit/notification/` | Bekliyor | — |
+| 13 | [Ana sayfa ve raporlama](13-dashboard-reporting.md) | `modules/dashboard-reporting.md` | FR-DSH-01–07 | `lib/providers/dashboard/**`, dört ana sayfa ekranı, `lib/screens/gym/reports_screen.dart` | `test/unit/dashboard/`, `test/widget/dashboard/` | Bekliyor | — |
+| 14 | [Test ve teslim](14-testing.md) | Tümü | Tümü | `docs/test-report.md`, `docs/traceability.md` | Tüm testler | Bekliyor | — |
+
+Durum değerleri: Bekliyor, Sürüyor, Tamamlandı, Düzeltme gerekiyor.
+
+## 6. Kimlikler ve aralarındaki bağ
+
+Dokümanlarda kullanılan kısa kodlar ve birbirine nasıl bağlandıkları:
+
+| Kod | Anlamı | Nerede tanımlı | Kodda nerede görünür |
+|---|---|---|---|
+| `FR-MBR-03` | Fonksiyonel gereksinim: uygulama ne yapmalı | `docs/02` | — |
+| `BR-MBR-05` | İş kuralı: nasıl davranmalı | `docs/modules/` | Kuralı uygulayan satırda açıklama |
+| `TC-MBR-09` | Modülün test senaryosu | `docs/modules/` | — |
+| `S34` | Ekran numarası | `docs/05`, Bölüm 8 | — |
+| `P-6.4` | Prompt: asistana verilen komut | Bu klasör | Her kod dosyasının ilk satırı; commit mesajı |
+| `AC-6.9` | Kabul kriteri: promptun sonucu nasıl doğrulanır | Bu klasör | Test adının başı |
+| `RT-09` | Security Rules test senaryosu | `docs/06`, Bölüm 9 | Kural testinin adı |
+| `G-012` | Prompt günlüğü kaydı | `prompt-log.md` | — |
+
+Zincir: bir gereksinim (`FR`) modül dokümanında iş kurallarına (`BR`) ve test senaryolarına (`TC`) açılır; prompt (`P`) bunları koda çevirir; kabul kriteri (`AC`) hangi `BR` ve `TC`'yi karşıladığını parantez içinde yazar; test adı `AC` kodunu taşır.
+
+## 7. Kalite kapısı
+
+Bir prompt ancak aşağıdakilerin hepsi sağlandığında tamamlanmış sayılır:
+
+1. `flutter analyze` → 0 sorun.
+2. `flutter test` → tüm testler yeşil; promptun otomatik doğrulanan her kabul kriterinin testi var.
+3. Security Rules değiştiyse `firestore-tests` içindeki testler geçiyor.
+4. Uygulama emülatörde açılıyor; öğrenci "elle" işaretli kabul kriterlerini denedi.
+5. Üretilen her dosyanın ilk satırında prompt numarası var.
+6. Kod ile doküman arasında fark kalmadı; fark çıktıysa doküman güncellendi.
+7. `prompt-log.md` kaydı eklendi; Bölüm 5'teki tablo güncel.
+
+## 8. Asistanın rapor biçimi
+
+Asistan her promptun sonunda şu başlıklarla rapor verir:
+
+1. **Ne yaptım:** oluşturulan ve değiştirilen dosyalar.
+2. **Neden böyle:** verilen kararların sade açıklaması; yeni geçen kavramların kısa tanımı.
+3. **Kabul kriterleri:** her kriter için karşılandı ya da karşılanmadı; karşılanmadıysa neden.
+4. **Doğrulama:** çalıştırılan komutlar ve sonuçları; çalıştırılamayan adım varsa açıkça.
+5. **Dokümandan sapmalar:** dokümandan farklı yapılan her şey ve gerekçesi.
+6. **Sıra sende:** öğrencinin elle deneyeceği senaryolar ve Firebase konsolunda yapacağı işlemler.
+7. **Sunumda sorulursa:** bu adımla ilgili sorulabilecek bir iki soru ve kısa yanıtı.
+
+## 9. Günlük kaydı şablonu
+
+```markdown
+### G-nnn — <kısa başlık>
+
+| | |
+|---|---|
+| **Tarih** | YYYY-AA-GG |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-x.y (`docs/prompts/<dosya>`) |
+| **Verilen komut** | Asistana yazılan metin |
+| **Çıktı** | Oluşturulan ve değiştirilen dosyalar |
+| **Doğrulama** | `flutter analyze`: … / `flutter test`: … / kural testleri: … / elle: … |
+| **Sonuç** | Kabul edildi / Düzeltme istendi (ne istendiği) |
+| **Doküman değişikliği** | Güncellenen dokümanlar ve nedeni; yoksa "Yok" |
+```
+
+Aynı prompt için düzeltme istenirse yeni bir kayıt açılır ve önceki kayda atıf yapılır.
+
+## 10. Yeni özellik eklemek
+
+Projeye sonradan bir özellik eklenecekse sıra şudur: `docs/02` (gereksinim), gerekiyorsa `docs/04`, `05`, `06`; ilgili modül dokümanı; sonra bu klasörde Bölüm 2'deki şablonla yeni bir prompt kümesi ya da mevcut kümeye yeni bir prompt. Kod en son yazılır.
