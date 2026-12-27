@@ -138,6 +138,7 @@ PermissionGate testlerini yaz.
 - **AC-1.13** `PermissionGate` yetki varken içeriğini gösterir, yokken hiçbir şey göstermez. — widget testi
 - **AC-1.14** Tema, sekiz hazır rengin her biriyle açık ve koyu modda üretilir. — birim testi
 - **AC-1.15** Depoda servis hesabı anahtarı ya da şifre yoktur. — elle
+- **AC-1.16** `requiredField`, `confirmPassword`, `fullName`, `numberRange`, `maxLength` ve `minLength` doğrulayıcıları geçerli değerde null, geçersiz değerde `docs/05` Bölüm 6'daki mesajı döndürür. — birim testi
 
 ## Kapsam Dışı
 

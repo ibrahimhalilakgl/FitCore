@@ -164,3 +164,16 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 36 testin tamamı geçti (bu promptta eklenen: AC-1.10 için 5, AC-1.14 için 11 test). Hazır renk testi beklenen renkleri `docs/05` Bölüm 2.1'deki tablodan okur. Durum renk çiftlerinin kontrast oranı ayrıca hesaplandı: en düşüğü 5,7 (okunabilirlik eşiği 4,5). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/05` Bölüm 10: göreli zamanın dokümanda yalnızca örnekle geçen kuralı açık yazıldı ("Az önce", dakika, saat, "Dün", tarih). `docs/prompts/01-project-setup.md`: AC-1.10, promptun istediği diğer biçimleri (saat, tarih-saat, kalan süre, doluluk, göreli zaman) de kapsayacak biçimde genişletildi. |
+
+### G-014 — Doğrulayıcılar (P-1.4)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-1.4 (`docs/prompts/01-project-setup.md`) |
+| **Verilen komut** | "Kümenin kalanını uygula" (küme 01, sıradaki prompt). |
+| **Çıktı** | `lib/core/utils/validators.dart` (`requiredField`, `email`, `password`, `confirmPassword`, `fullName`, `phone`, `numberRange`, `maxLength`, `minLength`, `parseDecimal`); `test/unit/core/validators_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 45 testin tamamı geçti (bu promptta eklenen 9 test: AC-1.6, AC-1.7, AC-1.8, AC-1.9 ve AC-1.16). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/01-project-setup.md`: AC-1.16 eklendi. Prompt dokuz doğrulayıcı istiyordu, kabul kriterleri ise yalnızca dördünü kapsıyordu; kalanların testleri bir kritere bağlansın diye eklendi. Kümenin kabul kriteri sayısı 15'ten 16'ya çıktı. |
