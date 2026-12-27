@@ -1,0 +1,19 @@
+# P-1.1 – Statik analiz kuralları (docs/03, Bölüm 8)
+# `flutter analyze` bu dosyadaki kurallara göre çalışır.
+
+# Flutter ekibinin önerdiği temel kural kümesi.
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+
+linter:
+  rules:
+    # Günlükleme için print yerine debugPrint kullanılır.
+    avoid_print: true
+    # Değişmeyen bileşenler const kurucuyla oluşturulur.
+    prefer_const_constructors: true
+    # Birden fazla satıra yayılan parametre listeleri virgülle biter.
+    require_trailing_commas: true
