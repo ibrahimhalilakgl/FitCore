@@ -12,9 +12,13 @@ abstract final class AppTheme {
 
   static ThemeData _build(Color seed, Brightness brightness) {
     // Material 3, tohum renkten birbiriyle uyumlu bütün renk şemasını üretir.
+    // "fidelity" çeşidi ana rengi tohum renge yakın tutar; varsayılan çeşit
+    // renkleri soluklaştırdığı için salonların seçtiği renkler birbirine
+    // benziyordu (prompt günlüğü G-017).
     final scheme = ColorScheme.fromSeed(
       seedColor: seed,
       brightness: brightness,
+      dynamicSchemeVariant: DynamicSchemeVariant.fidelity,
     );
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(Spacing.radius),

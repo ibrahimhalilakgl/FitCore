@@ -205,3 +205,16 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Dokümandan sapmalar** | En düşük SDK sürümü değiştirilmedi: eklentilerin istediği en yüksek değer 24, Flutter'ın varsayılanı da 24. Geçici kurallar Firebase'e yüklenmedi: veritabanı zaten üretim modunda oluşturulduğu için aynı kural yürürlükte; ilk yükleme asıl kurallarla küme 02'de yapılacak. |
 | **Sonuç** | Küme 01'in altı promptu tamamlandı. Öğrencinin elle denemesi beklenen kriterler: AC-1.2 (uygulamanın açılması), AC-1.3 (klasör yapısı), AC-1.5 (paket listesi), AC-1.15 (gizli değer yok). |
 | **Doküman değişikliği** | `README.md`: kurulum ve çalıştırma bölümü yazıldı. `docs/prompts/README.md` Bölüm 5: küme 01 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-017 — Düzeltme: tema renginin tohum renge yakın tutulması (P-1.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Düzeltme |
+| **Prompt** | P-1.3 (`docs/prompts/01-project-setup.md`); önceki kayıt G-013 |
+| **Neden** | P-1.6'nın doğrulamasında açılış ekranına bakıldığında varsayılan turuncu tema renginin soluk kahverengi göründüğü fark edildi. `ColorScheme.fromSeed` varsayılan çeşidiyle renkleri soluklaştırıyor; bu yüzden salonların seçeceği sekiz hazır renk birbirine benzeyecekti. Prompt metni değişmedi; eksiklik üretilen koddaydı. |
+| **Çıktı** | `lib/core/theme/app_theme.dart`: renk şeması `DynamicSchemeVariant.fidelity` çeşidiyle üretiliyor; ana renk tohum renge yakın kalıyor. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 68 testin tamamı geçti. Uygulama yeniden derlenip sanal cihazda açıldı; simge ve ilerleme göstergesi artık belirgin turuncu-kırmızı. |
+| **Sonuç** | Kabul edildi; ayrı commit atıldı. |
+| **Doküman değişikliği** | Yok (`docs/05` Bölüm 2 yalnızca şemanın tohum renkten üretilmesini ister; bu sağlanmaya devam ediyor). |
