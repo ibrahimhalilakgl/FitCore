@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "453819104989",
+    "project_id": "yenifit-4b11b",
+    "storage_bucket": "yenifit-4b11b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:453819104989:android:5ef6cc4fb84ef4096f6534",
+        "android_client_info": {
+          "package_name": "com.yenifit.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBukje4sgUwzPF_WbfgBd8joOU6zuSxW9M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,20 +1,19 @@
-// P-1.1 – Geçici uygulama girişi (asıl giriş ve app.dart P-1.6'da yazılır)
+// P-1.1, P-1.6 – Uygulama girişi: Firebase'i başlatır ve uygulamayı çalıştırır
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const YeniFitApp());
-}
+import 'app.dart';
+import 'core/utils/date_utils.dart';
+import 'firebase_options.dart';
 
-/// Proje iskeletinin derlenip açıldığını göstermek için geçici kök bileşen.
-class YeniFitApp extends StatelessWidget {
-  const YeniFitApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'YeniFit',
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(body: Center(child: Text('YeniFit'))),
-    );
-  }
+Future<void> main() async {
+  // Eklentiler (Firebase) uygulama çizilmeden önce kullanılacağı için gerekir.
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Ay ve gün adlarının Türkçe yazılabilmesi için tr_TR verisi bir kez yüklenir.
+  await initializeDateFormatting(AppDateUtils.locale);
+  // ProviderScope, bütün Riverpod provider'larının durumunu tutan köktür.
+  runApp(const ProviderScope(child: YeniFitApp()));
 }

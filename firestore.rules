@@ -1,0 +1,11 @@
+// P-1.6 – Geçici güvenlik kuralları: her isteği reddeder.
+// Asıl kurallar docs/06 Bölüm 6'ya göre küme 02'de (P-2.7 – P-2.9) yazılır.
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

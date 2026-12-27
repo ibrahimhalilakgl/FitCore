@@ -63,4 +63,36 @@ Security Rules değiştiyse ayrıca `firestore-tests` klasöründe `npm test`.
 
 ## Kurulum ve çalıştırma
 
-Proje kurulumu `docs/prompts/01-project-setup.md` kümesiyle yapılacaktır; kurulum ve çalıştırma yönergeleri o adımda buraya eklenecektir.
+Gerekenler (geliştirmede kullanılan sürümler `docs/03-technical-architecture.md` Bölüm 10'dadır):
+
+- Flutter 3.50 (Dart 3.14) ve Android SDK
+- Bir Android cihaz ya da sanal cihaz (Android 7.0 ve üstü)
+- Kuralları yüklemek ve kural testlerini çalıştırmak için Node.js 20 ve Firebase CLI
+
+Adımlar:
+
+```bash
+git clone https://github.com/ibrahimhalilakgl/FitCore
+cd FitCore
+flutter pub get
+flutter run
+```
+
+Uygulama `yenifit-4b11b` Firebase projesine bağlıdır. Bağlantı ayarları (`lib/firebase_options.dart`, `android/app/google-services.json`) depoda bulunur; bunlar gizli anahtar değil proje tanımlayıcısıdır, verilere erişim Security Rules ile korunur. Uygulamayı çalıştırmak için ek ayar gerekmez.
+
+Başka bir Firebase projesiyle çalıştırmak için:
+
+```bash
+firebase login
+flutterfire configure --project=<proje-kimliği> --platforms=android --android-package-name=com.yenifit.app
+firebase deploy --only firestore --project=<proje-kimliği>
+```
+
+Projede Authentication'ın "E-posta/Şifre" yöntemi açık ve Cloud Firestore veritabanı oluşturulmuş olmalıdır. İlk platform yöneticisinin tanımlanması: `docs/06-authentication-authorization.md`, Bölüm 8.
+
+| İş | Komut |
+|---|---|
+| Statik analiz | `flutter analyze` |
+| Testler | `flutter test` |
+| Sanal cihazı açma | `flutter emulators --launch <cihaz adı>` |
+| Kuralları ve dizinleri yükleme | `firebase deploy --only firestore` |

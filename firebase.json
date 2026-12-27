@@ -1,0 +1,25 @@
+{
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "yenifit-4b11b",
+          "appId": "1:453819104989:android:5ef6cc4fb84ef4096f6534",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "yenifit-4b11b",
+          "configurations": {
+            "android": "1:453819104989:android:5ef6cc4fb84ef4096f6534"
+          }
+        }
+      }
+    }
+  }
+}

@@ -191,3 +191,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | `PermissionGate` şimdilik boş küme döndüren `temporaryPermissionsProvider`'ı okur; gerçek `permissionsProvider` P-3.2'de bağlanacak. `AsyncValueView`, veri varken yenileme sürüyorsa eski veriyi ekranda tutar; hata mesajını `mapFailure` ile üretir. `ConfirmDialog` neden alanı da gösterebilir (`showWithReason`); `docs/05` Bölüm 9'daki "neden gerektiren işlem" kuralı için. Elle denenecekler (bileşenlerin gerçek ekrandaki görünümü, 360 dp genişlik ve büyük yazı ölçeği) bileşenler ekranlarda kullanıldığında denenecek. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/01-project-setup.md`: AC-1.17 eklendi. Prompt `EmptyState`, `ErrorState` ve `StatusChip` testlerini istiyordu ama bunları karşılayan bir kabul kriteri yoktu. Kümenin kabul kriteri sayısı 17 oldu. |
+
+### G-016 — Firebase bağlantısı ve uygulama girişi (P-1.6)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-1.6 (`docs/prompts/01-project-setup.md`) |
+| **Verilen komut** | "Kümenin kalanını uygula" (küme 01, son prompt). Prompt Firebase proje kimliğinin öğrenciye sorulmasını ister; kimlik aynı gün G-010'da belirlendiği için (`yenifit-4b11b`) yeniden sorulmadı. |
+| **Çıktı** | `flutterfire configure` çalıştırıldı: Firebase projesine `com.yenifit.app` kimlikli Android uygulaması kaydedildi; `lib/firebase_options.dart` ve `android/app/google-services.json` üretildi, Gradle dosyalarına `google-services` eklentisi eklendi. Elle yazılanlar: `lib/main.dart` (Firebase başlatma, tr_TR tarih verisi, `ProviderScope`), `lib/app.dart` (`MaterialApp.router`, açık ve koyu tema, Türkçe yerelleştirme, geçici açılış ekranı), `firebase.json`, `.firebaserc`, `firestore.rules` (geçici, her isteği reddeder), `firestore.indexes.json` (boş), `AndroidManifest.xml` (internet ve kamera izinleri), `README.md` (kurulum ve çalıştırma). |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 68 testin tamamı geçti. `flutter build apk --debug`: başarılı (220 sn). APK sanal cihaza kuruldu; uygulama açıldı, cihaz günlüğünde "FirebaseApp initialization successful" satırı ve ekranda logo, "YeniFit" yazısı ve ilerleme göstergesi görüldü. Depo gizli değer için tarandı: servis hesabı anahtarı ya da şifre yok. |
+| **Dokümandan sapmalar** | En düşük SDK sürümü değiştirilmedi: eklentilerin istediği en yüksek değer 24, Flutter'ın varsayılanı da 24. Geçici kurallar Firebase'e yüklenmedi: veritabanı zaten üretim modunda oluşturulduğu için aynı kural yürürlükte; ilk yükleme asıl kurallarla küme 02'de yapılacak. |
+| **Sonuç** | Küme 01'in altı promptu tamamlandı. Öğrencinin elle denemesi beklenen kriterler: AC-1.2 (uygulamanın açılması), AC-1.3 (klasör yapısı), AC-1.5 (paket listesi), AC-1.15 (gizli değer yok). |
+| **Doküman değişikliği** | `README.md`: kurulum ve çalıştırma bölümü yazıldı. `docs/prompts/README.md` Bölüm 5: küme 01 satırı gerçek dosya adlarıyla güncellendi. |
