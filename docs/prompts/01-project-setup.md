@@ -132,7 +132,7 @@ PermissionGate testlerini yaz.
 - **AC-1.7** `Validators.password('abc12')` ve `'abcdefgh'` hata, `'abcd1234'` null döner. — birim testi
 - **AC-1.8** `Validators.phone('')` null, `'5321234567'` null, `'05321234567'` hata döner. — birim testi
 - **AC-1.9** `parseDecimal('72,5')` ve `parseDecimal('72.5')` aynı değeri döndürür. — birim testi
-- **AC-1.10** 1500 değeri "1.500,00 ₺" olarak; 9 Aralık 2026 tarihi "9 Aralık 2026" ve "09.12.2026" olarak biçimlenir. — birim testi
+- **AC-1.10** 1500 değeri "1.500,00 ₺" olarak; 9 Aralık 2026 tarihi "9 Aralık 2026" ve "09.12.2026" olarak biçimlenir; saat, tarih-saat, kalan süre, doluluk ve göreli zaman `docs/05` Bölüm 10'daki örneklerle aynı biçimdedir. — birim testi
 - **AC-1.11** Authentication hata kodları `docs/06` Bölüm 2.5'teki mesajlara; Firestore'un `permission-denied` kodu `PermissionFailure`, `unavailable` kodu `NetworkFailure` türüne çevrilir. — birim testi
 - **AC-1.12** `AsyncValueView` dört durumda doğru bileşeni gösterir: yükleniyor, hata ("Yeniden dene" düğmesiyle), boş, veri. — widget testi
 - **AC-1.13** `PermissionGate` yetki varken içeriğini gösterir, yokken hiçbir şey göstermez. — widget testi

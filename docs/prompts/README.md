@@ -91,7 +91,7 @@ Gereksinimden prompta, prompttan koda ve teste bu tablodan gidilir. "Üretilen d
 
 | # | Prompt kümesi | Modül dokümanı | Gereksinimler | Üretilen dosyalar | Testler | Durum | Günlük |
 |---|---|---|---|---|---|---|---|
-| 01 | [Proje kurulumu](01-project-setup.md) | — (`03`, `05`) | NFR-01–03, NFR-06, NFR-07 | `lib/main.dart`, `lib/app.dart`, `lib/core/**`, `lib/widgets/**`, `firebase.json` | `test/unit/core/`, `test/widget/common/` | Sürüyor (P-1.1, P-1.2 tamam) | G-008, G-009 |
+| 01 | [Proje kurulumu](01-project-setup.md) | — (`03`, `05`) | NFR-01–03, NFR-06, NFR-07 | `lib/main.dart`, `lib/app.dart`, `lib/core/**`, `lib/widgets/**`, `firebase.json` | `test/unit/core/`, `test/widget/common/` | Sürüyor (P-1.1 – P-1.3 tamam) | G-008, G-009, G-013 |
 | 02 | [Veri katmanı ve güvenlik kuralları](02-database-implementation.md) | — (`04`, `06`) | NFR-04, NFR-10 | `lib/models/**`, `lib/services/**`, `firestore.rules`, `firestore.indexes.json`, `assets/seed/**` | `test/unit/models/`, `firestore-tests/` | Bekliyor | — |
 | 03 | [Kimlik doğrulama ve yönlendirme](03-authentication.md) | `modules/auth.md` | FR-AUTH-01–08, FR-USR-07 | `lib/core/router/**`, `lib/providers/auth/**`, `lib/screens/auth/**`, `lib/screens/common/settings_screen.dart` | `test/unit/auth/`, `test/widget/auth/` | Bekliyor | — |
 | 04 | [Kullanıcı ve rol yönetimi](04-user-role-management.md) | `modules/user-role-management.md` | FR-USR-01–09 | `lib/providers/user/**`, `lib/screens/common/profile_screen.dart`, `lib/screens/admin/**`, `lib/screens/gym/trainers_screen.dart` | `test/unit/user/`, `test/widget/user/` | Bekliyor | — |

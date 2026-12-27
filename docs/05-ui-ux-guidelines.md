@@ -257,7 +257,7 @@ Ekleme ve düzenleme formlarının bir kısmı ayrı ekran değil, ilgili ekran�
 | Tarih ve saat | Gün ay, saat | 9 Aralık 14:30 |
 | Para | Binlik nokta, ondalık virgül, sonda simge | 1.500,00 ₺ |
 | Kalan süre | Gün sayısı | "12 gün kaldı", "Bugün bitiyor", "3 gün önce bitti" |
-| Bildirim zamanı | Göreli | "5 dk önce", "Dün", "3 Aralık" |
+| Bildirim zamanı | Göreli: 1 dakikadan yeni "Az önce"; 1 saatten yeni dakika; aynı gün içinde saat; önceki gün "Dün"; daha eski gün ve ay (yıl farklıysa yıl da) | "Az önce", "5 dk önce", "3 sa önce", "Dün", "3 Aralık", "3 Aralık 2025" |
 | Doluluk | Kişi / kapasite | 34 / 100 |
 
 ## 11. Erişilebilirlik

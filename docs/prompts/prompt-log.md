@@ -151,3 +151,16 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Komut (özet)** | Öğrenci, push işleminin de yapay zekâ aracı tarafından kendi adına yapılmasını istedi. |
 | **Karar** | G-011'deki "push'u yalnızca öğrenci yapar" kararı değişti: her promptun commit'inden sonra araç `main` dalını GitHub'a gönderir. Gönderim öğrencinin git kimliği ve bilgisayarında kayıtlı GitHub hesabıyla yapılır; araç imzası eklenmez. Zorla push yapılmaz, geçmiş yeniden yazılmaz. |
 | **Doküman değişikliği** | `CLAUDE.md`, `docs/03` Bölüm 12 ve `docs/prompts/README.md` Bölüm 4. |
+
+### G-013 — Tema ve biçimlendirme (P-1.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-27 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-1.3 (`docs/prompts/01-project-setup.md`) |
+| **Verilen komut** | "Kümenin kalanını uygula" (küme 01: P-1.3 – P-1.6 sırayla). |
+| **Çıktı** | `lib/core/theme/spacing.dart` (boşluk sabitleri), `theme_colors.dart` (sekiz hazır renk, beş durum anlamının açık ve koyu tema renkleri), `app_theme.dart` (tohum renkten açık ve koyu Material 3 teması); `lib/core/utils/formatters.dart` (para, doluluk, kalan süre), `date_utils.dart` (tarih, saat, göreli zaman); `test/unit/core/formatters_test.dart`, `test/unit/core/app_theme_test.dart`. Dosya eklenen klasörlerdeki `.gitkeep` yer tutucuları kaldırıldı. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 36 testin tamamı geçti (bu promptta eklenen: AC-1.10 için 5, AC-1.14 için 11 test). Hazır renk testi beklenen renkleri `docs/05` Bölüm 2.1'deki tablodan okur. Durum renk çiftlerinin kontrast oranı ayrıca hesaplandı: en düşüğü 5,7 (okunabilirlik eşiği 4,5). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/05` Bölüm 10: göreli zamanın dokümanda yalnızca örnekle geçen kuralı açık yazıldı ("Az önce", dakika, saat, "Dün", tarih). `docs/prompts/01-project-setup.md`: AC-1.10, promptun istediği diğer biçimleri (saat, tarih-saat, kalan süre, doluluk, göreli zaman) de kapsayacak biçimde genişletildi. |
