@@ -365,3 +365,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Bilinen durumlar** | (1) `npm audit`, test paketlerinin dolaylı bağımlılığı `@grpc/grpc-js` için 5 yüksek önemli uyarı gösteriyor; düzeltmesi paketlerin ana sürümünü değiştirmeyi gerektirdiği için uygulanmadı. Bu paketler yalnızca yerel testte kullanılır, uygulamaya girmez. (2) Firebase araçları, bir sonraki ana sürümde JDK 25 isteyeceğini bildiriyor; kurulu sürüm (15.40, JDK 21) sorunsuz çalışıyor. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/03` Bölüm 10: yerel test satırına komut, port ve proje kimliği yazıldı. |
+
+### G-028 — Başlangıç verisi (P-2.11)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.11 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (son prompt). |
+| **Çıktı** | `assets/seed/roles.json` (dört rol: ad, açıklama, yetkiler, `isSystem`, `sortOrder`), `assets/seed/exercises.json` (sekiz kas grubuna beşer, 40 egzersiz; her birinde kısa "nasıl yapılır" açıklaması), `assets/seed/supplements.json` (yedi kategoride 12 takviye; her birinde önerilen doz ve genel uyarı metni). `pubspec.yaml` içine `assets/seed/` eklendi. `test/unit/seed/seed_data_test.dart`. |
+| **Yöntem notu** | Rollerin yetki listeleri elle yazılmadı; `docs/06` Bölüm 4.1 ve 4.2'deki tablolar tek seferlik bir betikle okunup üretildi. Egzersiz ve takviye içerikleri yapay zekâ tarafından yazıldı. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 180 testin tamamı geçti (bu promptta eklenen: AC-2.11 için 5 test). Roller testi yetkileri `docs/06` Bölüm 4.2'deki matristen okuyarak karşılaştırır; yönetici dışındaki rollerde platform yetkisi olmadığını doğrular. Kural testleri: 54 testin tamamı geçti. |
+| **Tasarım notları** | Takviye metinlerinde tıbbi iddia yoktur: açıklamalar ürünün ne olduğunu söyler, ne işe yaradığını değil; her kayıtta etiketin okunması ve hekime danışılması uyarısı bulunur. `createdBy` alanı dosyada yoktur; veriyi yükleyen platform yöneticisinin kimliğiyle yükleme sırasında yazılır (P-3.6 ve P-9.1). |
+| **Sonuç** | Küme 02'nin on bir promptu tamamlandı. Kuralların ve dizinlerin Firebase projesine yüklenmesi öğrencinin onayını bekliyor (AC-2.13). Öğrencinin elle bakacağı kriterler: AC-2.12 (dizin dosyası), AC-2.14 (kural farklarının listesi: G-024, G-025, G-026). |
+| **Doküman değişikliği** | `docs/prompts/02-database-implementation.md`: AC-2.11, katalog dosyalarının denetimini de kapsayacak biçimde genişletildi. `docs/prompts/README.md` Bölüm 5: küme 02 satırı gerçek dosya adlarıyla güncellendi. |

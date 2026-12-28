@@ -1,0 +1,122 @@
+[
+  {
+    "gymId": "global",
+    "name": "Whey Protein",
+    "nameLower": "whey protein",
+    "category": "protein",
+    "description": "Süt kaynaklı protein tozu; günlük protein alımını tamamlamak için kullanılır.",
+    "defaultDosage": "Günde 1 ölçek (yaklaşık 25–30 g)",
+    "warnings": "Süt ve süt ürünlerine alerjisi olanlar kullanmamalıdır. Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Kazein Protein",
+    "nameLower": "kazein protein",
+    "category": "protein",
+    "description": "Süt kaynaklı, yavaş sindirilen protein tozu.",
+    "defaultDosage": "Günde 1 ölçek (yaklaşık 25–30 g)",
+    "warnings": "Süt ve süt ürünlerine alerjisi olanlar kullanmamalıdır. Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Bitkisel Protein",
+    "nameLower": "bitkisel protein",
+    "category": "protein",
+    "description": "Bezelye, pirinç gibi bitkisel kaynaklardan elde edilen protein tozu.",
+    "defaultDosage": "Günde 1 ölçek (yaklaşık 25–30 g)",
+    "warnings": "Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Kreatin Monohidrat",
+    "nameLower": "kreatin monohidrat",
+    "category": "creatine",
+    "description": "En yaygın kullanılan kreatin biçimi; toz olarak suyla karıştırılır.",
+    "defaultDosage": "Günde 3–5 g",
+    "warnings": "Kullanırken yeterli su için. Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "BCAA",
+    "nameLower": "bcaa",
+    "category": "amino_acid",
+    "description": "Dallı zincirli amino asitleri (lösin, izolösin, valin) içeren toz ya da tablet.",
+    "defaultDosage": "Günde 5–10 g",
+    "warnings": "Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Glutamin",
+    "nameLower": "glutamin",
+    "category": "amino_acid",
+    "description": "Tek amino asit içeren toz ürün.",
+    "defaultDosage": "Günde 5 g",
+    "warnings": "Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Multivitamin",
+    "nameLower": "multivitamin",
+    "category": "vitamin_mineral",
+    "description": "Birden fazla vitamin ve minerali bir arada içeren tablet.",
+    "defaultDosage": "Günde 1 tablet",
+    "warnings": "Başka vitamin ürünleriyle birlikte kullanırken toplam miktara dikkat edin. Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "D Vitamini",
+    "nameLower": "d vitamini",
+    "category": "vitamin_mineral",
+    "description": "D vitamini içeren damla, sprey ya da tablet.",
+    "defaultDosage": "Etikette yazan günlük miktar",
+    "warnings": "Uzun süreli kullanımdan önce hekiminize danışın. Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Magnezyum",
+    "nameLower": "magnezyum",
+    "category": "vitamin_mineral",
+    "description": "Magnezyum içeren tablet ya da toz ürün.",
+    "defaultDosage": "Etikette yazan günlük miktar",
+    "warnings": "Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Antrenman Öncesi Karışım",
+    "nameLower": "antrenman öncesi karışım",
+    "category": "pre_workout",
+    "description": "Antrenman öncesinde kullanılan, genellikle kafein içeren toz karışım.",
+    "defaultDosage": "Antrenmandan 20–30 dakika önce 1 ölçek",
+    "warnings": "Kafein içerir; günün geç saatlerinde kullanmayın ve kafeinli içeceklerle birlikte almayın. Kalp ya da tansiyon sorunu olanlar kullanmamalıdır. Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Omega 3 Balık Yağı",
+    "nameLower": "omega 3 balık yağı",
+    "category": "omega",
+    "description": "Balık yağından elde edilen omega 3 yağ asitlerini içeren kapsül.",
+    "defaultDosage": "Günde 1 kapsül, yemekle",
+    "warnings": "Balık ve deniz ürünlerine alerjisi olanlar kullanmamalıdır. Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Elektrolit İçeceği",
+    "nameLower": "elektrolit içeceği",
+    "category": "other",
+    "description": "Sodyum, potasyum gibi mineralleri içeren içecek tozu.",
+    "defaultDosage": "Uzun antrenmanlarda 1 porsiyon",
+    "warnings": "Kullanmadan önce ürün etiketini okuyun ve etikette yazan günlük miktarı aşmayın. Sürekli ilaç kullanıyorsanız, bir sağlık sorununuz varsa, hamileyseniz ya da emziriyorsanız önce hekiminize danışın.",
+    "isActive": true
+  }
+]

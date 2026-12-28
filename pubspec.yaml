@@ -53,3 +53,7 @@ dev_dependencies:
 flutter:
   # Material simge yazı tipini uygulamaya ekler (Icons sınıfı).
   uses-material-design: true
+
+  # P-2.11: başlangıç verisi (roller, örnek egzersiz ve takviye kataloğu)
+  assets:
+    - assets/seed/

@@ -1,0 +1,402 @@
+[
+  {
+    "gymId": "global",
+    "name": "Bench Press",
+    "nameLower": "bench press",
+    "muscleGroup": "chest",
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "description": "Sehpaya sırtüstü uzanın; barı omuz genişliğinden biraz geniş tutup göğsünüze indirin ve kollarınız düzleşene kadar itin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Incline Dumbbell Press",
+    "nameLower": "ıncline dumbbell press",
+    "muscleGroup": "chest",
+    "equipment": "dumbbell",
+    "difficulty": "intermediate",
+    "description": "Eğimli sehpada dambılları göğüs hizasından yukarı doğru itin ve kontrollü biçimde indirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Şınav",
+    "nameLower": "şınav",
+    "muscleGroup": "chest",
+    "equipment": "bodyweight",
+    "difficulty": "beginner",
+    "description": "Eller omuz genişliğinde, gövde düz; göğsünüz yere yaklaşana kadar inip kollarınızı iterek kalkın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Cable Crossover",
+    "nameLower": "cable crossover",
+    "muscleGroup": "chest",
+    "equipment": "cable",
+    "difficulty": "intermediate",
+    "description": "İki kabloyu yukarıdan tutun; kollarınızı hafif bükük tutarak önünüzde birleştirin ve yavaşça geri açın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Chest Press Makinesi",
+    "nameLower": "chest press makinesi",
+    "muscleGroup": "chest",
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "description": "Sırtınızı yaslayıp kolları göğüs hizasından ileri itin; ağırlığı bırakmadan başlangıca dönün.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Barfiks",
+    "nameLower": "barfiks",
+    "muscleGroup": "back",
+    "equipment": "bodyweight",
+    "difficulty": "advanced",
+    "description": "Bara omuz genişliğinden geniş tutunun; çeneniz barı geçene kadar kendinizi çekin ve kontrollü inin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Lat Pulldown",
+    "nameLower": "lat pulldown",
+    "muscleGroup": "back",
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "description": "Barı geniş tutup göğsünüzün üstüne doğru çekin; dirseklerinizi aşağı ve geriye yönlendirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Barbell Row",
+    "nameLower": "barbell row",
+    "muscleGroup": "back",
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "description": "Gövdeyi öne eğip sırtı düz tutun; barı karnınıza doğru çekin ve yavaşça indirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Seated Cable Row",
+    "nameLower": "seated cable row",
+    "muscleGroup": "back",
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "description": "Oturarak tutamağı karnınıza doğru çekin; kürek kemiklerinizi birbirine yaklaştırın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Deadlift",
+    "nameLower": "deadlift",
+    "muscleGroup": "back",
+    "equipment": "barbell",
+    "difficulty": "advanced",
+    "description": "Bar ayak ortasının üstünde; sırt düz, kalça ve dizleri birlikte açarak barı yerden kaldırın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Overhead Press",
+    "nameLower": "overhead press",
+    "muscleGroup": "shoulders",
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "description": "Barı omuz hizasından başın üstüne doğru itin; belinizi aşırı kavislendirmeyin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Dumbbell Lateral Raise",
+    "nameLower": "dumbbell lateral raise",
+    "muscleGroup": "shoulders",
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "description": "Dambılları yanlara doğru omuz hizasına kadar kaldırın; dirsekler hafif bükük kalsın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Face Pull",
+    "nameLower": "face pull",
+    "muscleGroup": "shoulders",
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "description": "Halatı yüz hizasında kendinize doğru çekin; dirsekleri yukarıda ve dışarıda tutun.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Arnold Press",
+    "nameLower": "arnold press",
+    "muscleGroup": "shoulders",
+    "equipment": "dumbbell",
+    "difficulty": "intermediate",
+    "description": "Avuçlar size bakarken başlayın; dambılları yukarı iterken bileklerinizi dışa çevirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Shoulder Press Makinesi",
+    "nameLower": "shoulder press makinesi",
+    "muscleGroup": "shoulders",
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "description": "Sırtınızı yaslayıp kolları yukarı itin; dirsekleri tam kilitlemeden geri indirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Barbell Curl",
+    "nameLower": "barbell curl",
+    "muscleGroup": "arms",
+    "equipment": "barbell",
+    "difficulty": "beginner",
+    "description": "Dirsekler gövdeye yakın; barı omuzlara doğru kıvırın ve savurmadan indirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Dumbbell Hammer Curl",
+    "nameLower": "dumbbell hammer curl",
+    "muscleGroup": "arms",
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "description": "Avuçlar birbirine bakacak biçimde dambılları omuzlara doğru kaldırın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Triceps Pushdown",
+    "nameLower": "triceps pushdown",
+    "muscleGroup": "arms",
+    "equipment": "cable",
+    "difficulty": "beginner",
+    "description": "Dirsekleri sabit tutup tutamağı aşağı doğru itin; kollarınızı tam açın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Dips",
+    "nameLower": "dips",
+    "muscleGroup": "arms",
+    "equipment": "bodyweight",
+    "difficulty": "intermediate",
+    "description": "Paralel barda dirsekleri bükerek inin; omuzlarınız dirsek hizasına gelince iterek kalkın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Skull Crusher",
+    "nameLower": "skull crusher",
+    "muscleGroup": "arms",
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "description": "Sırtüstü uzanıp barı alnınıza doğru indirin; yalnızca dirseklerden hareket ederek kaldırın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Squat",
+    "nameLower": "squat",
+    "muscleGroup": "legs",
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "description": "Bar sırtta, ayaklar omuz genişliğinde; kalçayı geriye vererek çömelin ve topuklardan iterek kalkın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Leg Press",
+    "nameLower": "leg press",
+    "muscleGroup": "legs",
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "description": "Ayakları platforma omuz genişliğinde yerleştirin; dizleri kilitlemeden itin ve kontrollü indirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Lunge",
+    "nameLower": "lunge",
+    "muscleGroup": "legs",
+    "equipment": "dumbbell",
+    "difficulty": "beginner",
+    "description": "Bir adım öne atıp iki dizi de bükerek inin; öndeki ayaktan iterek başlangıca dönün.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Leg Curl",
+    "nameLower": "leg curl",
+    "muscleGroup": "legs",
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "description": "Yüzüstü ya da oturarak topuklarınızı kalçanıza doğru çekin ve yavaşça geri bırakın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Romanian Deadlift",
+    "nameLower": "romanian deadlift",
+    "muscleGroup": "legs",
+    "equipment": "barbell",
+    "difficulty": "intermediate",
+    "description": "Dizler hafif bükük; kalçayı geriye iterek barı bacak boyunca indirin, arka bacağı hissedince kalkın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Plank",
+    "nameLower": "plank",
+    "muscleGroup": "core",
+    "equipment": "bodyweight",
+    "difficulty": "beginner",
+    "description": "Dirsekler omuz altında; gövdeyi baştan topuğa düz bir çizgide tutun.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Crunch",
+    "nameLower": "crunch",
+    "muscleGroup": "core",
+    "equipment": "bodyweight",
+    "difficulty": "beginner",
+    "description": "Sırtüstü, dizler bükük; omuzlarınızı yerden kaldırıp karnınızı sıkın ve yavaşça inin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Leg Raise",
+    "nameLower": "leg raise",
+    "muscleGroup": "core",
+    "equipment": "bodyweight",
+    "difficulty": "intermediate",
+    "description": "Sırtüstü uzanıp bacaklarınızı düz tutarak kaldırın; belinizi yerden ayırmadan indirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Russian Twist",
+    "nameLower": "russian twist",
+    "muscleGroup": "core",
+    "equipment": "other",
+    "difficulty": "beginner",
+    "description": "Oturur konumda gövdeyi hafif geriye yatırın; gövdenizi sağa ve sola çevirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Cable Woodchopper",
+    "nameLower": "cable woodchopper",
+    "muscleGroup": "core",
+    "equipment": "cable",
+    "difficulty": "intermediate",
+    "description": "Kabloyu çapraz biçimde yukarıdan aşağıya çekin; hareket gövdenin dönüşünden gelsin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Koşu Bandı",
+    "nameLower": "koşu bandı",
+    "muscleGroup": "cardio",
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "description": "Isınma temposuyla başlayın; hızı ve eğimi kademeli olarak artırın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Kondisyon Bisikleti",
+    "nameLower": "kondisyon bisikleti",
+    "muscleGroup": "cardio",
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "description": "Sele yüksekliğini ayarlayın; sabit bir tempoda pedal çevirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Kürek Makinesi",
+    "nameLower": "kürek makinesi",
+    "muscleGroup": "cardio",
+    "equipment": "machine",
+    "difficulty": "intermediate",
+    "description": "Önce bacaklarla itin, sonra gövdeyi geriye alıp kolları çekin; aynı sırayla geri dönün.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "İp Atlama",
+    "nameLower": "ip atlama",
+    "muscleGroup": "cardio",
+    "equipment": "other",
+    "difficulty": "beginner",
+    "description": "Dirsekler gövdeye yakın; bileklerden çevirerek parmak uçlarında kısa sıçrayışlar yapın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Eliptik Bisiklet",
+    "nameLower": "eliptik bisiklet",
+    "muscleGroup": "cardio",
+    "equipment": "machine",
+    "difficulty": "beginner",
+    "description": "Dik durun; kolları ve bacakları uyumlu biçimde hareket ettirin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Burpee",
+    "nameLower": "burpee",
+    "muscleGroup": "full_body",
+    "equipment": "bodyweight",
+    "difficulty": "intermediate",
+    "description": "Çömelin, ayakları geriye atıp şınav konumuna geçin; geri toplanıp sıçrayarak tamamlayın.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Kettlebell Swing",
+    "nameLower": "kettlebell swing",
+    "muscleGroup": "full_body",
+    "equipment": "other",
+    "difficulty": "intermediate",
+    "description": "Kalçayı geriye verip kettlebell'i bacak arasına alın; kalçayı öne iterek göğüs hizasına savurun.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Thruster",
+    "nameLower": "thruster",
+    "muscleGroup": "full_body",
+    "equipment": "barbell",
+    "difficulty": "advanced",
+    "description": "Bar omuzda çömelin; kalkarken hızınızı kullanarak barı başın üstüne itin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Clean and Press",
+    "nameLower": "clean and press",
+    "muscleGroup": "full_body",
+    "equipment": "barbell",
+    "difficulty": "advanced",
+    "description": "Barı yerden omuzlarınıza alın, ardından başın üstüne itin.",
+    "isActive": true
+  },
+  {
+    "gymId": "global",
+    "name": "Mountain Climber",
+    "nameLower": "mountain climber",
+    "muscleGroup": "full_body",
+    "equipment": "bodyweight",
+    "difficulty": "beginner",
+    "description": "Şınav konumunda dizlerinizi sırayla göğsünüze doğru hızlıca çekin.",
+    "isActive": true
+  }
+]

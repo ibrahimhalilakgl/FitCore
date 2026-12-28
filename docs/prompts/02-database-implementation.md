@@ -151,7 +151,7 @@ Bu adımın sonunda kuralları ve dizinleri Firebase projesine yüklemek için b
 - **AC-2.8** `firestore.rules` 24 koleksiyonun tamamı için kural içerir; tanımlanmamış bir yola yapılan istek reddedilir. — kural testi
 - **AC-2.9** RT-01 – RT-25 senaryolarının tamamı emülatörde geçer. — kural testi
 - **AC-2.10** Her rol için en az üç olumlu senaryo geçer. — kural testi
-- **AC-2.11** `roles.json` içindeki yetkiler `docs/06` Bölüm 4.2 ile birebir aynıdır; `gym_owner`, `trainer` ve `member` rollerinde platform yetkisi yoktur. — birim testi
+- **AC-2.11** `roles.json` içindeki yetkiler `docs/06` Bölüm 4.2 ile birebir aynıdır; `gym_owner`, `trainer` ve `member` rollerinde platform yetkisi yoktur. `exercises.json` ve `supplements.json` kayıtları ilgili modelin zorunlu alanlarını taşır, enum değerleri geçerlidir ve `gymId` değeri `"global"`dir. — birim testi
 - **AC-2.12** `firestore.indexes.json`, `docs/04` Bölüm 7'deki dizinleri içerir. — elle
 - **AC-2.13** Kurallar ve dizinler Firebase projesine yüklendi. — elle
 - **AC-2.14** Asistanın raporunda, dokümandaki kural tablosu ile yazılan kurallar arasındaki her fark listelenmiştir. — elle
