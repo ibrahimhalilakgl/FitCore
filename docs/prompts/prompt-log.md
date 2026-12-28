@@ -218,3 +218,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 68 testin tamamı geçti. Uygulama yeniden derlenip sanal cihazda açıldı; simge ve ilerleme göstergesi artık belirgin turuncu-kırmızı. |
 | **Sonuç** | Kabul edildi; ayrı commit atıldı. |
 | **Doküman değişikliği** | Yok (`docs/05` Bölüm 2 yalnızca şemanın tohum renkten üretilmesini ister; bu sağlanmaya devam ediyor). |
+
+### G-018 — Enum'lar (P-2.1)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.1 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (11 prompt sırayla; her biri ayrı doğrulama, günlük kaydı ve commit). |
+| **Çıktı** | `lib/models/enums.dart`: `docs/04` Bölüm 5'teki 24 enum, toplam 115 değer; her değerde `value` (Firestore metni) ve `label` (Türkçe ad); her enum'da `fromValue`. `test/unit/models/enums_test.dart`. |
+| **Yöntem notu** | Değerler elle yazılmadı: dosya, `docs/04` Bölüm 5'teki tabloyu okuyan tek seferlik bir yardımcı betikle üretildi (betik depoda değildir). Betik, tablodaki değerler ile etiket listesi birebir uyuşmazsa durur; böylece yazım hatası olasılığı kalmaz. Üretilen dosya sıradan Dart kodudur, projede kod üretimi adımı yoktur (K-03). |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: enum testlerinin 26'sı geçti (AC-2.4). Testler beklenen değerleri doğrudan `docs/04` tablosundan okur. |
+| **Tasarım notları** | Tanınmayan değerde seçilen varsayılanlar temkinlidir: üyelik "Süresi doldu", salon "Askıda", randevu "İptal edildi", program "Taslak", öğrenci ilişkisi "Sonlandı" sayılır; yani bozuk bir kayıt kimseye fazladan hak vermez. AC-2.4'ün testi, enum'larla aynı promptta yazıldı (prompt metni testleri P-2.5'e bırakıyordu). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |
