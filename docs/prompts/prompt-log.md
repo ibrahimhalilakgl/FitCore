@@ -248,3 +248,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | `toMap()` çıktısında `id`, `createdAt` ve `updatedAt` yoktur: kimlik kaydın yoludur, zaman damgalarını repository sunucu saatiyle yazar. `GymSettings` promptta "modules" alanıyla tanımlıydı; iki anahtar (`ptAppointments`, `supplements`) `GymModules` adlı küçük bir sınıfta toplandı. Eksik ayar alanı varsayılan değerini alır. `copyWith` bir alanı null'a çeviremez; alan temizleyen işlemler (salondan ayrılma gibi) repository'de doğrudan yazılacak. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/02-database-implementation.md`: AC-2.5, `AppUser.initials` testini de kapsayacak biçimde genişletildi. |
+
+### G-020 — Üyelik, ödeme ve giriş modelleri (P-2.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.3 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `lib/models/membership_package.dart` (`MembershipPackage`), `membership.dart` (`Membership`), `payment.dart` (`Payment`), `gym_visit.dart` (`GymVisit`, `isOpen`). |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 97 testin tamamı geçti (bu promptta yeni test yok; dönüşüm testleri P-2.5'te). |
+| **Tasarım notları** | Süre ve gün sayıları tam sayı (`int`), fiyat ve tutar ondalıklı (`double`). `GymVisit.toMap()` boş `checkOutAt` alanını yazmaz (isteğe bağlı alan kuralı); "içerideki üyeler" sorgusu bu alanın açıkça `null` yazılmasını gerektirdiği için giriş kaydını oluşturan repository (küme 07) alanı ayrıca `null` olarak yazacak. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |
