@@ -233,3 +233,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Tanınmayan değerde seçilen varsayılanlar temkinlidir: üyelik "Süresi doldu", salon "Askıda", randevu "İptal edildi", program "Taslak", öğrenci ilişkisi "Sonlandı" sayılır; yani bozuk bir kayıt kimseye fazladan hak vermez. AC-2.4'ün testi, enum'larla aynı promptta yazıldı (prompt metni testleri P-2.5'e bırakıyordu). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-019 — Kullanıcı, rol ve salon modelleri (P-2.2)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.2 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `lib/models/app_user.dart` (`AppUser`), `role.dart` (`Role`), `audit_log.dart` (`AuditLog`), `gym.dart` (`Gym`, `GymSettings`, `GymModules`, `DayHours`), `gym_application.dart` (`GymApplication`), `map_readers.dart` (veriyi güvenle okuyan yardımcılar); `test/unit/models/gym_settings_test.dart`. Ayrıca `lib/core/utils/formatters.dart` içine `Formatters.initials` eklendi ve `lib/widgets/user_avatar.dart` onu kullanacak biçimde sadeleştirildi (baş harf hesabı tek yerde dursun diye; küme 01 dosyalarına dokunulmasının nedeni budur). |
+| **Yöntem notu** | Modellerin alan adları, türleri ve zorunluluk bilgisi `docs/04` Bölüm 4'teki tablolardan okunarak tek seferlik bir yardımcı betikle üretildi (G-018 ile aynı yöntem); iç sınıflar (`GymSettings`, `GymModules`, `DayHours`) elle yazıldı. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 97 testin tamamı geçti (bu promptta eklenen: AC-2.5 için 3 test). Modellerin dönüşüm testleri prompt metnine uygun olarak P-2.5'te yazılacak. |
+| **Tasarım notları** | `toMap()` çıktısında `id`, `createdAt` ve `updatedAt` yoktur: kimlik kaydın yoludur, zaman damgalarını repository sunucu saatiyle yazar. `GymSettings` promptta "modules" alanıyla tanımlıydı; iki anahtar (`ptAppointments`, `supplements`) `GymModules` adlı küçük bir sınıfta toplandı. Eksik ayar alanı varsayılan değerini alır. `copyWith` bir alanı null'a çeviremez; alan temizleyen işlemler (salondan ayrılma gibi) repository'de doğrudan yazılacak. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/02-database-implementation.md`: AC-2.5, `AppUser.initials` testini de kapsayacak biçimde genişletildi. |

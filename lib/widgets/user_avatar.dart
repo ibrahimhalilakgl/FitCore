@@ -1,6 +1,8 @@
 // P-1.5 – Ad baş harflerinden avatar
 import 'package:material_ui/material_ui.dart';
 
+import '../core/utils/formatters.dart';
+
 /// Ad baş harflerinden oluşan yuvarlak avatar. Görsel yükleme kapsam dışı
 /// olduğu için profil fotoğrafı yerine bu kullanılır (docs/03, K-07).
 class UserAvatar extends StatelessWidget {
@@ -9,21 +11,8 @@ class UserAvatar extends StatelessWidget {
   final String name;
   final double radius;
 
-  /// "ibrahim halil akgül" → "İA". Türkçedeki i/İ ve ı/I ayrımını korur.
-  static String initialsOf(String name) {
-    final words = name.trim().split(RegExp(r'\s+'))
-      ..removeWhere((word) => word.isEmpty);
-    if (words.isEmpty) return '?';
-    final first = _upper(words.first.characters.first);
-    if (words.length == 1) return first;
-    return first + _upper(words.last.characters.first);
-  }
-
-  static String _upper(String letter) {
-    if (letter == 'i') return 'İ';
-    if (letter == 'ı') return 'I';
-    return letter.toUpperCase();
-  }
+  /// Ad ve soyadın baş harfleri; hesap `Formatters.initials` içindedir.
+  static String initialsOf(String name) => Formatters.initials(name);
 
   @override
   Widget build(BuildContext context) {

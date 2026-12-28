@@ -145,7 +145,7 @@ Bu adımın sonunda kuralları ve dizinleri Firebase projesine yüklemek için b
 - **AC-2.2** Her model için `toMap()` → `fromMap()` dönüşümü veriyi korur. — birim testi
 - **AC-2.3** İsteğe bağlı alan `null` iken `toMap()` çıktısında yer almaz; eksik alanla `fromMap()` hata fırlatmaz. — birim testi
 - **AC-2.4** Tanınmayan enum değeri hata fırlatmaz, varsayılana düşer. — birim testi
-- **AC-2.5** `GymSettings.defaults()` değerleri `docs/04` Bölüm 4.4'teki tabloyla aynıdır. — birim testi
+- **AC-2.5** `GymSettings.defaults()` değerleri `docs/04` Bölüm 4.4'teki tabloyla aynıdır; `AppUser.initials` ad ve soyadın baş harflerini Türkçe büyük harfle verir. — birim testi
 - **AC-2.6** `TrainerClient.buildId` ve `AppointmentSlot.buildId` belirtilen biçimde kimlik üretir. — birim testi
 - **AC-2.7** `addToBatch` yardımcıları verilen toplu yazmaya tek kayıt ekler ve kendi başına yazma yapmaz. — birim testi
 - **AC-2.8** `firestore.rules` 24 koleksiyonun tamamı için kural içerir; tanımlanmamış bir yola yapılan istek reddedilir. — kural testi
