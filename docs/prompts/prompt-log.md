@@ -350,3 +350,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Dokümandaki tablo ile kurallar arasındaki farklar** | (1) `notifications` okuma, güncelleme ve silme için etkin hesap şartı aranır (Bölüm 2.6). (2) `program_exercises` ve `workout_logs` güncellemesinde `gymId` ve `memberId` alanlarının, `body_measurements` güncellemesinde `memberId` yanında `recordedBy` alanının da değişmemesi aranır (`docs/04` Bölüm 6). (3) Bildirim gönderen kullanıcının bir salona bağlı olması aranır; salonsuz kullanıcı "aynı salonda" sayılmaz. Başka fark yok. |
 | **Sonuç** | Kabul edildi; commit atıldı. Kurallar ve dizinler henüz Firebase projesine yüklenmedi; yükleme P-2.11'in sonunda öğrencinin onayıyla yapılacak. |
 | **Doküman değişikliği** | Yok. |
+
+### G-027 — Kural testleri (P-2.10)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.10 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `firestore-tests/` Node projesi: `package.json` (`npm test`, emülatörü başlatıp testleri çalıştırır), `package-lock.json`, `helpers/setup.js` (emülatör ortamı ve ortak test verisi: iki etkin ve bir askıdaki salon, her rolden kullanıcılar, dört rol kaydı, her koleksiyondan örnek kayıt), `tests/` altında koleksiyon gruplarına göre dört test dosyası. `firebase.json` içine emülatör ayarı eklendi. |
+| **Doğrulama** | `cd firestore-tests && npm test`: 54 testin tamamı geçti. RT-01 – RT-25'in her biri için adı senaryo numarasıyla başlayan en az bir test var (AC-2.9). Olumlu senaryolar: Üye 6, Salon yöneticisi 6, Antrenör 3, Platform yöneticisi 3 test; ayrıca başvuru, bildirim, duyuru, katalog ve değerlendirme için karma testler (AC-2.10). Tanımsız yola yapılan isteğin reddedildiği ayrıca test edildi (AC-2.8). Testler yetkileri `docs/06` Bölüm 4.2'deki matristen okur. |
+| **Tasarım notları** | Testler yalnızca yerel emülatöre bağlanır; proje kimliği `demo-yenifit`'tir ve "demo-" önekli kimlikle Firebase araçları gerçek projeye istek göndermez. Her testten önce veri silinip yeniden kurulur; testler birbirini etkilemez. Test koşucusu olarak Node'un kendi `node --test` aracı kullanıldı (ek paket gerekmedi). |
+| **Bilinen durumlar** | (1) `npm audit`, test paketlerinin dolaylı bağımlılığı `@grpc/grpc-js` için 5 yüksek önemli uyarı gösteriyor; düzeltmesi paketlerin ana sürümünü değiştirmeyi gerektirdiği için uygulanmadı. Bu paketler yalnızca yerel testte kullanılır, uygulamaya girmez. (2) Firebase araçları, bir sonraki ana sürümde JDK 25 isteyeceğini bildiriyor; kurulu sürüm (15.40, JDK 21) sorunsuz çalışıyor. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/03` Bölüm 10: yerel test satırına komut, port ve proje kimliği yazıldı. |

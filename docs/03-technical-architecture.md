@@ -211,7 +211,7 @@ Flutter şablonunun eklediği `cupertino_icons` paketi kullanılmadığı için 
 | Android uygulama kimliği | `com.yenifit.app` |
 | Uygulama bağlantısı | `flutterfire configure` ile `firebase_options.dart` üretilir |
 | Kurallar ve dizinler | `firestore.rules` ve `firestore.indexes.json` depoda tutulur; `firebase deploy --only firestore` ile yüklenir. Firebase konsolundan elle kural değiştirilmez. |
-| Yerel test | Security Rules testleri Firebase Emulator üzerinde çalışır |
+| Yerel test | Security Rules testleri Firebase Emulator üzerinde çalışır: `cd firestore-tests && npm test`. Emülatör 8721 portunu kullanır (`firebase.json`); proje kimliği `demo-yenifit` olduğu için testler gerçek Firebase projesine hiçbir koşulda bağlanmaz |
 | İlk kurulum | İlk platform yöneticisi ve başlangıç verisi: `06`, Bölüm 8 |
 
 Geliştirme ortamı (20 Aralık 2026'da kurulan sürümler):
