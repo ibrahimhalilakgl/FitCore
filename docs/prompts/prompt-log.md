@@ -262,3 +262,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Süre ve gün sayıları tam sayı (`int`), fiyat ve tutar ondalıklı (`double`). `GymVisit.toMap()` boş `checkOutAt` alanını yazmaz (isteğe bağlı alan kuralı); "içerideki üyeler" sorgusu bu alanın açıkça `null` yazılmasını gerektirdiği için giriş kaydını oluşturan repository (küme 07) alanı ayrıca `null` olarak yazacak. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-021 — Antrenör ve randevu modelleri (P-2.4)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.4 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `lib/models/trainer_profile.dart` (`TrainerProfile`), `trainer_availability.dart` (`TrainerAvailability`), `trainer_client.dart` (`TrainerClient`, `buildId`), `appointment.dart` (`Appointment`), `appointment_slot.dart` (`AppointmentSlot`, `buildId`), `trainer_review.dart` (`TrainerReview`); `test/unit/models/build_id_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 100 testin tamamı geçti (bu promptta eklenen: AC-2.6 için 3 test). |
+| **Tasarım notları** | `TrainerProfile.specialties` okunurken tanınmayan uzmanlık değerleri atlanır (listeye yanlış bir varsayılan eklenmez). Kimliği önceden belli olan iki kayıt türü (`trainer_clients`, `appointment_slots`) kimliğini `buildId` ile üretir; Security Rules aynı kimliği sorgu yapmadan tek okumayla denetler (K-10). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |
