@@ -562,6 +562,195 @@ service cloud.firestore {
     }
 
     // ========================================================================
+    // P-2.9 – Antrenman, takviye, ölçüm (docs/06, Bölüm 6.2)
+    // ========================================================================
+
+    // Ortak ("global") ya da kullanıcının kendi salonuna ait katalog kaydı mı.
+    function visibleCatalog(gymId) {
+      return isActiveUser() && (gymId == 'global' || inMyGym(gymId));
+    }
+
+    // Ortak kataloğu yalnızca catalog.manage_global, salon kataloğunu
+    // catalog.manage_gym ve aynı salon yönetir.
+    function managesCatalog(gymId) {
+      return (can('catalog.manage_global') && gymId == 'global')
+        || (can('catalog.manage_gym') && inMyGym(gymId));
+    }
+
+    // exercises: egzersiz kataloğu.
+    match /exercises/{exerciseId} {
+      allow read: if visibleCatalog(resource.data.gymId);
+      allow create: if managesCatalog(request.resource.data.gymId);
+      allow update: if managesCatalog(resource.data.gymId) && unchanged(['gymId']);
+      // Silme yok: programlarda kullanılan kayıt pasifleştirilir.
+    }
+
+    // supplements: takviye kataloğu.
+    match /supplements/{supplementId} {
+      allow read: if visibleCatalog(resource.data.gymId);
+      allow create: if managesCatalog(request.resource.data.gymId);
+      allow update: if managesCatalog(resource.data.gymId) && unchanged(['gymId']);
+      // Silme yok.
+    }
+
+    // workout_programs: kişiye özel antrenman programı. Antrenörün erişimi
+    // öğrenci ilişkisine bağlıdır; salon yöneticisi bu kayıtlara erişemez.
+    match /workout_programs/{programId} {
+      // Okuma: program.manage ve öğrencisi; ya da üyenin kendi programı
+      // (taslak üyeye gösterilmez).
+      allow read: if (can('program.manage') && isMyClient(resource.data.memberId))
+        || (can('program.read_own')
+          && resource.data.memberId == uid()
+          && resource.data.status != 'draft');
+
+      // Oluşturma: program.manage, öğrencisi, aynı salon.
+      allow create: if can('program.manage')
+        && isMyClient(request.resource.data.memberId)
+        && inMyGym(request.resource.data.gymId);
+
+      // Güncelleme: oluşturma ile aynı; salon ve üye değişmez.
+      allow update: if can('program.manage')
+        && isMyClient(resource.data.memberId)
+        && inMyGym(resource.data.gymId)
+        && unchanged(['gymId', 'memberId']);
+
+      // Silme yok: program arşivlenir.
+    }
+
+    // program_exercises: programın gün ve egzersiz satırları. Kuralın ek
+    // okuma yapmaması için gymId, trainerId ve memberId programdan kopyalanır.
+    match /program_exercises/{rowId} {
+      allow read: if (can('program.manage') && isMyClient(resource.data.memberId))
+        || (can('program.read_own') && resource.data.memberId == uid());
+
+      allow create: if can('program.manage')
+        && isMyClient(request.resource.data.memberId)
+        && inMyGym(request.resource.data.gymId);
+
+      allow update: if can('program.manage')
+        && isMyClient(resource.data.memberId)
+        && inMyGym(resource.data.gymId)
+        && unchanged(['gymId', 'memberId']);
+
+      allow delete: if can('program.manage')
+        && isMyClient(resource.data.memberId)
+        && inMyGym(resource.data.gymId);
+    }
+
+    // workout_logs: üyenin yaptığı antrenmanın kaydı. Salona değil üyeye aittir.
+    match /workout_logs/{logId} {
+      // Okuma: üyenin kendisi; ya da workout_log.read_clients ve öğrencisi.
+      allow read: if (can('workout_log.manage_own') && resource.data.memberId == uid())
+        || (can('workout_log.read_clients') && isMyClient(resource.data.memberId));
+
+      allow create: if can('workout_log.manage_own')
+        && request.resource.data.memberId == uid();
+
+      allow update: if can('workout_log.manage_own')
+        && resource.data.memberId == uid()
+        && unchanged(['memberId']);
+
+      allow delete: if can('workout_log.manage_own')
+        && resource.data.memberId == uid();
+    }
+
+    // supplement_plans: kişiye özel takviye planı.
+    match /supplement_plans/{planId} {
+      allow read: if (can('supplement_plan.manage') && isMyClient(resource.data.memberId))
+        || (can('supplement_plan.read_own') && resource.data.memberId == uid());
+
+      allow create: if can('supplement_plan.manage')
+        && isMyClient(request.resource.data.memberId)
+        && inMyGym(request.resource.data.gymId);
+
+      allow update: if can('supplement_plan.manage')
+        && isMyClient(resource.data.memberId)
+        && inMyGym(resource.data.gymId)
+        && unchanged(['gymId', 'memberId']);
+
+      // Silme yok: plan arşivlenir.
+    }
+
+    // body_measurements: vücut ölçümleri. Salona değil üyeye aittir; salon
+    // yöneticisi erişemez (FR-MSR-07).
+    match /body_measurements/{measurementId} {
+      // Okuma: üyenin kendisi; ya da measurement.manage_clients ve öğrencisi.
+      allow read: if canAccessMeasurement(resource.data.memberId);
+
+      // Oluşturma: okuma koşullarından biri ve kaydı giren istekte bulunan.
+      allow create: if canAccessMeasurement(request.resource.data.memberId)
+        && request.resource.data.recordedBy == uid();
+
+      // Güncelleme ve silme: yalnızca kaydı giren kişi; ölçümün sahibi
+      // değişmez.
+      allow update: if canAccessMeasurement(resource.data.memberId)
+        && resource.data.recordedBy == uid()
+        && unchanged(['memberId', 'recordedBy']);
+
+      allow delete: if canAccessMeasurement(resource.data.memberId)
+        && resource.data.recordedBy == uid();
+    }
+
+    function canAccessMeasurement(memberId) {
+      return (can('measurement.manage_own') && memberId == uid())
+        || (can('measurement.manage_clients') && isMyClient(memberId));
+    }
+
+    // ========================================================================
+    // P-2.9 – Bildirim ve duyuru (docs/06, Bölüm 6.2)
+    // ========================================================================
+
+    // notifications: kullanıcıya özel bildirimler. Bildirimi, onu doğuran
+    // işlemi yapan kullanıcının uygulaması yazar (BR-NTF-01).
+    match /notifications/{notificationId} {
+      // Okuma: yalnızca alıcı.
+      allow read: if isActiveUser() && resource.data.userId == uid();
+
+      // Oluşturma: etkin kullanıcı, kendi adına, okunmamış olarak ve yalnızca
+      // kendi salonundaki bir kullanıcıya (platform yöneticisi herkese).
+      allow create: if isActiveUser()
+        && request.resource.data.createdBy == uid()
+        && request.resource.data.isRead == false
+        && (isSuperAdmin() || sameGymAs(request.resource.data.userId));
+
+      // Güncelleme: alıcı yalnızca okundu bilgisini değiştirir.
+      allow update: if isActiveUser()
+        && resource.data.userId == uid()
+        && onlyChanges(['isRead']);
+
+      // Silme: alıcı.
+      allow delete: if isActiveUser() && resource.data.userId == uid();
+    }
+
+    // Alıcı, gönderenle aynı salonda mı. Salonsuz kullanıcı kimseye bildirim
+    // yazamaz.
+    function sameGymAs(userId) {
+      return myGym() != null
+        && get(/databases/$(database)/documents/users/$(userId)).data.gymId == myGym();
+    }
+
+    // announcements: salon ve sistem duyuruları.
+    match /announcements/{announcementId} {
+      // Okuma: sistem duyurusu ya da kendi salonunun duyurusu.
+      allow read: if isActiveUser()
+        && (resource.data.gymId == 'global' || inMyGym(resource.data.gymId));
+
+      allow create: if managesAnnouncement(request.resource.data.gymId);
+
+      allow update: if managesAnnouncement(resource.data.gymId)
+        && unchanged(['gymId']);
+
+      allow delete: if managesAnnouncement(resource.data.gymId);
+    }
+
+    // Sistem duyurusunu announcement.manage_global, salon duyurusunu
+    // announcement.manage_gym ve aynı salon yönetir.
+    function managesAnnouncement(gymId) {
+      return (can('announcement.manage_global') && gymId == 'global')
+        || (can('announcement.manage_gym') && inMyGym(gymId));
+    }
+
+    // ========================================================================
     // Eşleşmeyen her yol reddedilir.
     // ========================================================================
     match /{document=**} {

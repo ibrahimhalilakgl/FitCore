@@ -335,3 +335,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Ortam notu** | Emülatörün varsayılan 8080 portu bu makinede başka bir uygulama tarafından kullanıldığı için testlerin emülatörü 8721 portuna alındı; diğer uygulamaya dokunulmadı. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-026 — Security Rules: antrenman, takviye, ölçüm, bildirim; dizinler (P-2.9)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.9 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `firestore.rules` dosyasına dokuz koleksiyonun kuralları eklendi: `exercises`, `supplements`, `workout_programs`, `program_exercises`, `workout_logs`, `supplement_plans`, `body_measurements`, `notifications`, `announcements`. Dosya artık 24 koleksiyonun tamamını kapsıyor (760 satır). `firestore.indexes.json`: `docs/04` Bölüm 7'deki 31 bileşik dizin. |
+| **Yöntem notu** | Dizin dosyası elle yazılmadı; `docs/04` Bölüm 7'deki tablo tek seferlik bir betikle okunup üretildi (azalan sıralı alanlar tablodaki ↓ işaretinden alındı). |
+| **Doğrulama** | Kurallar emülatöre yüklendi; 54 kural testinin tamamı geçti (yeni: RT-16, RT-17, RT-19, RT-20, AC-2.8 ve olumlu senaryolar). Testlerin gerçekten yakaladığını görmek için iki kural bilerek bozuldu (bildirim okuma ve ödeme güncelleme): ilgili iki test (RT-20, RT-08) kırıldı; kurallar geri alınınca 54 test yeniden geçti. |
+| **Dokümandaki tablo ile kurallar arasındaki farklar** | (1) `notifications` okuma, güncelleme ve silme için etkin hesap şartı aranır (Bölüm 2.6). (2) `program_exercises` ve `workout_logs` güncellemesinde `gymId` ve `memberId` alanlarının, `body_measurements` güncellemesinde `memberId` yanında `recordedBy` alanının da değişmemesi aranır (`docs/04` Bölüm 6). (3) Bildirim gönderen kullanıcının bir salona bağlı olması aranır; salonsuz kullanıcı "aynı salonda" sayılmaz. Başka fark yok. |
+| **Sonuç** | Kabul edildi; commit atıldı. Kurallar ve dizinler henüz Firebase projesine yüklenmedi; yükleme P-2.11'in sonunda öğrencinin onayıyla yapılacak. |
+| **Doküman değişikliği** | Yok. |
