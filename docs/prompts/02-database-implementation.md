@@ -141,7 +141,7 @@ Bu adımın sonunda kuralları ve dizinleri Firebase projesine yüklemek için b
 
 ## Kabul Kriterleri
 
-- **AC-2.1** 24 model ve `docs/04` Bölüm 5'teki tüm enum'lar vardır; sınıf, alan ve değer adları dokümanla aynıdır. — elle
+- **AC-2.1** 24 model ve `docs/04` Bölüm 5'teki tüm enum'lar vardır; sınıf, alan ve değer adları dokümanla aynıdır. Alan ve değer adları testle, sınıf adları elle doğrulanır. — birim testi
 - **AC-2.2** Her model için `toMap()` → `fromMap()` dönüşümü veriyi korur. — birim testi
 - **AC-2.3** İsteğe bağlı alan `null` iken `toMap()` çıktısında yer almaz; eksik alanla `fromMap()` hata fırlatmaz. — birim testi
 - **AC-2.4** Tanınmayan enum değeri hata fırlatmaz, varsayılana düşer. — birim testi

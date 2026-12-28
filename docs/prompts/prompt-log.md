@@ -276,3 +276,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | `TrainerProfile.specialties` okunurken tanınmayan uzmanlık değerleri atlanır (listeye yanlış bir varsayılan eklenmez). Kimliği önceden belli olan iki kayıt türü (`trainer_clients`, `appointment_slots`) kimliğini `buildId` ile üretir; Security Rules aynı kimliği sorgu yapmadan tek okumayla denetler (K-10). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-022 — Antrenman, takviye, ölçüm ve bildirim modelleri; model testleri (P-2.5)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.5 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `lib/models/exercise.dart`, `workout_program.dart`, `program_exercise.dart`, `workout_log.dart`, `supplement.dart`, `supplement_plan.dart` (`SupplementPlan`, `SupplementPlanItem`), `body_measurement.dart`, `app_notification.dart` (`AppNotification`), `announcement.dart`. Böylece 24 koleksiyonun tamamının modeli var. Testler: `test/unit/models/documented_fields.dart` (doküman tablosunu okuyan yardımcı) ve dört test dosyası (`user_gym_`, `membership_`, `trainer_`, `training_models_test.dart`). |
+| **Doğrulama** | `flutter analyze`: 0 sorun (üretilen testlerdeki 18 `const` uyarısı `dart fix --apply` ile giderildi). `flutter test`: 172 testin tamamı geçti. Bu promptta eklenen 72 test: her model için üç test (AC-2.1 alan adları `docs/04` tablosuyla aynı; AC-2.2 `toMap` → `fromMap` veriyi koruyor; AC-2.3 boş isteğe bağlı alan yazılmıyor, boş ve yanlış türde veriyle `fromMap` hata vermiyor). |
+| **Tasarım notları** | `BodyMeasurement` içinde yalnızca `weightKg` zorunlu; diğer ölçüler null olabilir. Takviye planının kalemleri ayrı koleksiyon değil, kaydın içinde dizi olarak tutulur (`docs/04` Bölüm 4.21). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/02-database-implementation.md`: AC-2.1'in doğrulama türü "elle" yerine "birim testi" oldu; alan ve değer adları artık testle doğrulanıyor, elle bakılacak kısım yalnızca sınıf adları. |
