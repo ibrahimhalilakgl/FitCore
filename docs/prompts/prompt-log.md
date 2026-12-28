@@ -304,3 +304,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | İki yardımcı da kendi başına yazmaz; kendisine verilen toplu yazmaya tek kayıt ekler (BR-NTF-01, BR-USR-09). Böylece asıl işlem reddedilirse bildirim ve işlem kaydı da oluşmaz. `createdAt` sunucu saatiyle yazılır. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-024 — Security Rules: yardımcılar, kullanıcı, rol ve salon (P-2.7)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.7 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `firestore.rules` baştan yazıldı: `docs/06` Bölüm 6.1'deki yardımcı işlevlerin tamamı (`signedIn`, `uid`, `me`, `isActiveUser`, `myRole`, `myGym`, `isSuperAdmin`, `can`, `inMyGym`, `isMe`, `isMyClient`, `hasValidMembership`, `onlyChanges`, `unchanged`) ve beş koleksiyonun kuralları (`users`, `roles`, `audit_logs`, `gyms`, `gym_applications`); sonda eşleşmeyen her yolu reddeden genel kural. Her kural bloğunun üstünde uyguladığı doküman bölümü yazıyor. |
+| **Doğrulama** | Kurallar Firebase emülatörüne yüklendi ve bu beş koleksiyon için yazılan 18 kural testi çalıştırıldı: 18'i de geçti (RT-01 – RT-05, RT-21 – RT-24 ve olumlu senaryolar). Test dosyaları P-2.10'da commit edilecek; bu aşamada çalışma kopyasından çalıştırıldı. `flutter analyze` ve `flutter test` bu prompttan etkilenmiyor. |
+| **Tabloya eklenen yardımcılar** | `gymIsActive(gymId)` (Bölüm 6.4'teki "askıdaki salonda yeni kayıt açılamaz" kuralı için) ve `platformPermissions()` (altı platform yetkisinin listesi). Bölüm 6.1 tablosunda adları geçmiyor; davranış aynı. |
+| **Dokümandaki tablo ile kurallar arasındaki farklar** | (1) `users` profil güncellemesi ve `gym_applications` üzerindeki "kendi başvurusu" işlemleri ayrıca etkin hesap şartı arar; tablo bunu satırda yazmıyor ama Bölüm 2.6 pasif hesabın kendi `users` kaydını okumak dışında hiçbir şey yapamayacağını söylüyor. (2) `gym_applications` oluşturma ve yeniden gönderme isteğinde `applicantId` alanının istekte bulunan kullanıcıya eşit olması da aranır (tabloda yalnızca kayıt kimliği yazıyor). (3) Pasif kullanıcı kendi `users` kaydını okuyabilir; tablo "kendi kaydı" der, etkinlik şartı koymaz; kural da koymaz. Başka fark yok. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |

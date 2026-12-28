@@ -1,9 +1,273 @@
-// P-1.6 – Geçici güvenlik kuralları: her isteği reddeder.
-// Asıl kurallar docs/06 Bölüm 6'ya göre küme 02'de (P-2.7 – P-2.9) yazılır.
+// P-2.7, P-2.8, P-2.9 – YeniFit Security Rules (docs/06, Bölüm 6)
+//
+// Backend yetkilendirmesi burada yapılır: uygulama bir düğmeyi gizlese de
+// gizlemese de her okuma ve yazma isteği bu kurallardan geçer. Tabloda izin
+// verilmeyen her işlem yasaktır; dosyanın sonundaki genel kural, eşleşmeyen
+// her yolu reddeder.
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ========================================================================
+    // P-2.7 – Yardımcı işlevler (docs/06, Bölüm 6.1)
+    // ========================================================================
+
+    // İstekte oturum var mı.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // İsteği yapan kullanıcının kimliği.
+    function uid() {
+      return request.auth.uid;
+    }
+
+    // İsteği yapanın `users` kaydı. Kayıt yoksa bu işlevi kullanan koşul
+    // hata verir ve istek reddedilir.
+    function me() {
+      return get(/databases/$(database)/documents/users/$(uid())).data;
+    }
+
+    // Oturum var ve hesap pasifleştirilmemiş (docs/06, Bölüm 2.6).
+    function isActiveUser() {
+      return signedIn() && me().isActive == true;
+    }
+
+    function myRole() {
+      return me().role;
+    }
+
+    // Salonsuz kullanıcıda null.
+    function myGym() {
+      return me().get('gymId', null);
+    }
+
+    function isSuperAdmin() {
+      return isActiveUser() && myRole() == 'super_admin';
+    }
+
+    // Kullanıcının `p` yetkisi var mı. Yetkiler `roles` kaydından okunur;
+    // uygulama da aynı kaydı okur, böylece arayüz ve backend aynı listeyi
+    // uygular. `super_admin`, `roles` kaydı okunmadan tüm yetkilere sahip
+    // sayılır; ilk kurulumda `roles` koleksiyonu henüz boştur.
+    function can(p) {
+      return isActiveUser()
+        && (myRole() == 'super_admin'
+          || p in get(/databases/$(database)/documents/roles/$(myRole())).data.permissions);
+    }
+
+    // Kayıt, isteği yapanın salonuna mı ait. Boş ve "global" değer hiçbir
+    // salona ait sayılmaz.
+    function inMyGym(gymId) {
+      return gymId != null && gymId != 'global' && gymId == myGym();
+    }
+
+    function isMe(id) {
+      return signedIn() && id == uid();
+    }
+
+    // İsteği yapan antrenörün bu üyeyle etkin bir öğrenci ilişkisi var mı.
+    // Kayıt kimliği önceden belli olduğu için sorgu değil tek okuma yeterlidir.
+    function isMyClient(memberId) {
+      return get(/databases/$(database)/documents/trainer_clients/$(uid() + '_' + memberId)).data.status == 'active';
+    }
+
+    // Üyelik bu üyeye ve salona ait, durumu "active" ve istek zamanı başlangıç
+    // ile bitiş arasında. Yalnızca `status` alanına güvenilmez; tarih de
+    // denetlenir (FR-MBR-13).
+    function hasValidMembership(membershipId, memberId, gymId) {
+      let membership = get(/databases/$(database)/documents/memberships/$(membershipId)).data;
+      return membership.memberId == memberId
+        && membership.gymId == gymId
+        && membership.status == 'active'
+        && membership.startDate <= request.time
+        && request.time <= membership.endDate;
+    }
+
+    // Askıdaki salonda yeni kayıt açılamaz (docs/06, Bölüm 6.4; FR-GYM-14).
+    function gymIsActive(gymId) {
+      return get(/databases/$(database)/documents/gyms/$(gymId)).data.status == 'active';
+    }
+
+    // Güncellemede yalnızca verilen alanlar değişiyor.
+    function onlyChanges(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    // Güncellemede verilen alanlar değişmiyor.
+    function unchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Altı platform yetkisi; başka bir role verilemez (docs/06, Bölüm 4.1).
+    function platformPermissions() {
+      return ['gym.review', 'user.manage_all', 'role.manage',
+        'catalog.manage_global', 'announcement.manage_global', 'audit.read'];
+    }
+
+    // ========================================================================
+    // P-2.7 – Kullanıcı ve rol (docs/06, Bölüm 6.2 ve 6.3)
+    // ========================================================================
+
+    // users: kullanıcı profili, rolü ve bağlı olduğu salon.
+    match /users/{userId} {
+      // Okuma: kendi kaydı; user.manage_all; user.read_gym ve aynı salon.
+      // Kendi kaydını okumak için etkin olmak gerekmez: pasif hesap neden
+      // pasif olduğunu görebilmelidir.
+      allow read: if isMe(userId)
+        || can('user.manage_all')
+        || (can('user.read_gym') && inMyGym(resource.data.gymId));
+
+      // Oluşturma: kimlik = uid; yeni kullanıcı her zaman üye, salonsuz ve
+      // etkindir. Kayıt sırasında kendine başka rol yazılamaz.
+      allow create: if isMe(userId)
+        && request.resource.data.role == 'member'
+        && request.resource.data.get('gymId', null) == null
+        && request.resource.data.isActive == true;
+
+      // Güncelleme: yalnızca Bölüm 6.3'teki dört durumdan biri. Her durum
+      // değişebilecek alanları tek tek sayar; `email` ve `createdAt` hiçbir
+      // listede yoktur, kullanıcının kendi `role` ve `isActive` alanı da.
+      allow update: if userProfileUpdate(userId)
+        || userGymUpdate(userId)
+        || userTrainerUpdate(userId)
+        || userPlatformUpdate(userId);
+
+      // Silme yok.
+    }
+
+    // 6.3 – Profil düzenleme: kullanıcının kendisi.
+    function userProfileUpdate(userId) {
+      return isMe(userId)
+        && isActiveUser()
+        && onlyChanges(['fullName', 'fullNameLower', 'phone', 'birthDate',
+          'gender', 'heightCm', 'updatedAt']);
+    }
+
+    // 6.3 – Salona katılma ve ayrılma: kullanıcının kendisi, gym.join.
+    // Katılırken mevcut salon boş ve hedef salon etkin; ayrılırken yeni
+    // değer boş.
+    function userGymUpdate(userId) {
+      return isMe(userId)
+        && can('gym.join')
+        && onlyChanges(['gymId', 'updatedAt'])
+        && (request.resource.data.get('gymId', null) == null
+          || (resource.data.get('gymId', null) == null
+            && gymIsActive(request.resource.data.gymId)));
+    }
+
+    // 6.3 – Antrenör atama ve çıkarma: trainer.assign, hedef aynı salonda ve
+    // kendisi değil; eski ve yeni rol yalnızca member ya da trainer.
+    function userTrainerUpdate(userId) {
+      return !isMe(userId)
+        && can('trainer.assign')
+        && inMyGym(resource.data.get('gymId', null))
+        && onlyChanges(['role', 'updatedAt'])
+        && resource.data.role in ['member', 'trainer']
+        && request.resource.data.role in ['member', 'trainer'];
+    }
+
+    // 6.3 – Platform yönetimi: user.manage_all, hedef kendisi değil.
+    function userPlatformUpdate(userId) {
+      return !isMe(userId)
+        && can('user.manage_all')
+        && onlyChanges(['role', 'isActive', 'gymId', 'updatedAt']);
+    }
+
+    // roles: rolün adı ve yetki listesi. Merkezi yetki yönetimi bu kayıtlarla
+    // yapılır.
+    match /roles/{roleId} {
+      // Okuma: etkin her kullanıcı (uygulama kendi yetkilerini buradan okur).
+      allow read: if isActiveUser();
+
+      // Oluşturma: yalnızca platform yöneticisi (ilk kurulum).
+      allow create: if isSuperAdmin();
+
+      // Güncelleme: role.manage; super_admin rolü düzenlenemez; yalnızca
+      // yetki listesi ve açıklama değişir; platform yetkileri eklenemez.
+      allow update: if can('role.manage')
+        && roleId != 'super_admin'
+        && onlyChanges(['permissions', 'description', 'updatedBy', 'updatedAt'])
+        && !request.resource.data.permissions.hasAny(platformPermissions());
+
+      // Silme yok.
+    }
+
+    // audit_logs: kritik işlemlerin kaydı. Oluşturulduktan sonra değişmez.
+    match /audit_logs/{logId} {
+      // Okuma: audit.read.
+      allow read: if can('audit.read');
+
+      // Oluşturma: etkin kullanıcı yalnızca kendi adına ve gerçek rolüyle
+      // kayıt yazabilir.
+      allow create: if isActiveUser()
+        && request.resource.data.actorId == uid()
+        && request.resource.data.actorRole == myRole();
+
+      // Güncelleme ve silme yok (docs/06, Bölüm 6.4).
+    }
+
+    // ========================================================================
+    // P-2.7 – Salon (docs/06, Bölüm 6.2)
+    // ========================================================================
+
+    // gyms: salon profili, tema, kurallar, doluluk. Kayıt kimliği salonun
+    // kimliğidir.
+    match /gyms/{gymId} {
+      // Okuma: etkin her kullanıcı (salon listesi ve salon teması).
+      allow read: if isActiveUser();
+
+      // Oluşturma: gym.review (başvuru onayı).
+      allow create: if can('gym.review');
+
+      // Güncelleme: gym.review; ya da kendi salonunu yöneten (sahip, durum ve
+      // başvuru bağlantısı değişmeden); ya da giriş-çıkış yapan (yalnızca
+      // doluluk sayacı).
+      allow update: if can('gym.review')
+        || (can('gym.manage_own')
+          && inMyGym(gymId)
+          && unchanged(['ownerId', 'status', 'applicationId']))
+        || (can('visit.manage')
+          && inMyGym(gymId)
+          && onlyChanges(['currentOccupancy']));
+
+      // Silme yok.
+    }
+
+    // gym_applications: salon başvurusu. Kayıt kimliği başvuranın uid'sidir;
+    // bu yüzden bir kullanıcının aynı anda tek başvurusu olur.
+    match /gym_applications/{applicantId} {
+      // Okuma: kendi başvurusu; gym.review.
+      allow read: if (isActiveUser() && isMe(applicantId))
+        || can('gym.review');
+
+      // Oluşturma: gym.apply; kimlik = uid; durum "pending"; başvuranın
+      // salonu yok.
+      allow create: if can('gym.apply')
+        && isMe(applicantId)
+        && request.resource.data.applicantId == uid()
+        && request.resource.data.status == 'pending'
+        && myGym() == null;
+
+      // Güncelleme: başvuran, reddedilmiş başvurusunu yeniden gönderir; ya da
+      // gym.review karar verir.
+      allow update: if (isActiveUser()
+          && isMe(applicantId)
+          && resource.data.status == 'rejected'
+          && request.resource.data.status == 'pending'
+          && request.resource.data.applicantId == uid())
+        || can('gym.review');
+
+      // Silme: başvuran, bekleyen başvurusunu geri çeker.
+      allow delete: if isActiveUser()
+        && isMe(applicantId)
+        && resource.data.status == 'pending';
+    }
+
+    // ========================================================================
+    // Eşleşmeyen her yol reddedilir.
+    // ========================================================================
     match /{document=**} {
       allow read, write: if false;
     }
