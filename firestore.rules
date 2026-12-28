@@ -266,6 +266,302 @@ service cloud.firestore {
     }
 
     // ========================================================================
+    // P-2.8 – Üyelik, ödeme, giriş (docs/06, Bölüm 6.2 ve 6.4)
+    // ========================================================================
+
+    // membership_packages: salonun sattığı üyelik paketleri.
+    match /membership_packages/{packageId} {
+      // Okuma: etkin her kullanıcı (salon seçerken paketler görülür).
+      allow read: if isActiveUser();
+
+      // Oluşturma: package.manage ve aynı salon.
+      allow create: if can('package.manage')
+        && inMyGym(request.resource.data.gymId);
+
+      // Güncelleme: package.manage, aynı salon, salon değişmiyor.
+      allow update: if can('package.manage')
+        && inMyGym(resource.data.gymId)
+        && unchanged(['gymId']);
+
+      // Silme yok: satılmış üyelikler pakete bağlıdır; paket pasifleştirilir.
+    }
+
+    // memberships: üyeye verilen üyelik.
+    match /memberships/{membershipId} {
+      // Okuma: membership.manage ve aynı salon; ya da üyenin kendi üyeliği.
+      allow read: if (can('membership.manage') && inMyGym(resource.data.gymId))
+        || (can('membership.read_own') && resource.data.memberId == uid());
+
+      // Oluşturma: membership.manage, aynı salon, üye o salona bağlı, durum
+      // "active", bitiş başlangıçtan sonra; salon askıda değil (FR-GYM-14).
+      allow create: if can('membership.manage')
+        && inMyGym(request.resource.data.gymId)
+        && get(/databases/$(database)/documents/users/$(request.resource.data.memberId)).data.gymId
+          == request.resource.data.gymId
+        && request.resource.data.status == 'active'
+        && request.resource.data.endDate > request.resource.data.startDate
+        && gymIsActive(request.resource.data.gymId);
+
+      // Güncelleme (yenileme, dondurma, iptal): membership.manage ve aynı
+      // salon; kime, hangi paketle, kaça ve ne zaman satıldığı değişmez.
+      allow update: if can('membership.manage')
+        && inMyGym(resource.data.gymId)
+        && unchanged(['gymId', 'memberId', 'packageId', 'price', 'startDate']);
+
+      // Silme yok: üyelik geçmişi korunur.
+    }
+
+    // payments: ödeme kayıtları. Silinemez, tutarı değişmez; yalnızca iptal
+    // edilir (FR-MBR-08).
+    match /payments/{paymentId} {
+      // Okuma: payment.manage ve aynı salon; ya da üyenin kendi ödemesi.
+      allow read: if (can('payment.manage') && inMyGym(resource.data.gymId))
+        || (can('payment.read_own') && resource.data.memberId == uid());
+
+      // Oluşturma: payment.manage, aynı salon, tutar sıfırdan büyük, durum
+      // "completed", kaydı giren kişi istekte bulunan.
+      allow create: if can('payment.manage')
+        && inMyGym(request.resource.data.gymId)
+        && request.resource.data.amount > 0
+        && request.resource.data.status == 'completed'
+        && request.resource.data.createdBy == uid();
+
+      // Güncelleme: yalnızca iptal; başka hiçbir alan değişmez.
+      allow update: if can('payment.manage')
+        && inMyGym(resource.data.gymId)
+        && onlyChanges(['status', 'voidReason', 'voidedAt'])
+        && request.resource.data.status == 'voided';
+
+      // Silme yok.
+    }
+
+    // gym_visits: salona giriş ve çıkış kayıtları.
+    match /gym_visits/{visitId} {
+      // Okuma: visit.manage ve aynı salon; ya da üyenin kendi girişi.
+      allow read: if (can('visit.manage') && inMyGym(resource.data.gymId))
+        || (can('visit.read_own') && resource.data.memberId == uid());
+
+      // Oluşturma: visit.manage, aynı salon, üyenin geçerli üyeliği var
+      // (FR-VIS-03), çıkış zamanı boş; salon askıda değil.
+      allow create: if can('visit.manage')
+        && inMyGym(request.resource.data.gymId)
+        && hasValidMembership(request.resource.data.membershipId,
+          request.resource.data.memberId, request.resource.data.gymId)
+        && request.resource.data.get('checkOutAt', null) == null
+        && gymIsActive(request.resource.data.gymId);
+
+      // Güncelleme: yalnızca çıkış bilgisi.
+      allow update: if can('visit.manage')
+        && inMyGym(resource.data.gymId)
+        && onlyChanges(['checkOutAt', 'autoClosed', 'updatedAt']);
+
+      // Silme yok.
+    }
+
+    // ========================================================================
+    // P-2.8 – Antrenör ve randevu (docs/06, Bölüm 6.2 ve 6.4)
+    // ========================================================================
+
+    // trainer_profiles: antrenörün herkese görünen profili. Kayıt kimliği
+    // antrenörün uid'sidir.
+    match /trainer_profiles/{trainerId} {
+      // Okuma: aynı salondaki etkin kullanıcı; ya da user.manage_all.
+      allow read: if (isActiveUser() && inMyGym(resource.data.gymId))
+        || can('user.manage_all');
+
+      // Oluşturma: trainer.assign ve aynı salon (antrenör atama).
+      allow create: if can('trainer.assign')
+        && inMyGym(request.resource.data.gymId);
+
+      // Güncelleme: antrenör kendi tanıtım alanlarını; salon yöneticisi kendi
+      // salonundaki profili (salon değişmeden); ya da user.manage_all.
+      allow update: if (can('trainer_profile.manage_own')
+          && isMe(trainerId)
+          && onlyChanges(['fullName', 'fullNameLower', 'bio', 'specialties',
+            'experienceYears', 'isAcceptingClients', 'updatedAt']))
+        || (can('trainer.assign')
+          && inMyGym(resource.data.gymId)
+          && unchanged(['gymId', 'userId']))
+        || can('user.manage_all');
+
+      // Silme yok: antrenörlükten çıkarılan profil pasifleştirilir.
+    }
+
+    // trainer_availability: haftalık müsaitlik aralıkları.
+    match /trainer_availability/{availabilityId} {
+      // Okuma: aynı salondaki etkin kullanıcı.
+      allow read: if isActiveUser() && inMyGym(resource.data.gymId);
+
+      // Oluşturma: availability.manage_own, kendi adına, aynı salon.
+      allow create: if can('availability.manage_own')
+        && request.resource.data.trainerId == uid()
+        && inMyGym(request.resource.data.gymId);
+
+      // Güncelleme ve silme: oluşturma ile aynı; antrenör ve salon değişmez.
+      allow update: if can('availability.manage_own')
+        && resource.data.trainerId == uid()
+        && inMyGym(resource.data.gymId)
+        && unchanged(['trainerId', 'gymId']);
+
+      allow delete: if can('availability.manage_own')
+        && resource.data.trainerId == uid()
+        && inMyGym(resource.data.gymId);
+    }
+
+    // trainer_clients: antrenör–öğrenci ilişkisi. Kayıt kimliği
+    // {trainerId}_{memberId} biçimindedir; isMyClient() bu kaydı okur.
+    match /trainer_clients/{linkId} {
+      // Okuma: ilişkinin iki tarafı; ya da client.manage_gym ve aynı salon.
+      allow read: if (isActiveUser()
+          && (resource.data.trainerId == uid() || resource.data.memberId == uid()))
+        || (can('client.manage_gym') && inMyGym(resource.data.gymId));
+
+      // Oluşturma: kimlik doğru biçimde ve ya salon yöneticisi atar ya da
+      // antrenör, kendisi ile bu üye arasındaki bir randevuya dayanarak kurar.
+      allow create: if linkId == request.resource.data.trainerId + '_' + request.resource.data.memberId
+        && ((can('client.manage_gym') && inMyGym(request.resource.data.gymId))
+          || (can('client.manage_own')
+            && request.resource.data.trainerId == uid()
+            && inMyGym(request.resource.data.gymId)
+            && appointmentBetween(request.resource.data.sourceAppointmentId,
+              uid(), request.resource.data.memberId)));
+
+      // Güncelleme: yalnızca durum ve tarihleri; salon yöneticisi, antrenörün
+      // kendisi ya da ilişkiyi sonlandıran üye.
+      allow update: if onlyChanges(['status', 'startedAt', 'endedAt', 'updatedAt'])
+        && ((can('client.manage_gym') && inMyGym(resource.data.gymId))
+          || (can('client.manage_own') && resource.data.trainerId == uid())
+          || (isActiveUser()
+            && resource.data.memberId == uid()
+            && request.resource.data.status == 'ended'));
+
+      // Silme yok: ilişki sonlandırılır.
+    }
+
+    // Randevu bu antrenör ile bu üyeye mi ait.
+    function appointmentBetween(appointmentId, trainerId, memberId) {
+      let appointment = get(/databases/$(database)/documents/appointments/$(appointmentId)).data;
+      return appointment.trainerId == trainerId && appointment.memberId == memberId;
+    }
+
+    // appointments: PT randevuları.
+    match /appointments/{appointmentId} {
+      // Okuma: randevunun iki tarafı; ya da appointment.manage_gym ve aynı
+      // salon.
+      allow read: if (isActiveUser()
+          && (resource.data.memberId == uid() || resource.data.trainerId == uid()))
+        || (can('appointment.manage_gym') && inMyGym(resource.data.gymId));
+
+      // Oluşturma: appointment.create, üye kendi adına, aynı salon, durum
+      // "pending", başlangıç gelecekte, geçerli üyelik var (FR-APT-06); salon
+      // askıda değil.
+      allow create: if can('appointment.create')
+        && request.resource.data.memberId == uid()
+        && inMyGym(request.resource.data.gymId)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.startAt > request.time
+        && hasValidMembership(request.resource.data.membershipId, uid(),
+          request.resource.data.gymId)
+        && gymIsActive(request.resource.data.gymId);
+
+      // Güncelleme: yalnızca durum ve yanıt alanları; durum yalnızca izinli
+      // geçişlerle ve yetkili tarafça değişir (Bölüm 6.4).
+      allow update: if onlyChanges(['status', 'responseNote', 'cancelledBy',
+          'cancelReason', 'updatedAt'])
+        && (memberCancels() || trainerResponds() || gymCancels());
+
+      // Silme yok: randevu geçmişi korunur.
+
+      // Üye: pending/approved → cancelled; salonun iptal süresi geçmemişse
+      // (FR-APT-09). Süre `gyms` kaydından okunur.
+      function memberCancels() {
+        return can('appointment.create')
+          && resource.data.memberId == uid()
+          && resource.data.status in ['pending', 'approved']
+          && request.resource.data.status == 'cancelled'
+          && request.time + duration.value(
+            get(/databases/$(database)/documents/gyms/$(resource.data.gymId)).data.settings.appointmentCancelHours,
+            'h') < resource.data.startAt;
+      }
+
+      // Antrenör: pending → approved/rejected; approved → cancelled;
+      // approved → completed/no_show yalnızca ders saati geldiyse.
+      function trainerResponds() {
+        return can('appointment.respond')
+          && resource.data.trainerId == uid()
+          && ((resource.data.status == 'pending'
+              && request.resource.data.status in ['approved', 'rejected'])
+            || (resource.data.status == 'approved'
+              && request.resource.data.status == 'cancelled')
+            || (resource.data.status == 'approved'
+              && request.resource.data.status in ['completed', 'no_show']
+              && request.time >= resource.data.startAt));
+      }
+
+      // Salon yöneticisi: pending/approved → cancelled.
+      function gymCancels() {
+        return can('appointment.manage_gym')
+          && inMyGym(resource.data.gymId)
+          && resource.data.status in ['pending', 'approved']
+          && request.resource.data.status == 'cancelled';
+      }
+    }
+
+    // appointment_slots: dolu randevu saatlerinin kilidi. Kayıt kimliği
+    // {trainerId}_{slotKey} biçimindedir. Güncelleme yasak olduğu için aynı
+    // kimlikle ikinci kayıt yazılamaz; böylece aynı antrenörün aynı saatine
+    // ikinci randevu alınamaz (FR-APT-07, K-10).
+    match /appointment_slots/{slotId} {
+      // Okuma: aynı salondaki etkin kullanıcı (dolu saatleri görmek için).
+      allow read: if isActiveUser() && inMyGym(resource.data.gymId);
+
+      // Oluşturma: appointment.create, üye kendi adına, aynı salon, kimlik
+      // doğru biçimde.
+      allow create: if can('appointment.create')
+        && request.resource.data.memberId == uid()
+        && inMyGym(request.resource.data.gymId)
+        && slotId == request.resource.data.trainerId + '_' + request.resource.data.slotKey;
+
+      // Güncelleme yok.
+
+      // Silme (randevu reddedilince ya da iptal edilince saat boşalır):
+      // saati tutan üye, antrenör; ya da appointment.manage_gym ve aynı salon.
+      allow delete: if (isActiveUser()
+          && (resource.data.memberId == uid() || resource.data.trainerId == uid()))
+        || (can('appointment.manage_gym') && inMyGym(resource.data.gymId));
+    }
+
+    // trainer_reviews: antrenör değerlendirmeleri. Kayıt kimliği randevu
+    // kimliğidir; bir randevuya tek değerlendirme yapılır.
+    match /trainer_reviews/{reviewId} {
+      // Okuma: aynı salondaki etkin kullanıcı.
+      allow read: if isActiveUser() && inMyGym(resource.data.gymId);
+
+      // Oluşturma: review.create, üye kendi adına, kimlik = randevu kimliği,
+      // puan 1–5 arası tam sayı, randevu tamamlanmış ve bu üye ile bu
+      // antrenöre ait (FR-APT-14).
+      allow create: if can('review.create')
+        && request.resource.data.memberId == uid()
+        && reviewId == request.resource.data.appointmentId
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && completedAppointmentOf(reviewId, uid(), request.resource.data.trainerId);
+
+      // Güncelleme yok.
+
+      // Silme: değerlendirmeyi yazan üye.
+      allow delete: if isActiveUser() && resource.data.memberId == uid();
+    }
+
+    function completedAppointmentOf(appointmentId, memberId, trainerId) {
+      let appointment = get(/databases/$(database)/documents/appointments/$(appointmentId)).data;
+      return appointment.status == 'completed'
+        && appointment.memberId == memberId
+        && appointment.trainerId == trainerId;
+    }
+
+    // ========================================================================
     // Eşleşmeyen her yol reddedilir.
     // ========================================================================
     match /{document=**} {

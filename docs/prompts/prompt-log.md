@@ -319,3 +319,19 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Dokümandaki tablo ile kurallar arasındaki farklar** | (1) `users` profil güncellemesi ve `gym_applications` üzerindeki "kendi başvurusu" işlemleri ayrıca etkin hesap şartı arar; tablo bunu satırda yazmıyor ama Bölüm 2.6 pasif hesabın kendi `users` kaydını okumak dışında hiçbir şey yapamayacağını söylüyor. (2) `gym_applications` oluşturma ve yeniden gönderme isteğinde `applicantId` alanının istekte bulunan kullanıcıya eşit olması da aranır (tabloda yalnızca kayıt kimliği yazıyor). (3) Pasif kullanıcı kendi `users` kaydını okuyabilir; tablo "kendi kaydı" der, etkinlik şartı koymaz; kural da koymaz. Başka fark yok. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-025 — Security Rules: üyelik, giriş, antrenör ve randevu (P-2.8)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.8 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `firestore.rules` dosyasına on koleksiyonun kuralları eklendi: `membership_packages`, `memberships`, `payments`, `gym_visits`, `trainer_profiles`, `trainer_availability`, `trainer_clients`, `appointments`, `appointment_slots`, `trainer_reviews`. Bölüm 6.4'teki iş kuralları kuralın içinde: geçerli üyelik denetimi (`hasValidMembership`), askıdaki salon denetimi, saat kilidi (kimlik `{trainerId}_{slotKey}`, güncelleme yasak), randevu durum geçişleri, üyenin iptal süresi (`gyms` kaydındaki `appointmentCancelHours` okunur), değerlendirmenin yalnızca tamamlanmış randevuya yazılması, ödemenin silinememesi. |
+| **Doğrulama** | Kurallar emülatöre yüklendi; bu on koleksiyon için yazılan 25 test ve önceki 18 test birlikte çalıştırıldı: 43 testin tamamı geçti (yeni: RT-06 – RT-15, RT-18, RT-25 ve olumlu senaryolar; liste sorguları dahil). Test dosyaları P-2.10'da commit edilecek. |
+| **Ek okuma sayısı** | En çok okuma yapan istekler: giriş kaydı ve randevu oluşturma (kullanıcı, rol, üyelik, salon = 4); üyelik oluşturma (kullanıcı, rol, üyenin kaydı, salon = 4). Hiçbiri beşi geçmiyor. |
+| **Dokümandaki tablo ile kurallar arasındaki farklar** | (1) Üyenin randevu iptali `appointment.create` yetkisini arar; Bölüm 6.4 yalnızca "üye" der, yetki kataloğu ise bu yetkinin "kendi randevusunu iptal etme"yi kapsadığını söyler. (2) `trainer_clients` ve `appointments` kayıtlarını "kendi kaydı" olarak okumak ve `appointment_slots` ile `trainer_reviews` silmek için etkin hesap şartı aranır (Bölüm 2.6). (3) `trainer_profiles` (salon yöneticisi dalı) ve `trainer_availability` güncellemelerinde `gymId`, `userId` ve `trainerId` alanlarının değişmemesi aranır; tabloda yazmıyor, `docs/04` Bölüm 6'daki "salon, üye ve antrenör alanları sonradan değiştirilemez" kuralından geliyor. (4) Değerlendirme puanının tam sayı olması aranır (`docs/04` Bölüm 4.15). (5) Üyenin iptal süresi hem bekleyen hem onaylı randevuda uygulanır; Bölüm 6.4 "üyenin iptalinde" der ve ayrım yapmaz. Başka fark yok. |
+| **Ortam notu** | Emülatörün varsayılan 8080 portu bu makinede başka bir uygulama tarafından kullanıldığı için testlerin emülatörü 8721 portuna alındı; diğer uygulamaya dokunulmadı. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |
