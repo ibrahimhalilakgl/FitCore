@@ -290,3 +290,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | `BodyMeasurement` içinde yalnızca `weightKg` zorunlu; diğer ölçüler null olabilir. Takviye planının kalemleri ayrı koleksiyon değil, kaydın içinde dizi olarak tutulur (`docs/04` Bölüm 4.21). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/02-database-implementation.md`: AC-2.1'in doğrulama türü "elle" yerine "birim testi" oldu; alan ve değer adları artık testle doğrulanıyor, elle bakılacak kısım yalnızca sınıf adları. |
+
+### G-023 — Firebase servisleri ve toplu yazma yardımcıları (P-2.6)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-28 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-2.6 (`docs/prompts/02-database-implementation.md`) |
+| **Verilen komut** | "Küme 02'yi uygula" (sıradaki prompt). |
+| **Çıktı** | `lib/services/firebase_providers.dart` (`firebaseAuthProvider`, `firestoreProvider`), `lib/repositories/notification_repository.dart` (`NotificationRepository.addToBatch`), `lib/repositories/audit_log_repository.dart` (`AuditLogRepository.addToBatch`); `test/repositories/batch_helpers_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun (dört "null-aware öğe" önerisi `dart fix --apply` ile uygulandı). `flutter test`: 175 testin tamamı geçti (bu promptta eklenen: AC-2.7 için 3 test, sahte Firestore ile). Testler, toplu yazma gönderilmeden kayıt oluşmadığını ve gönderildikten sonra tam bir kayıt oluştuğunu doğrular. |
+| **Tasarım notları** | İki yardımcı da kendi başına yazmaz; kendisine verilen toplu yazmaya tek kayıt ekler (BR-NTF-01, BR-USR-09). Böylece asıl işlem reddedilirse bildirim ve işlem kaydı da oluşmaz. `createdAt` sunucu saatiyle yazılır. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |
