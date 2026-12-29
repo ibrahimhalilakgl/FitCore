@@ -76,7 +76,7 @@ Authentication hesabı Firebase tarafından tutulur; Firestore'da şifre ya da b
 | BR-AUTH-04 | Şifre sıfırlama isteğinden sonra, adres kayıtlı olsun ya da olmasın aynı mesaj gösterilir: "E-posta adresiniz kayıtlıysa sıfırlama bağlantısı gönderildi." |
 | BR-AUTH-05 | Oturum var ama `users` kaydı yoksa kayıt, Authentication hesabındaki e-posta ve görünen adla yeniden oluşturulur (`06`, Bölüm 2.2). |
 | BR-AUTH-06 | Çıkışta kullanıcıya bağlı tüm provider'lar sıfırlanır; sonraki kullanıcı öncekinin verisini göremez. |
-| BR-AUTH-07 | Kullanıcının rolüne ait `roles` kaydı yoksa: platform yöneticisine "Varsayılan rolleri yükle" adımı, diğer kullanıcılara "Sistem kurulumu henüz tamamlanmadı." mesajı gösterilir (`06`, Bölüm 8). |
+| BR-AUTH-07 | Kullanıcının rolüne ait `roles` kaydı yoksa: platform yöneticisine "Varsayılan rolleri yükle" adımı, diğer kullanıcılara "Sistem kurulumu henüz tamamlanmadı." mesajı gösterilir (`06`, Bölüm 8). Kurulum ekranı ayrı bir rota değildir; kurulum tamamlanana kadar uygulamanın yerine gösterilir ve "Çıkış yap" düğmesi içerir. |
 | BR-AUTH-08 | Şifre değiştirmeden önce kullanıcı mevcut şifresiyle yeniden doğrulanır. |
 
 ## 6. Doğrulama kuralları

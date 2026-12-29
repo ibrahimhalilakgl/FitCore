@@ -466,3 +466,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Ekranlar yönlendirme yapmaz: giriş ya da kayıt başarılı olunca oturum durumu değişir ve yönlendirici kullanıcıyı rolünün ana sayfasına götürür. Doğrulama gönder düğmesine basıldığında başlar, sonra alan değiştikçe yinelenir. Şifre sıfırlama her durumda aynı mesajı gösterir (BR-AUTH-04). Açılış ekranı, oturum var ama `users` kaydı yoksa 3 saniye bekleyip kaydı hesap bilgileriyle yeniden oluşturur (BR-AUTH-05); 10 saniyede yüklenemezse hata, "Yeniden dene" ve oturum açıksa "Çıkış yap" gösterir. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/auth.md` (sürüm 0.2): S01'e hata durumundaki "Çıkış yap" düğmesi ve eksik kaydın birkaç saniye beklenerek oluşturulması yazıldı. `docs/prompts/03-authentication.md`: AC-3.3, giriş formunun doğrulamasını da kapsayacak biçimde genişletildi. |
+
+### G-035 — Ayarlar, pasif hesap ve ilk kurulum (P-3.6)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-29 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-3.6 (`docs/prompts/03-authentication.md`) |
+| **Verilen komut** | Küme 03, son zorunlu prompt (P-3.7 ikinci önceliklidir; uygulanmadı). |
+| **Çıktı** | `lib/screens/common/settings_screen.dart` (S07: tema seçimi, onaylı çıkış, uygulama adı ve sürümü), `lib/screens/auth/setup_screen.dart` (`SetupGate`, `SetupScreen`), `lib/providers/auth/theme_mode_controller.dart`, `setup_controller.dart`, `lib/services/preferences_provider.dart`; `auth_providers.dart` içine `inactiveNoticeProvider`; `login_screen.dart` içine pasif hesap bandı; `lib/app.dart` (tema tercihi, pasif hesabın oturumunun kapatılması, kurulum kapısı); `lib/main.dart` (tercihlerin yüklenmesi); `app_constants.dart` içine `appVersion`. Testler: `test/unit/auth/theme_mode_test.dart`, `test/widget/auth/app_session_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 11 test: AC-3.16 için 4 birim ve 1 widget, AC-3.8 için 3, AC-3.14 için 2, AC-3.12 için 1 widget testi). Widget testleri uygulamanın tamamını sahte Authentication ve sahte Firestore ile çalıştırır: yönlendirici, kabuklar ve ekranlar birlikte denenir. |
+| **Testin yakaladığı hata** | Tam uygulama testleri ilk çalıştırmada iki yerde kırıldı: pasif hesabın oturumu kapanıyor ama giriş ekranında neden bandı görünmüyordu. Neden: oturum, yönlendirici adrese "pasif" işaretini koyamadan kapanıyor ve giriş ekranı işaretsiz açılıyordu. Düzeltme: neden, oturum kapatılırken açılan `inactiveNoticeProvider` içinde saklanıyor; giriş ekranı bandı buna göre gösteriyor ve yeni giriş denemesinde kaldırıyor. Hata commit'e girmeden düzeltildi. |
+| **Tasarım notları** | Kurulum ekranı ayrı bir rota değildir; rol kaydı yokken uygulamanın yerine gösterilir ve roller yüklenince (canlı dinlendiği için) kendiliğinden kaybolur. Rolleri yükleme düğmesi rol karşılaştırmasıyla değil `role.manage` yetkisiyle gösterilir. Tema tercihi hesaba değil cihaza aittir. Çıkıştan sonra gezinme geçmişi temizlenir. |
+| **Sonuç** | Küme 03'ün altı zorunlu promptu tamamlandı. Öğrencinin gerçek cihazda elle deneyeceği kriterler: AC-3.1, AC-3.2, AC-3.4 – AC-3.8, AC-3.12, AC-3.14, AC-3.15. |
+| **Doküman değişikliği** | `docs/prompts/03-authentication.md`: AC-3.16 eklendi (tema tercihi ve onaylı çıkış); AC-3.8 ve AC-3.14'ün doğrulama türüne "widget testi" eklendi. `docs/modules/auth.md`: BR-AUTH-07'ye kurulum ekranının rota olmadığı ve "Çıkış yap" içerdiği yazıldı. `docs/03` Bölüm 3: `services/` altına `preferences_provider.dart` eklendi. |

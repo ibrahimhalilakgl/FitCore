@@ -1,18 +1,28 @@
-// P-3.5 – S02 Giriş ekranı
+// P-3.5, P-3.6 – S02 Giriş ekranı
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/route_names.dart';
 import '../../core/theme/spacing.dart';
+import '../../core/theme/theme_colors.dart';
 import '../../core/utils/validators.dart';
 import '../../providers/auth/auth_controller.dart';
+import '../../providers/auth/auth_providers.dart';
 import '../../widgets/app_text_field.dart';
+import '../../widgets/info_banner.dart';
 import '../../widgets/primary_button.dart';
 import 'auth_scaffold.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.showInactiveNotice = false});
+
+  // P-3.6
+  /// Kullanıcı, hesabı pasif olduğu için buraya döndürüldüyse true.
+  final bool showInactiveNotice;
+
+  static const String inactiveMessage =
+      'Hesabınız devre dışı bırakılmış. Lütfen yönetimle iletişime geçin.';
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -30,6 +40,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     setState(() => _submitted = true);
     if (!_formKey.currentState!.validate()) return;
+    // P-3.6: yeni giriş denemesinde önceki "hesap pasif" uyarısı kaldırılır;
+    // hesap hâlâ pasifse uyarı yeniden gösterilir.
+    ref.read(inactiveNoticeProvider.notifier).clear();
     // Başarılı girişte yönlendirici kullanıcıyı rolünün ana sayfasına götürür.
     await ref
         .read(authControllerProvider.notifier)
@@ -53,6 +66,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     return AuthScaffold(
       title: 'Giriş yap',
       children: [
+        // BR-AUTH-03
+        if (widget.showInactiveNotice || ref.watch(inactiveNoticeProvider)) ...[
+          const InfoBanner(
+            message: LoginScreen.inactiveMessage,
+            tone: StatusTone.negative,
+            icon: Icons.block_outlined,
+          ),
+          const SizedBox(height: Spacing.lg),
+        ],
         Form(
           key: _formKey,
           autovalidateMode: _submitted

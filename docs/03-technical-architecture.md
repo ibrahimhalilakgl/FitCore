@@ -63,7 +63,7 @@ yenifit/                              depo kökü = Flutter projesi
 │   │   ├── theme/                    app_theme.dart, theme_colors.dart, spacing.dart
 │   │   └── utils/                    date_utils.dart, formatters.dart, validators.dart, membership_utils.dart, visit_utils.dart, slot_utils.dart
 │   ├── models/                       koleksiyon başına bir dosya ve enums.dart
-│   ├── services/                     auth_service.dart, firebase_providers.dart
+│   ├── services/                     auth_service.dart, firebase_providers.dart, preferences_provider.dart
 │   ├── repositories/                 koleksiyon başına bir dosya
 │   ├── providers/                    modül başına bir alt klasör
 │   │   ├── auth/  user/  gym/  membership/  visit/  appointment/

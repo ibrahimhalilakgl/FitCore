@@ -1,9 +1,13 @@
-// P-1.2 – Uygulama genelinde kullanılan sabit değerler
+// P-1.2, P-3.6 – Uygulama genelinde kullanılan sabit değerler
 
 abstract final class AppConstants {
   /// Tüm salonların gördüğü ortak katalog ve duyuru kayıtlarındaki `gymId`
   /// değeri (docs/04, Bölüm 1).
   static const String globalGymId = 'global';
+
+  // P-3.6
+  /// Ayarlar ekranında gösterilen uygulama sürümü; pubspec.yaml ile aynıdır.
+  static const String appVersion = '1.0.0';
 
   /// Uzun listelerde bir sayfada getirilen kayıt sayısı (docs/03, Bölüm 6).
   static const int pageSize = 20;

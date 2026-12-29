@@ -1,4 +1,4 @@
-// P-3.3, P-3.4, P-3.5 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
+// P-3.3 – P-3.6 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +15,7 @@ import '../../screens/common/placeholder_screen.dart';
 import '../../screens/common/role_menu_screen.dart';
 import '../../screens/common/role_navigation.dart';
 import '../../screens/common/role_shell.dart';
+import '../../screens/common/settings_screen.dart';
 import '../../screens/gym/gym_shell.dart';
 import '../../screens/member/member_shell.dart';
 import '../../screens/trainer/trainer_shell.dart';
@@ -89,7 +90,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: route.path,
             name: route.name,
-            builder: (context, state) => _screenFor(route),
+            builder: (context, state) => _screenFor(route, state),
           ),
     ],
   );
@@ -114,7 +115,7 @@ StatefulShellRoute _shellRoute(RoleNavigation navigation) {
               name: tab.route.name,
               builder: (context, state) => tab.route == navigation.menuRoute
                   ? RoleMenuScreen(navigation: navigation)
-                  : _screenFor(tab.route),
+                  : _screenFor(tab.route, state),
             ),
           ],
         ),
@@ -123,11 +124,18 @@ StatefulShellRoute _shellRoute(RoleNavigation navigation) {
 }
 
 /// Rotanın ekranı. Ekranı henüz yazılmamış rotalar yer tutucu gösterir.
-Widget _screenFor(AppRoute route) {
+Widget _screenFor(AppRoute route, GoRouterState state) {
   // P-3.5: kimlik doğrulama ekranları.
   if (route == Routes.splash) return const SplashScreen();
-  if (route == Routes.login) return const LoginScreen();
+  if (route == Routes.login) {
+    // P-3.6: pasif hesap nedeniyle dönüldüyse giriş ekranı nedeni gösterir.
+    return LoginScreen(
+      showInactiveNotice: state.uri.queryParameters['inactive'] == '1',
+    );
+  }
   if (route == Routes.register) return const RegisterScreen();
   if (route == Routes.forgotPassword) return const ForgotPasswordScreen();
+  // P-3.6
+  if (route == Routes.settings) return const SettingsScreen();
   return PlaceholderScreen(route: route);
 }
