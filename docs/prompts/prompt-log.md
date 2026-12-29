@@ -380,3 +380,16 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Takviye metinlerinde tıbbi iddia yoktur: açıklamalar ürünün ne olduğunu söyler, ne işe yaradığını değil; her kayıtta etiketin okunması ve hekime danışılması uyarısı bulunur. `createdBy` alanı dosyada yoktur; veriyi yükleyen platform yöneticisinin kimliğiyle yükleme sırasında yazılır (P-3.6 ve P-9.1). |
 | **Sonuç** | Küme 02'nin on bir promptu tamamlandı. Kuralların ve dizinlerin Firebase projesine yüklenmesi öğrencinin onayını bekliyor (AC-2.13). Öğrencinin elle bakacağı kriterler: AC-2.12 (dizin dosyası), AC-2.14 (kural farklarının listesi: G-024, G-025, G-026). |
 | **Doküman değişikliği** | `docs/prompts/02-database-implementation.md`: AC-2.11, katalog dosyalarının denetimini de kapsayacak biçimde genişletildi. `docs/prompts/README.md` Bölüm 5: küme 02 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-029 — Kuralların ve dizinlerin Firebase projesine yüklenmesi (P-2.11)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-29 |
+| **Aşama** | Dağıtım |
+| **Prompt** | P-2.11'in son adımı (`docs/prompts/02-database-implementation.md`); önceki kayıt G-028 |
+| **Verilen komut** | Yapay zekâ, kuralları ve dizinleri `yenifit-4b11b` projesine yüklemek için onay istedi; öğrenci "devam" yanıtını verdi. |
+| **Yapılan** | `firebase deploy --only firestore --project yenifit-4b11b`. Kurallar Firebase tarafında yeniden derlendi ("compiled successfully") ve yayımlandı; 31 dizin yüklendi. Projedeki "her isteği reddet" başlangıç kuralının yerini `firestore.rules` aldı. |
+| **Doğrulama** | Komut "Deploy complete" ile bitti. `firebase firestore:indexes` çıktısında projede 31 dizin görüldü. Dizinlerin Firebase tarafında oluşturulması birkaç dakika sürebilir. |
+| **Sonuç** | AC-2.13 karşılandı. Küme 02 tamamlandı; öğrencinin elle bakacağı kriterler: AC-2.12, AC-2.14. |
+| **Doküman değişikliği** | `docs/prompts/README.md` Bölüm 5: küme 02 durumu güncellendi. |
