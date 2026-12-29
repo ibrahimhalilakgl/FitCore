@@ -407,3 +407,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Bütün Firebase hataları `mapFailure` ile `AppFailure` türlerine çevrilir. Şifre sıfırlamada "kayıtsız adres" hatası başarı sayılır; böylece adresin kayıtlı olup olmadığı belli olmaz (BR-AUTH-04). `fullNameLower` Türkçe kurala göre üretilir ("IŞIK İrmak" → "ışık irmak"); Dart'ın kendi küçük harf işlevi I ve İ harflerini Türkçeye göre çevirmez. `seedDefaultRoles` dört rolü tek toplu yazmayla yükler. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-031 — Çekirdek provider'lar (P-3.2)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-29 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-3.2 (`docs/prompts/03-authentication.md`) |
+| **Verilen komut** | Küme 03, sıradaki prompt. |
+| **Çıktı** | `lib/providers/auth/auth_providers.dart` (`authStateProvider`), `lib/providers/user/user_providers.dart` (`currentUserProvider`, `currentRoleProvider`, `permissionsProvider`, `currentGymProvider`). `lib/widgets/permission_gate.dart` geçici provider yerine `permissionsProvider`'a bağlandı; widget testi buna göre güncellendi. `test/unit/auth/permissions_provider_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 5 test, AC-3.10). Son test sahte Authentication ve sahte Firestore ile gerçek zinciri dener: rol kaydındaki yetki değişince ve kullanıcının rolü değişince yetki kümesi yeniden giriş yapılmadan güncellenir (FR-USR-07); çıkışta kullanıcı, salon ve yetkiler sıfırlanır (BR-AUTH-06). |
+| **Tasarım notları** | Provider'lar birbirini izler: oturum → kullanıcı kaydı → rol kaydı ve salon → yetkiler. Rol ve salon akışları kullanıcının yalnızca ilgili alanı (`role`, `gymId`) değişince yeniden kurulur; profil düzenlemesi onları etkilemez. Pasif hesabın yetki kümesi boştur. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |

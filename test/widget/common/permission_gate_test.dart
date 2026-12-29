@@ -1,15 +1,16 @@
-// P-1.5 – PermissionGate testi (AC-1.13)
+// P-1.5, P-3.2 – PermissionGate testi (AC-1.13)
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yenifit/core/constants/permissions.dart';
+import 'package:yenifit/providers/user/user_providers.dart';
 import 'package:yenifit/widgets/permission_gate.dart';
 
 import '../test_app.dart';
 
 Widget _gate(Set<String> permissions) {
   return ProviderScope(
-    overrides: [temporaryPermissionsProvider.overrideWithValue(permissions)],
+    overrides: [permissionsProvider.overrideWithValue(permissions)],
     child: testApp(
       const PermissionGate(
         permission: Permissions.membershipManage,
