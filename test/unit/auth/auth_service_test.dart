@@ -29,21 +29,27 @@ void main() {
     },
   );
 
-  test(
-    'AC-3.11 giriş düzeltilmiş e-postayla yapılır ve oturum akışına yansır',
-    () async {
-      final auth = MockFirebaseAuth(
-        mockUser: MockUser(uid: 'uye1', email: 'uye@yenifit.com'),
-      );
-      final service = AuthService(auth);
-      expect(service.currentUser, isNull);
+  test('AC-3.11 giriş ve çıkış oturum akışına yansır', () async {
+    final auth = MockFirebaseAuth(
+      mockUser: MockUser(uid: 'uye1', email: 'uye@yenifit.com'),
+    );
+    final service = AuthService(auth);
+    expect(service.currentUser, isNull);
+    // Akış, oturum açılmadan önce dinlenmeye başlanır; uygulama da böyle yapar.
+    final states = <String?>[];
+    final subscription = service.authStateChanges().listen(
+      (user) => states.add(user?.uid),
+    );
 
-      await service.signIn(email: ' UYE@yenifit.com ', password: 'abcd1234');
-      expect(service.currentUser?.uid, 'uye1');
-      expect(await service.authStateChanges().first, isNotNull);
+    await service.signIn(email: ' UYE@yenifit.com ', password: 'abcd1234');
+    await Future<void>.delayed(Duration.zero);
+    expect(service.currentUser?.uid, 'uye1');
+    expect(states.last, 'uye1');
 
-      await service.signOut();
-      expect(service.currentUser, isNull);
-    },
-  );
+    await service.signOut();
+    await Future<void>.delayed(Duration.zero);
+    expect(service.currentUser, isNull);
+    expect(states.last, isNull);
+    await subscription.cancel();
+  });
 }
