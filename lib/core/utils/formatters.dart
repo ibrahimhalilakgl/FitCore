@@ -1,4 +1,4 @@
-// P-1.3, P-2.2 – Para, doluluk, kalan süre biçimleri ve ad baş harfleri (docs/05, Bölüm 10)
+// P-1.3, P-2.2, P-3.1 – Para, doluluk, kalan süre biçimleri, ad baş harfleri ve arama metni (docs/05, Bölüm 10)
 import 'package:intl/intl.dart';
 
 /// Biçimler cihazın diline göre değil her zaman Türkiye'ye göre üretilir.
@@ -30,6 +30,13 @@ abstract final class Formatters {
     if (words.length == 1) return first;
     return first + _upperInitial(words.last);
   }
+
+  // P-3.1
+  /// Arama alanlarına (`fullNameLower`, `nameLower`) yazılan küçük harfli
+  /// metin. Türkçe kurala göre çevirir: "I" → "ı", "İ" → "i". Dart'ın kendi
+  /// `toLowerCase` işlevi bu iki harfi Türkçeye göre çevirmez.
+  static String searchKey(String text) =>
+      text.trim().replaceAll('I', 'ı').replaceAll('İ', 'i').toLowerCase();
 
   static String _upperInitial(String word) {
     final letter = String.fromCharCode(word.runes.first);

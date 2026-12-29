@@ -393,3 +393,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Doğrulama** | Komut "Deploy complete" ile bitti. `firebase firestore:indexes` çıktısında projede 31 dizin görüldü. Dizinlerin Firebase tarafında oluşturulması birkaç dakika sürebilir. |
 | **Sonuç** | AC-2.13 karşılandı. Küme 02 tamamlandı; öğrencinin elle bakacağı kriterler: AC-2.12, AC-2.14. |
 | **Doküman değişikliği** | `docs/prompts/README.md` Bölüm 5: küme 02 durumu güncellendi. |
+
+### G-030 — Kimlik doğrulama servisi ve repository'ler (P-3.1)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-29 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-3.1 (`docs/prompts/03-authentication.md`) |
+| **Verilen komut** | Öğrenci "devam" dedi; plana göre günün işi olan küme 03 sırayla uygulanıyor (P-3.7 ikinci öncelikli olduğu için atlanacak). |
+| **Çıktı** | `lib/services/auth_service.dart` (`AuthService`: kayıt, giriş, çıkış, şifre sıfırlama, oturum akışı), `lib/repositories/user_repository.dart` (`createUser`, `watchUser`), `role_repository.dart` (`watchRole`, `rolesExist`, `seedDefaultRoles`), `gym_repository.dart` (`watchGym`); `lib/core/utils/formatters.dart` içine `Formatters.searchKey` (Türkçe küçük harfli arama metni); `test/unit/auth/auth_service_test.dart`, `test/repositories/auth_repositories_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: 188 testin tamamı geçti (bu promptta eklenen 8 test: AC-3.1 ve AC-3.11; sahte Firestore ve sahte Authentication ile). İlk çalıştırmada bir test, sahte oturum akışının ilk değeri yüzünden kırıldı; test akışı oturum açılmadan önce dinleyecek biçimde düzeltildi. |
+| **Tasarım notları** | Bütün Firebase hataları `mapFailure` ile `AppFailure` türlerine çevrilir. Şifre sıfırlamada "kayıtsız adres" hatası başarı sayılır; böylece adresin kayıtlı olup olmadığı belli olmaz (BR-AUTH-04). `fullNameLower` Türkçe kurala göre üretilir ("IŞIK İrmak" → "ışık irmak"); Dart'ın kendi küçük harf işlevi I ve İ harflerini Türkçeye göre çevirmez. `seedDefaultRoles` dört rolü tek toplu yazmayla yükler. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |
