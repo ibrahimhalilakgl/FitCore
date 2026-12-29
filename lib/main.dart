@@ -1,4 +1,4 @@
-// P-1.1, P-1.6 – Uygulama girişi: Firebase'i başlatır ve uygulamayı çalıştırır
+// P-1.1, P-1.6, P-3.3 – Uygulama girişi: Firebase'i başlatır ve uygulamayı çalıştırır
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -15,5 +15,12 @@ Future<void> main() async {
   // Ay ve gün adlarının Türkçe yazılabilmesi için tr_TR verisi bir kez yüklenir.
   await initializeDateFormatting(AppDateUtils.locale);
   // ProviderScope, bütün Riverpod provider'larının durumunu tutan köktür.
-  runApp(const ProviderScope(child: YeniFitApp()));
+  runApp(
+    ProviderScope(
+      // P-3.3: hata veren provider kendiliğinden yeniden denenmez; hata ekranda
+      // gösterilir ve kullanıcı "Yeniden dene" ile kendisi dener.
+      retry: (retryCount, error) => null,
+      child: const YeniFitApp(),
+    ),
+  );
 }

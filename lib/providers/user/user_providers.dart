@@ -11,28 +11,33 @@ import '../../repositories/role_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../auth/auth_providers.dart';
 
+/// Hiç değer yaymayan akış: bağlı olunan veri henüz gelmediyse provider
+/// "yükleniyor" durumunda bekler.
+Stream<T> _pending<T>() => Stream<T>.multi((_) {});
+
 /// Oturumdaki kullanıcının `users` kaydı; canlı dinlenir. Oturum yoksa ya da
-/// kayıt henüz oluşmadıysa null.
-final currentUserProvider = StreamProvider<AppUser?>((ref) async* {
-  final authUser = await ref.watch(authStateProvider.future);
-  if (authUser == null) {
-    yield null;
-    return;
-  }
-  yield* ref.watch(userRepositoryProvider).watchUser(authUser.uid);
+/// kayıt henüz oluşmadıysa null. Yalnızca oturumdaki kullanıcı değiştiğinde
+/// yeniden kurulur.
+final currentUserProvider = StreamProvider<AppUser?>((ref) {
+  final (isKnown, uid) = ref.watch(
+    authStateProvider.select((auth) => (auth.hasValue, auth.value?.uid)),
+  );
+  if (!isKnown) return _pending();
+  if (uid == null) return Stream.value(null);
+  return ref.watch(userRepositoryProvider).watchUser(uid);
 });
 
 /// Kullanıcının rolüne ait `roles` kaydı; canlı dinlenir. Yalnızca rol kodu
 /// değiştiğinde yeniden kurulur; profil düzenlemesi bu akışı etkilemez.
-final currentRoleProvider = StreamProvider<Role?>((ref) async* {
-  final roleCode = await ref.watch(
-    currentUserProvider.selectAsync((user) => user?.role.value),
+final currentRoleProvider = StreamProvider<Role?>((ref) {
+  final (isKnown, roleCode) = ref.watch(
+    currentUserProvider.select(
+      (user) => (user.hasValue, user.value?.role.value),
+    ),
   );
-  if (roleCode == null) {
-    yield null;
-    return;
-  }
-  yield* ref.watch(roleRepositoryProvider).watchRole(roleCode);
+  if (!isKnown) return _pending();
+  if (roleCode == null) return Stream.value(null);
+  return ref.watch(roleRepositoryProvider).watchRole(roleCode);
 });
 
 /// Kullanıcının etkin yetki kodları. Arayüzdeki bütün yetki kararları buna
@@ -52,14 +57,13 @@ final permissionsProvider = Provider<Set<String>>((ref) {
 });
 
 /// Kullanıcının bağlı olduğu salon; canlı dinlenir. Salonsuz kullanıcıda
-/// null. Tema rengi ve salon ayarları buradan gelir.
-final currentGymProvider = StreamProvider<Gym?>((ref) async* {
-  final gymId = await ref.watch(
-    currentUserProvider.selectAsync((user) => user?.gymId),
+/// null. Tema rengi ve salon ayarları buradan gelir. Yalnızca kullanıcının
+/// salonu değiştiğinde yeniden kurulur.
+final currentGymProvider = StreamProvider<Gym?>((ref) {
+  final (isKnown, gymId) = ref.watch(
+    currentUserProvider.select((user) => (user.hasValue, user.value?.gymId)),
   );
-  if (gymId == null) {
-    yield null;
-    return;
-  }
-  yield* ref.watch(gymRepositoryProvider).watchGym(gymId);
+  if (!isKnown) return _pending();
+  if (gymId == null) return Stream.value(null);
+  return ref.watch(gymRepositoryProvider).watchGym(gymId);
 });

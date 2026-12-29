@@ -418,6 +418,23 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Verilen komut** | Küme 03, sıradaki prompt. |
 | **Çıktı** | `lib/providers/auth/auth_providers.dart` (`authStateProvider`), `lib/providers/user/user_providers.dart` (`currentUserProvider`, `currentRoleProvider`, `permissionsProvider`, `currentGymProvider`). `lib/widgets/permission_gate.dart` geçici provider yerine `permissionsProvider`'a bağlandı; widget testi buna göre güncellendi. `test/unit/auth/permissions_provider_test.dart`. |
 | **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 5 test, AC-3.10). Son test sahte Authentication ve sahte Firestore ile gerçek zinciri dener: rol kaydındaki yetki değişince ve kullanıcının rolü değişince yetki kümesi yeniden giriş yapılmadan güncellenir (FR-USR-07); çıkışta kullanıcı, salon ve yetkiler sıfırlanır (BR-AUTH-06). |
+| **Sonradan yapılan değişiklik** | P-3.3 commit'inde bu dosyadaki üç akış provider'ı `selectAsync` yerine `select` ile daha yalın biçimde yeniden yazıldı; davranış aynıdır. Ayrıntı ve bu değişikliğe yol açan yanlış teşhis G-032'de anlatılıyor. |
 | **Tasarım notları** | Provider'lar birbirini izler: oturum → kullanıcı kaydı → rol kaydı ve salon → yetkiler. Rol ve salon akışları kullanıcının yalnızca ilgili alanı (`role`, `gymId`) değişince yeniden kurulur; profil düzenlemesi onları etkilemez. Pasif hesabın yetki kümesi boştur. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-032 — Yönlendirme ve erişim denetimi (P-3.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-29 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-3.3 (`docs/prompts/03-authentication.md`) |
+| **Verilen komut** | Küme 03, sıradaki prompt. |
+| **Çıktı** | `lib/core/router/route_names.dart` (43 ekranın adı, yolu ve erişim koşulu; `Routes.match`, `Routes.homeFor`), `route_guard.dart` (`GuardState`, `guardRedirect`: yönlendirme kararını veren saf işlev), `app_router.dart` (`guardStateProvider`, `appRouterProvider`; 43 rota kayıtlı), `lib/screens/common/placeholder_screen.dart`. `lib/app.dart` geçici yönlendirici yerine `appRouterProvider`'ı kullanıyor; `lib/main.dart` içinde provider'ların kendiliğinden yeniden denemesi kapatıldı. Testler: `test/unit/auth/route_guard_test.dart`, `routes_test.dart`. |
+| **Yöntem notu** | `route_names.dart` elle yazılmadı; ekran numarası, adı, yolu ve yetki sütunu `docs/05` Bölüm 8'deki tablolardan okunarak tek seferlik bir betikle üretildi. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 12 test: AC-3.9 için 9, AC-3.13 için 3). AC-3.9 testleri `docs/03` Bölüm 5'teki tablonun her satırını dener; AC-3.13 testi rota tablosunu `docs/05` tablosuyla ve yönlendiricide kayıtlı yollarla karşılaştırır. |
+| **Tasarım notları** | Karar işlevi Firebase'e ve arayüze bağlı değildir. Pasif kullanıcı `/login?inactive=1` adresine, yetkisi olmayan kullanıcı `ana sayfa?denied=1` adresine gönderilir; mesajın gösterilmesi ve oturumun kapatılması ilgili ekranların işidir (P-3.4, P-3.6). Oturum var ama `users` kaydı ya da rol kaydı henüz gelmediyse açılış ekranında beklenir. Bu aşamada bütün rotalar yer tutucu ekran gösterir. |
+| **Test sırasında yaşanan sorun** | Yönlendirici testi üç kez zaman aşımına uğradı ve güvenli commit betiği her seferinde commit atmayı reddetti; kırık test depoya girmedi. İlk teşhis yanlıştı: sorun P-3.2'deki `selectAsync` kullanımına bağlandı ve üç akış provider'ı `select` ile yeniden yazıldı, ama test yine takıldı. Küçük deneme testleriyle asıl neden bulundu: Riverpod 3, dinleyeni olmayan provider'ın akışını duraklatır; test bazı provider'ları dinlemeden `.future` sonucunu bekliyordu. Uygulamada böyle bir sorun yoktur, çünkü yönlendiriciyi kök bileşen izler. Testler ilgili provider'ları dinleyecek biçimde düzeltildi. `select` ile yazılan yeni provider'lar daha yalın olduğu için korundu; oturum kapalı durumu da artık test ediliyor. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/03` Bölüm 2: `core/router/` için katman istisnası yazıldı (yönlendirici ekranları kayıt ettiği ve oturum durumunu okuduğu için `screens`, `providers` ve `models` katmanlarını kullanır); klasör yapısı ile bağımlılık kuralı arasındaki çelişki böylece giderildi. |

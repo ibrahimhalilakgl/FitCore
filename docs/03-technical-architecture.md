@@ -45,6 +45,7 @@ Bağımlılık kuralları:
 2. `screens/` ve `widgets/` içinde Firebase paketleri içe aktarılmaz.
 3. Firestore'a yalnızca repository'ler erişir; koleksiyon adları yalnızca `core/constants/collections.dart` içinde yazılır.
 4. İş kuralı ekranda yazılmaz; provider'da ya da `core/utils/` içindeki saf işlevlerde yazılır.
+5. İstisna: `core/router/` yönlendiriciyi kurar; bu yüzden ekranları kayıt eder (`screens`), oturum ve yetki durumunu okur (`providers`) ve kullanıcı kaydını tanır (`models`). Çekirdeğin geri kalanı hiçbir katmanı kullanmaz. Yönlendirme kararının kendisi (`route_guard.dart`) Firebase'e ve arayüze bağlı olmayan saf bir işlevdir.
 
 ## 3. Klasör yapısı
 
