@@ -1,4 +1,4 @@
-// P-3.3, P-3.4 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
+// P-3.3, P-3.4, P-3.5 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +7,10 @@ import '../../models/enums.dart';
 import '../../providers/auth/auth_providers.dart';
 import '../../providers/user/user_providers.dart';
 import '../../screens/admin/admin_shell.dart';
+import '../../screens/auth/forgot_password_screen.dart';
+import '../../screens/auth/login_screen.dart';
+import '../../screens/auth/register_screen.dart';
+import '../../screens/auth/splash_screen.dart';
 import '../../screens/common/placeholder_screen.dart';
 import '../../screens/common/role_menu_screen.dart';
 import '../../screens/common/role_navigation.dart';
@@ -119,4 +123,11 @@ StatefulShellRoute _shellRoute(RoleNavigation navigation) {
 }
 
 /// Rotanın ekranı. Ekranı henüz yazılmamış rotalar yer tutucu gösterir.
-Widget _screenFor(AppRoute route) => PlaceholderScreen(route: route);
+Widget _screenFor(AppRoute route) {
+  // P-3.5: kimlik doğrulama ekranları.
+  if (route == Routes.splash) return const SplashScreen();
+  if (route == Routes.login) return const LoginScreen();
+  if (route == Routes.register) return const RegisterScreen();
+  if (route == Routes.forgotPassword) return const ForgotPasswordScreen();
+  return PlaceholderScreen(route: route);
+}

@@ -100,7 +100,7 @@ mevcut şifresiyle yeniden doğrulanır, sonra şifre güncellenir (BR-AUTH-08).
 
 - **AC-3.1** Geçerli bilgilerle kayıt olunca `users` kaydı `role: member`, `gymId: null`, `isActive: true` ile oluşur ve üye ana sayfası açılır (TC-AUTH-01). — birim testi, elle
 - **AC-3.2** Kayıtlı bir e-postayla kayıt "Bu e-posta adresiyle zaten bir hesap var." mesajını verir (TC-AUTH-02). — elle
-- **AC-3.3** Kayıt formu boş, hatalı e-posta, kısa şifre ve eşleşmeyen şifreyle gönderilince her alanın altında kendi mesajı görünür ve istek gönderilmez (TC-AUTH-03). — widget testi
+- **AC-3.3** Kayıt formu boş, hatalı e-posta, kısa şifre ve eşleşmeyen şifreyle gönderilince her alanın altında kendi mesajı görünür ve istek gönderilmez (TC-AUTH-03). Giriş formu da boş ya da hatalı e-postayla gönderilince alanların altında mesaj gösterir ve istek göndermez (TC-AUTH-14). — widget testi
 - **AC-3.4** Yanlış şifreyle giriş "E-posta ya da şifre hatalı." mesajını verir (TC-AUTH-05). — elle
 - **AC-3.5** Uygulama kapatılıp açılınca giriş istenmeden ana sayfa açılır (TC-AUTH-06). — elle
 - **AC-3.6** Çıkıştan sonra geri tuşuyla korumalı ekrana dönülemez (TC-AUTH-07). — elle

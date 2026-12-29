@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Doküman sürümü** | 0.1 |
-| **Son güncelleme** | 2026-12-09 |
+| **Doküman sürümü** | 0.2 |
+| **Son güncelleme** | 2026-12-29 |
 | **Dayandığı dokümanlar** | `02` Bölüm 3.1, `03`, `05`, `06` Bölüm 2 |
 | **Prompt dokümanı** | `prompts/03-authentication.md` |
 
@@ -39,7 +39,8 @@ Authentication hesabı Firebase tarafından tutulur; Firestore'da şifre ya da b
 
 - Uygulama logosu ve ilerleme göstergesi.
 - Oturum durumu ve kullanıcı kaydı yüklenene kadar gösterilir; sonra `03`, Bölüm 5'teki tabloya göre yönlendirir.
-- Kullanıcı kaydı 10 saniye içinde yüklenemezse hata mesajı ve "Yeniden dene" düğmesi gösterilir.
+- Kullanıcı kaydı 10 saniye içinde yüklenemezse hata mesajı ve "Yeniden dene" düğmesi gösterilir. Oturum açıksa ayrıca "Çıkış yap" düğmesi gösterilir; böylece kaydı yüklenemeyen kullanıcı açılış ekranında kalmaz.
+- Oturum var ama `users` kaydı yoksa kayıt, birkaç saniye beklendikten sonra yeniden oluşturulur (BR-AUTH-05); bekleme, yeni kayıt olan kullanıcının kaydının zaten yazılmakta olması ihtimali içindir.
 
 ### S02 – Giriş
 

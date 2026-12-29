@@ -452,3 +452,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Öğelerin görünürlüğü rol karşılaştırmasıyla değil yetki koduyla belirlenir; rol kodu yalnızca ana sayfanın seçiminde kullanılır. Alt menüde sekme olan rotalar kabuğun içinde, diğerleri dışında kayıtlıdır; böylece ayrıntı ve form ekranları alt menüsüz, geri okuyla açılır. Yetkisi olmayan bir ekrana gidilmek istendiğinde kabuk "Bu sayfaya erişim yetkiniz yok." mesajını bir kez gösterir. Ana sayfalar şimdilik yer tutucudur (küme 13). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/05` Bölüm 3: "Menü" sekmesinin dört rotası (`/member/menu`, `/trainer/menu`, `/gym/menu`, `/admin/menu`) ve salonsuz üyenin menüsünde salona bağlı öğelerin gösterilmeyeceği yazıldı; bu rotalar 43 ekrana dahil değildir. `docs/prompts/03-authentication.md`: AC-3.12'nin doğrulama türü "birim testi, elle" oldu. |
+
+### G-034 — Giriş, kayıt ve şifre sıfırlama ekranları (P-3.5)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-29 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-3.5 (`docs/prompts/03-authentication.md`) |
+| **Verilen komut** | Küme 03, sıradaki prompt. |
+| **Çıktı** | `lib/providers/auth/auth_controller.dart` (`AuthController`: giriş, kayıt, çıkış, şifre sıfırlama, eksik kaydı yeniden oluşturma), `lib/screens/auth/auth_scaffold.dart` (ortak düzen, logo), `splash_screen.dart` (S01), `login_screen.dart` (S02), `register_screen.dart` (S03), `forgot_password_screen.dart` (S04). Yönlendiricide bu dört rota artık gerçek ekranları açıyor. Testler: `test/widget/auth/auth_forms_test.dart`, `test/unit/auth/auth_controller_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 8 test: AC-3.3 için 5 widget testi, AC-3.1 için 1 widget ve 2 birim testi). Widget testleri sahte Authentication ve sahte Firestore ile çalışır: boş ve hatalı formda her alanın altında kendi mesajı görünür ve hesap açılmaz; geçerli kayıtta `users` kaydı üye, salonsuz ve etkin olarak oluşur. Ekranların gerçek cihazdaki davranışı (AC-3.2, AC-3.4 – AC-3.7, AC-3.15) öğrencinin elle denemesine kalıyor. |
+| **Tasarım notları** | Ekranlar yönlendirme yapmaz: giriş ya da kayıt başarılı olunca oturum durumu değişir ve yönlendirici kullanıcıyı rolünün ana sayfasına götürür. Doğrulama gönder düğmesine basıldığında başlar, sonra alan değiştikçe yinelenir. Şifre sıfırlama her durumda aynı mesajı gösterir (BR-AUTH-04). Açılış ekranı, oturum var ama `users` kaydı yoksa 3 saniye bekleyip kaydı hesap bilgileriyle yeniden oluşturur (BR-AUTH-05); 10 saniyede yüklenemezse hata, "Yeniden dene" ve oturum açıksa "Çıkış yap" gösterir. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/auth.md` (sürüm 0.2): S01'e hata durumundaki "Çıkış yap" düğmesi ve eksik kaydın birkaç saniye beklenerek oluşturulması yazıldı. `docs/prompts/03-authentication.md`: AC-3.3, giriş formunun doğrulamasını da kapsayacak biçimde genişletildi. |
