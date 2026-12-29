@@ -438,3 +438,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Test sırasında yaşanan sorun** | Yönlendirici testi üç kez zaman aşımına uğradı ve güvenli commit betiği her seferinde commit atmayı reddetti; kırık test depoya girmedi. İlk teşhis yanlıştı: sorun P-3.2'deki `selectAsync` kullanımına bağlandı ve üç akış provider'ı `select` ile yeniden yazıldı, ama test yine takıldı. Küçük deneme testleriyle asıl neden bulundu: Riverpod 3, dinleyeni olmayan provider'ın akışını duraklatır; test bazı provider'ları dinlemeden `.future` sonucunu bekliyordu. Uygulamada böyle bir sorun yoktur, çünkü yönlendiriciyi kök bileşen izler. Testler ilgili provider'ları dinleyecek biçimde düzeltildi. `select` ile yazılan yeni provider'lar daha yalın olduğu için korundu; oturum kapalı durumu da artık test ediliyor. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/03` Bölüm 2: `core/router/` için katman istisnası yazıldı (yönlendirici ekranları kayıt ettiği ve oturum durumunu okuduğu için `screens`, `providers` ve `models` katmanlarını kullanır); klasör yapısı ile bağımlılık kuralı arasındaki çelişki böylece giderildi. |
+
+### G-033 — Rol kabukları ve menü (P-3.4)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-29 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-3.4 (`docs/prompts/03-authentication.md`) |
+| **Verilen komut** | Küme 03, sıradaki prompt. |
+| **Çıktı** | `lib/screens/common/role_navigation.dart` (`NavItem`, `RoleNavigation`, `visibleNavItems`: sekme ve menü öğelerini süzen saf işlev), `role_shell.dart` (`RoleShell`: alt menülü kabuk), `role_menu_screen.dart` (`RoleMenuScreen`: "Menü" sekmesi); dört rolün gezinme tanımı: `lib/screens/member/member_shell.dart`, `trainer/trainer_shell.dart`, `gym/gym_shell.dart`, `admin/admin_shell.dart`. `lib/core/router/app_router.dart` dört `StatefulShellRoute` ile yeniden düzenlendi; `route_names.dart` içine dört "Menü" rotası eklendi; `app_strings.dart` içine erişim mesajı. `test/unit/auth/navigation_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 6 test, AC-3.12). İlk test sekme ve menü adlarını `docs/05` Bölüm 3'teki tabloyla karşılaştırır; diğerleri salonsuz üyeyi, eksik yetkiyi, kapalı modülü ve menü rotasının yalnızca kendi rolüne açık olduğunu dener. Kabukların ekrandaki görünümü öğrencinin elle denemesine kalıyor. |
+| **Tasarım notları** | Öğelerin görünürlüğü rol karşılaştırmasıyla değil yetki koduyla belirlenir; rol kodu yalnızca ana sayfanın seçiminde kullanılır. Alt menüde sekme olan rotalar kabuğun içinde, diğerleri dışında kayıtlıdır; böylece ayrıntı ve form ekranları alt menüsüz, geri okuyla açılır. Yetkisi olmayan bir ekrana gidilmek istendiğinde kabuk "Bu sayfaya erişim yetkiniz yok." mesajını bir kez gösterir. Ana sayfalar şimdilik yer tutucudur (küme 13). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/05` Bölüm 3: "Menü" sekmesinin dört rotası (`/member/menu`, `/trainer/menu`, `/gym/menu`, `/admin/menu`) ve salonsuz üyenin menüsünde salona bağlı öğelerin gösterilmeyeceği yazıldı; bu rotalar 43 ekrana dahil değildir. `docs/prompts/03-authentication.md`: AC-3.12'nin doğrulama türü "birim testi, elle" oldu. |

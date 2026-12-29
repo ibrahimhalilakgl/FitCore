@@ -1,4 +1,4 @@
-// P-3.3 – Yönlendirici: 43 rota ve erişim denetimi
+// P-3.3, P-3.4 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +6,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/enums.dart';
 import '../../providers/auth/auth_providers.dart';
 import '../../providers/user/user_providers.dart';
+import '../../screens/admin/admin_shell.dart';
 import '../../screens/common/placeholder_screen.dart';
+import '../../screens/common/role_menu_screen.dart';
+import '../../screens/common/role_navigation.dart';
+import '../../screens/common/role_shell.dart';
+import '../../screens/gym/gym_shell.dart';
+import '../../screens/member/member_shell.dart';
+import '../../screens/trainer/trainer_shell.dart';
 import 'route_guard.dart';
 import 'route_names.dart';
 
@@ -47,8 +54,23 @@ class _RouterRefresh extends ChangeNotifier {
   }
 }
 
+// P-3.4: dört rolün gezinme tanımı.
+const List<RoleNavigation> _navigations = [
+  memberNavigation,
+  trainerNavigation,
+  gymNavigation,
+  adminNavigation,
+];
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _RouterRefresh(ref);
+  // Alt menüde sekme olan rotalar kabukların içinde, diğerleri kabuğun
+  // dışında kayıtlıdır. Kabuğun dışındaki ekranlar alt menüsüz, geri okuyla
+  // açılır (docs/05, Bölüm 3).
+  final tabRoutes = {
+    for (final navigation in _navigations)
+      for (final tab in navigation.tabs) tab.route,
+  };
   final router = GoRouter(
     initialLocation: Routes.splash.path,
     refreshListenable: refresh,
@@ -57,18 +79,44 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       location: state.uri.toString(),
     ),
     routes: [
+      for (final navigation in _navigations) _shellRoute(navigation),
       for (final route in Routes.all)
-        GoRoute(
-          path: route.path,
-          name: route.name,
-          builder: (context, state) => _screenFor(route),
-        ),
+        if (!tabRoutes.contains(route))
+          GoRoute(
+            path: route.path,
+            name: route.name,
+            builder: (context, state) => _screenFor(route),
+          ),
     ],
   );
   ref.onDispose(router.dispose);
   ref.onDispose(refresh.dispose);
   return router;
 });
+
+// P-3.4
+/// Bir rolün alt menülü kabuğu: her sekme bir daldır ve kendi gezinme
+/// geçmişini korur.
+StatefulShellRoute _shellRoute(RoleNavigation navigation) {
+  return StatefulShellRoute.indexedStack(
+    builder: (context, state, navigationShell) =>
+        RoleShell(navigation: navigation, navigationShell: navigationShell),
+    branches: [
+      for (final tab in navigation.tabs)
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: tab.route.path,
+              name: tab.route.name,
+              builder: (context, state) => tab.route == navigation.menuRoute
+                  ? RoleMenuScreen(navigation: navigation)
+                  : _screenFor(tab.route),
+            ),
+          ],
+        ),
+    ],
+  );
+}
 
 /// Rotanın ekranı. Ekranı henüz yazılmamış rotalar yer tutucu gösterir.
 Widget _screenFor(AppRoute route) => PlaceholderScreen(route: route);

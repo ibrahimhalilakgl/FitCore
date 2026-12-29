@@ -1,4 +1,4 @@
-// P-3.3 – Rota adları, yolları ve erişim koşulları (docs/05, Bölüm 8)
+// P-3.3, P-3.4 – Rota adları, yolları ve erişim koşulları (docs/05, Bölüm 3 ve 8)
 import '../../models/enums.dart';
 import '../constants/permissions.dart';
 
@@ -449,11 +449,49 @@ abstract final class Routes {
     adminAuditLogs,
   ];
 
-  /// [location] ile eşleşen ekran; sorgu kısmı (`?x=1`) dikkate alınmaz.
-  /// Eşleşme yoksa null.
+  // P-3.4: "Menü" sekmeleri. Ayrı ekran değil gezinme öğesidir; 43 ekrana
+  // dahil değildir (docs/05, Bölüm 3).
+  static const AppRoute memberMenu = AppRoute(
+    'MENU',
+    'memberMenu',
+    '/member/menu',
+    'Menü',
+    RouteAccess.role(UserRole.member),
+  );
+  static const AppRoute trainerMenu = AppRoute(
+    'MENU',
+    'trainerMenu',
+    '/trainer/menu',
+    'Menü',
+    RouteAccess.role(UserRole.trainer),
+  );
+  static const AppRoute gymMenu = AppRoute(
+    'MENU',
+    'gymMenu',
+    '/gym/menu',
+    'Menü',
+    RouteAccess.role(UserRole.gymOwner),
+  );
+  static const AppRoute adminMenu = AppRoute(
+    'MENU',
+    'adminMenu',
+    '/admin/menu',
+    'Menü',
+    RouteAccess.role(UserRole.superAdmin),
+  );
+
+  static const List<AppRoute> menus = [
+    memberMenu,
+    trainerMenu,
+    gymMenu,
+    adminMenu,
+  ];
+
+  /// [location] ile eşleşen ekran ya da menü sekmesi; sorgu kısmı (`?x=1`)
+  /// dikkate alınmaz. Eşleşme yoksa null.
   static AppRoute? match(String location) {
     final path = location.split('?').first;
-    for (final route in all) {
+    for (final route in [...all, ...menus]) {
       if (route.matches(path)) return route;
     }
     return null;

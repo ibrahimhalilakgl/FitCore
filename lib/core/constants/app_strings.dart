@@ -1,4 +1,4 @@
-// P-1.2 – Ortak arayüz metinleri ve hata mesajları
+// P-1.2, P-3.4 – Ortak arayüz metinleri ve hata mesajları
 
 /// Birden fazla ekranda yinelenen metinler burada durur (docs/03, Bölüm 8).
 /// Ekrana özgü metinler ilgili ekranın kendi dosyasındadır.
@@ -15,6 +15,9 @@ abstract final class AppStrings {
   static const String seeAll = 'Tümünü gör';
   static const String logout = 'Çıkış yap';
 
+  // P-3.4: alt menünün son sekmesi
+  static const String menu = 'Menü';
+
   // Ortak durum metinleri (docs/05, Bölüm 5 ve 6)
   static const String noSearchResults = 'Aramanızla eşleşen kayıt bulunamadı.';
   static const String optionalSuffix = '(isteğe bağlı)';
@@ -25,6 +28,9 @@ abstract final class AppStrings {
       'İnternet bağlantısı kurulamadı. Bağlantınızı kontrol edip yeniden '
       'deneyin.';
   static const String errorNotFound = 'Kayıt bulunamadı.';
+
+  // P-3.4: yetkisi olmayan ekrana gidilmek istendiğinde (docs/03, Bölüm 5)
+  static const String errorNoAccess = 'Bu sayfaya erişim yetkiniz yok.';
   static const String errorUnknown =
       'Beklenmeyen bir hata oluştu. Lütfen yeniden deneyin.';
 

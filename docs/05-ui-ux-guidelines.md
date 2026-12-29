@@ -76,6 +76,8 @@ Ek kurallar:
 - Salonu olmayan üyenin alt menüsünde yalnızca Ana Sayfa ve Menü bulunur; ana sayfası salon seçmeye yönlendirir.
 - Salonun kapattığı modüle ait öğeler (PT randevu, takviye) o salonun kullanıcılarına gösterilmez.
 - Ayrıntı ve form ekranları alt menüsüz, geri okuyla açılır.
+- "Menü" sekmesi ayrı bir ekran değil, gezinme öğesidir; Bölüm 8'deki 43 ekrana dahil değildir. Rotaları: `/member/menu`, `/trainer/menu`, `/gym/menu`, `/admin/menu`; her biri yalnızca kendi rolüne açıktır.
+- Bir üyenin salonu yoksa "Menü" sekmesinde salona bağlı öğeler (Üyeliğim, Antrenörler, Takviye Planım) gösterilmez.
 
 ## 4. Ortak bileşenler
 

@@ -109,7 +109,7 @@ mevcut şifresiyle yeniden doğrulanır, sonra şifre güncellenir (BR-AUTH-08).
 - **AC-3.9** Yönlendirme karar işlevi `docs/03` Bölüm 5'teki tablonun her satırı için doğru sonucu verir. — birim testi
 - **AC-3.10** `permissionsProvider`: `super_admin` tüm yetkilere, diğer roller yalnızca rol kaydındaki yetkilere sahiptir; rol kaydı yoksa küme boştur. — birim testi
 - **AC-3.11** E-posta, baştaki ve sondaki boşluklar atılarak ve küçük harfe çevrilerek kullanılır (BR-AUTH-02). — birim testi
-- **AC-3.12** Dört rolün her biri `docs/05` Bölüm 3'teki alt menüyü görür (TC-AUTH-11). — elle
+- **AC-3.12** Dört rolün her biri `docs/05` Bölüm 3'teki alt menüyü görür (TC-AUTH-11); sekme ve menü öğeleri yetkiye, salona ve salonun açık modüllerine göre süzülür. — birim testi, elle
 - **AC-3.13** 43 ekranın tamamı yönlendiricide kayıtlıdır; yollar `docs/05` Bölüm 8 ile aynıdır. — birim testi
 - **AC-3.14** `roles` boşken platform yöneticisi rolleri yükleyebilir; diğer kullanıcılar kurulum mesajını görür (BR-AUTH-07). — elle
 - **AC-3.15** İnternet kapalıyken giriş denemesi bağlantı hatası mesajı gösterir; uygulama çökmez (TC-AUTH-12). — elle
