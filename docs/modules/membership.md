@@ -79,7 +79,7 @@ FR-MBR-01 – FR-MBR-13 (`02`, Bölüm 3.4).
 
 - Etkin üyelik kartı: paket adı, kalan gün (büyük ve halka göstergeyle), başlangıç ve bitiş tarihi, durum etiketi.
 - Bitişine 7 gün ya da az kaldıysa uyarı bandı: "Üyeliğiniz {n} gün sonra bitiyor."; bitiş günündeyse "Üyeliğiniz bugün bitiyor."
-- Dondurulmuşsa: "Üyeliğiniz {tarih} tarihinde donduruldu." bilgisi.
+- Dondurulmuşsa: "Üyeliğiniz {tarih} tarihinde donduruldu." bilgisi. Henüz başlamamışsa: "Üyeliğiniz {tarih} tarihinde başlıyor." bilgisi.
 - Geçmiş üyelikler ve ödemeler iki ayrı liste.
 - Boş durum: "Etkin üyeliğiniz yok" — "Üyelik için salonunuzun yönetimine başvurun."
 

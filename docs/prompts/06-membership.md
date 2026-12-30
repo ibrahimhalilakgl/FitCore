@@ -123,7 +123,7 @@ Geçerlilik her zaman membership_utils ile belirlenir; yalnızca status alanına
 - **AC-6.14** Bitişi geçmiş `active` üyelik varken S32 açılınca üyelik `expired` olur (TC-MBR-15). — birim testi
 - **AC-6.15** Aynı üyeliğe 24 saat içinde ikinci hatırlatma gönderilemez (TC-MBR-16). — birim testi
 - **AC-6.16** S32'deki her süzgeç yalnızca eşleşen üyeleri gösterir (TC-MBR-17). — birim testi
-- **AC-6.17** Üye S14'te yalnızca kendi üyeliğini, geçmişini ve ödemelerini görür (TC-MBR-18). — elle
+- **AC-6.17** Üye S14'te yalnızca kendi üyeliğini, geçmişini ve ödemelerini görür (TC-MBR-18). — widget testi, elle
 - **AC-6.18** Kural testleri RT-06, RT-07, RT-08, RT-25 geçer (TC-MBR-19). — kural testi
 
 ## Kapsam Dışı

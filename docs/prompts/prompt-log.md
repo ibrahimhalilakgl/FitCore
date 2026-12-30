@@ -696,3 +696,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Ödeme silinmez ve tutarı değişmez (BR-MBR-16): repository'de silme ve tutar güncelleme işlevi yoktur; iptal yalnızca üç alanı yazar, çünkü Security Rules başka alanın değişmesine izin vermez (bu yüzden iptalde `updatedAt` da yazılmaz). İptal, `payment.voided` işlem kaydıyla aynı toplu yazmadadır. Ödemeler bölümü yalnızca `payment.manage` yetkisi olana görünür. Ödeme bölümü, üye detayı dosyası büyümesin diye ayrı dosyaya yazıldı. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/membership.md` Bölüm 9: "Bu ödeme zaten iptal edilmiş." hatası. `docs/prompts/06-membership.md`: AC-6.13'ün doğrulama türü "birim testi, widget testi, elle" oldu. |
+
+### G-051 — Üyeliğim (P-6.7)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-6.7 (`docs/prompts/06-membership.md`) |
+| **Verilen komut** | Küme 06'nın son promptu. |
+| **Çıktı** | `membership_repository.dart` içine `watchOwnMemberships`; `lib/providers/membership/my_membership_providers.dart`; `lib/screens/member/membership_screen.dart` (S14: halka göstergeli üyelik kartı, uyarı bandı, geçmiş üyelikler, ödemeler). `test/widget/membership/membership_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 6 test: AC-6.17 için 5, AC-6.3 için 1). `cd firestore-tests && npm test`: 56 kural testinin tamamı geçti; AC-6.18'deki RT-06, RT-07, RT-08, RT-25 bunların arasındadır. |
+| **Tasarım notları** | Üyenin sorguları yalnızca kendi kimliğiyle yapılır; Security Rules ona başkasının üyeliğini ve ödemesini okutmaz. Geçerlilik `membership_utils` ile tarihlere bakılarak belirlenir: durumu `active` kalmış ama bitişi geçmiş üyelik etkin gösterilmez (FR-MBR-13). Üye ödemeyi yalnızca görür; iptal düğmesi yoktur. Ödeme satırı ve durum etiketi salon yöneticisinin ekranındaki bileşenlerle ortaktır. |
+| **Elle doğrulanacaklar** | AC-6.10, AC-6.12, AC-6.13 ve AC-6.17 "elle" de işaretlidir; gerçek cihazda ve gerçek Firebase projesinde denenmesi öğrenciye bırakıldı. |
+| **Sonuç** | Küme 06'nın yedi promptu tamamlandı. |
+| **Doküman değişikliği** | `docs/modules/membership.md` S14: henüz başlamamış üyelik için bilgi metni. `docs/prompts/06-membership.md`: AC-6.17'nin doğrulama türü "widget testi, elle" oldu. `docs/prompts/README.md` Bölüm 5: küme 06 satırı gerçek dosya adlarıyla güncellendi. |

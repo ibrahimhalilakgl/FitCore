@@ -1,4 +1,4 @@
-// P-6.3 – P-6.5 – `memberships` koleksiyonunun veri erişimi
+// P-6.3 – P-6.5, P-6.7 – `memberships` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,6 +87,19 @@ class MembershipRepository {
               _fromSnapshot(snapshot)
                 ..sort((a, b) => b.startDate.compareTo(a.startDate)),
         )
+        .handleError((Object error) => throw mapFailure(error));
+  }
+
+  // P-6.7
+  /// Üyenin kendi üyelik kayıtları (geçmiş dahil), yeniden eskiye. Sorgu
+  /// yalnızca üyenin kimliğiyle yapılır; Security Rules ona başkasının
+  /// üyeliğini okutmaz.
+  Stream<List<Membership>> watchOwnMemberships(String memberId) {
+    return _memberships
+        .where('memberId', isEqualTo: memberId)
+        .orderBy('startDate', descending: true)
+        .snapshots()
+        .map(_fromSnapshot)
         .handleError((Object error) => throw mapFailure(error));
   }
 
