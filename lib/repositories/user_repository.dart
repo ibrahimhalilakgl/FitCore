@@ -1,23 +1,48 @@
-// P-3.1, P-4.1 – `users` koleksiyonunun veri erişimi
+// P-3.1, P-4.1, P-4.2 – `users` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants/app_constants.dart';
 import '../core/constants/collections.dart';
+import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
 import '../core/utils/formatters.dart';
+import '../core/utils/user_rules.dart';
 import '../models/app_user.dart';
 import '../models/enums.dart';
 import '../services/auth_service.dart';
 import '../services/firebase_providers.dart';
+import 'audit_log_repository.dart';
 
 final userRepositoryProvider = Provider<UserRepository>(
-  (ref) => UserRepository(ref.watch(firestoreProvider)),
+  (ref) => UserRepository(
+    ref.watch(firestoreProvider),
+    auditLogs: ref.watch(auditLogRepositoryProvider),
+  ),
 );
 
+// P-4.2
+/// Sayfalı kullanıcı listesinin bir sayfası.
+class UserPage {
+  const UserPage({
+    required this.users,
+    required this.cursor,
+    required this.hasMore,
+  });
+
+  final List<AppUser> users;
+
+  /// Sonraki sayfanın nereden başlayacağını gösteren son kayıt.
+  final DocumentSnapshot<Map<String, dynamic>>? cursor;
+  final bool hasMore;
+}
+
 class UserRepository {
-  UserRepository(this._firestore);
+  UserRepository(this._firestore, {AuditLogRepository? auditLogs})
+    : _auditLogs = auditLogs ?? AuditLogRepository(_firestore);
 
   final FirebaseFirestore _firestore;
+  final AuditLogRepository _auditLogs;
 
   CollectionReference<Map<String, dynamic>> get _users =>
       _firestore.collection(Collections.users);
@@ -90,6 +115,108 @@ class UserRepository {
           },
         );
       }
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-4.2
+  /// Kullanıcıları ada göre sıralı, sayfa sayfa getirir. [search] ada göre
+  /// önek aramasıdır; [role] verilirse yalnızca o roldekiler gelir.
+  Future<UserPage> fetchUsers({
+    String search = '',
+    UserRole? role,
+    DocumentSnapshot<Map<String, dynamic>>? startAfter,
+    int limit = AppConstants.pageSize,
+  }) async {
+    try {
+      Query<Map<String, dynamic>> query = _users;
+      if (role != null) query = query.where('role', isEqualTo: role.value);
+      final key = Formatters.searchKey(search);
+      if (key.isNotEmpty) {
+        // Firestore tam metin araması yapmaz; küçük harfli ad üzerinde önek
+        // aralığı sorgulanır.
+        query = query
+            .where('fullNameLower', isGreaterThanOrEqualTo: key)
+            .where('fullNameLower', isLessThan: '$key\uf8ff');
+      }
+      query = query.orderBy('fullNameLower');
+      if (startAfter != null) query = query.startAfterDocument(startAfter);
+      final snapshot = await query.limit(limit).get();
+      return UserPage(
+        users: [
+          for (final doc in snapshot.docs) AppUser.fromMap(doc.id, doc.data()),
+        ],
+        cursor: snapshot.docs.isEmpty ? startAfter : snapshot.docs.last,
+        hasMore: snapshot.docs.length == limit,
+      );
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Platform yöneticisinin rol değişikliği. Yalnızca izinli geçişler
+  /// yapılır; değişiklik ve işlem kaydı aynı toplu yazmadadır.
+  // BR-USR-02, BR-USR-09
+  Future<void> changeRole({
+    required AppUser actor,
+    required AppUser target,
+    required UserRole newRole,
+  }) async {
+    if (!allowedRoleTransitions(target.role).contains(newRole)) {
+      throw const ValidationFailure('Bu rol değişikliği yapılamaz.');
+    }
+    try {
+      final batch = _firestore.batch();
+      batch.update(_users.doc(target.id), {
+        'role': newRole.value,
+        // Platform yöneticisi bir salona bağlı değildir (docs/06, Bölüm 3).
+        if (newRole == UserRole.superAdmin) 'gymId': FieldValue.delete(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      _auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        gymId: target.gymId,
+        action: AuditAction.userRoleChanged,
+        targetType: Collections.users,
+        targetId: target.id,
+        summary: '${target.fullName}: ${target.role.label} → ${newRole.label}',
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Hesabı pasifleştirir ya da etkinleştirir; işlem kaydıyla aynı toplu
+  /// yazmada.
+  // BR-USR-09
+  Future<void> setActive({
+    required AppUser actor,
+    required AppUser target,
+    required bool isActive,
+  }) async {
+    try {
+      final batch = _firestore.batch();
+      batch.update(_users.doc(target.id), {
+        'isActive': isActive,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      _auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        gymId: target.gymId,
+        action: isActive
+            ? AuditAction.userActivated
+            : AuditAction.userDeactivated,
+        targetType: Collections.users,
+        targetId: target.id,
+        summary: isActive
+            ? '${target.fullName} hesabı etkinleştirildi'
+            : '${target.fullName} hesabı pasifleştirildi',
+      );
       await batch.commit();
     } catch (error) {
       throw mapFailure(error);

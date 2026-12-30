@@ -45,7 +45,8 @@ Bağımlılık kuralları:
 2. `screens/` ve `widgets/` içinde Firebase paketleri içe aktarılmaz.
 3. Firestore'a yalnızca repository'ler erişir; koleksiyon adları yalnızca `core/constants/collections.dart` içinde yazılır.
 4. İş kuralı ekranda yazılmaz; provider'da ya da `core/utils/` içindeki saf işlevlerde yazılır.
-5. İstisna: `core/router/` yönlendiriciyi kurar; bu yüzden ekranları kayıt eder (`screens`), oturum ve yetki durumunu okur (`providers`) ve kullanıcı kaydını tanır (`models`). Çekirdeğin geri kalanı hiçbir katmanı kullanmaz. Yönlendirme kararının kendisi (`route_guard.dart`) Firebase'e ve arayüze bağlı olmayan saf bir işlevdir.
+5. `core/utils/` içindeki iş kuralı işlevleri (`user_rules.dart`, `membership_utils.dart` gibi) üzerinde çalıştıkları modelleri ve enum'ları kullanır; Firebase'e, provider'lara ve arayüze bağlı değildir.
+6. İstisna: `core/router/` yönlendiriciyi kurar; bu yüzden ekranları kayıt eder (`screens`), oturum ve yetki durumunu okur (`providers`) ve kullanıcı kaydını tanır (`models`). Çekirdeğin geri kalanı hiçbir katmanı kullanmaz. Yönlendirme kararının kendisi (`route_guard.dart`) Firebase'e ve arayüze bağlı olmayan saf bir işlevdir.
 
 ## 3. Klasör yapısı
 
@@ -61,7 +62,7 @@ yenifit/                              depo kökü = Flutter projesi
 │   │   ├── errors/                   app_failure.dart, failure_mapper.dart
 │   │   ├── router/                   app_router.dart, route_names.dart, route_guard.dart
 │   │   ├── theme/                    app_theme.dart, theme_colors.dart, spacing.dart
-│   │   └── utils/                    date_utils.dart, formatters.dart, validators.dart, membership_utils.dart, visit_utils.dart, slot_utils.dart
+│   │   └── utils/                    date_utils.dart, formatters.dart, validators.dart, user_rules.dart, membership_utils.dart, visit_utils.dart, slot_utils.dart
 │   ├── models/                       koleksiyon başına bir dosya ve enums.dart
 │   ├── services/                     auth_service.dart, firebase_providers.dart, preferences_provider.dart
 │   ├── repositories/                 koleksiyon başına bir dosya

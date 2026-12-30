@@ -495,3 +495,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | "Kaydet" yalnızca bir alan değiştiğinde etkindir. Ad değişince `fullNameLower` da güncellenir; kullanıcı antrenörse aynı toplu yazmada `trainer_profiles` kaydındaki ad da güncellenir (BR-USR-08). E-posta alanı kilitlidir. Antrenör profili bölümü ve "Salondan ayrıl" işlemi kapsam dışıdır (küme 08 ve P-5.6). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-037 — Kullanıcı yönetimi (P-4.2)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-4.2 (`docs/prompts/04-user-role-management.md`) |
+| **Verilen komut** | Küme 04, sıradaki prompt. |
+| **Çıktı** | `lib/core/utils/user_rules.dart` (`allowedRoleTransitions`), `lib/repositories/user_repository.dart` içine `fetchUsers`, `changeRole`, `setActive`; `lib/providers/user/users_list_controller.dart` (sayfalı liste ve yönetici işlemleri), `lib/providers/gym/gym_lookup_provider.dart`, `lib/screens/admin/users_screen.dart` (S41). Testler: `test/unit/user/user_rules_test.dart`, `test/repositories/user_admin_repository_test.dart`, `test/widget/user/users_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 14 test: AC-4.3 için 3, AC-4.14 için 4, AC-4.4 için 3, AC-4.5 için 4). |
+| **Tasarım notları** | Arama, küçük harfli ad üzerinde önek aralığıdır; liste 20'şer kayıt gelir ve sona yaklaşıldığında sonraki sayfa eklenir. Rol değişikliği ve pasifleştirme, işlem kaydıyla aynı toplu yazmadadır (BR-USR-09). Üye platform yöneticisi yapılırken salon bağlantısı da kaldırılır (platform yöneticisi salona bağlı değildir). Kullanıcı kendi satırında işlem düğmesi görmez (BR-USR-01); salon yöneticisi pasifleştirilirken uyarı gösterilir (BR-USR-06). Antrenörün üyeye çevrilmesinde antrenör profilinin ve öğrenci ilişkilerinin kapatılması P-4.4'te eklenecek. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/03` Bölüm 2 ve 3: `core/utils/user_rules.dart` eklendi ve `core/utils` içindeki iş kuralı işlevlerinin modelleri kullanabileceği yazıldı (repository'nin provider katmanına bağımlı olmaması için kural işlevi `core/utils` altına kondu). |
