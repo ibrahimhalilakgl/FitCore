@@ -726,3 +726,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Sınır** | Emülatör bileşik dizin istemez; sorguların gerçek projede çalışması için `firestore.indexes.json` içindeki 33 dizinin yüklenmiş olması gerekir. Bu kayıt yazılırken P-4.4'teki kural değişikliği ve yeni dizinler gerçek projeye henüz yüklenmemiştir. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/05-gym-management.md` AC-5.14 ve `docs/prompts/06-membership.md` AC-6.18: olumlu senaryo testleri kabul kriterine eklendi. |
+
+### G-053 — Kuralların ve dizinlerin yeniden yüklenmesi
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Yükleme |
+| **Prompt** | P-2.8, P-2.9 çıktıları (`firestore.rules`, `firestore.indexes.json`) |
+| **Verilen komut** | "chrome açık firebase yükle bi bende artık kullanmaya başlayayım" |
+| **Yapılan** | `firebase deploy --only firestore --project yenifit-4b11b` çalıştırıldı. Kurallar derlendi ve yayına alındı; dizinler yüklendi. |
+| **Neden gerekti** | 29 Aralık'taki yüklemeden sonra iki şey değişmişti: P-4.4'te platform yöneticisine `appointments` ve `trainer_clients` için verilen sınırlı erişim (kural değişikliği) ve iki yeni dizin (`appointments: gymId, trainerId, startAt`; `gyms: status, nameLower`). Yükleme yapılmadan şehir seçmeden salon listesi ve platform yöneticisinin antrenör çıkarması gerçek projede çalışmazdı. |
+| **Doğrulama** | `firebase firestore:indexes --project yenifit-4b11b` çıktısı `firestore.indexes.json` ile karşılaştırıldı: projede 33 dizin var, dosyadakilerle birebir aynı, eksik ya da fazla yok. Yükleme anında iki yeni dizin "oluşturuluyor" durumundaydı; diğer 31'i hazırdı. Yüklenen kurallar, emülatörde 67 testi geçen dosyanın aynısıdır. |
+| **Dokunulmayanlar** | Aynı hesaptaki diğer Firebase projelerine (`ilanguard`, `ilka-cf89a`) hiçbir şey yüklenmedi; komutta proje açıkça belirtildi. |
+| **Sonuç** | Gerçek proje, depodaki kurallar ve dizinlerle aynı durumda. |
