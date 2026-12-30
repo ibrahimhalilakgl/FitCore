@@ -1,9 +1,12 @@
-// P-6.1 – Üyelik hesapları: arayüzden ve Firebase'den bağımsız saf işlevler
+// P-6.1, P-6.2 – Üyelik hesapları ve doğrulayıcıları: arayüzden ve Firebase'den
+// bağımsız saf işlevler
 import 'dart:math' as math;
 
 import '../../models/enums.dart';
 import '../../models/membership.dart';
+import '../constants/app_strings.dart';
 import 'formatters.dart';
+import 'validators.dart';
 
 /// Üyeler listesinde ve üyelik kartında gösterilen durum
 /// (modules/membership.md, Bölüm 5, "Durum etiketi").
@@ -268,5 +271,41 @@ abstract final class MembershipUtils {
     return latestExpired(memberships, now) != null
         ? MemberDisplayStatus.expired
         : MemberDisplayStatus.none;
+  }
+}
+
+// P-6.2
+/// Paket, üyelik ve ödeme formlarının alan doğrulayıcıları
+/// (docs/modules/membership.md, Bölüm 6).
+abstract final class MembershipValidators {
+  static const String packageNameMessage =
+      'Paket adı 2 ile 40 karakter arasında olmalıdır.';
+  static const String priceMessage = 'Geçerli bir fiyat girin.';
+
+  static String? packageName(String? value) {
+    final length = value?.trim().length ?? 0;
+    return length < 2 || length > 40 ? packageNameMessage : null;
+  }
+
+  static String? packageDescription(String? value) =>
+      Validators.maxLength(value, 200);
+
+  /// Süre: 1–730 gün, tam sayı.
+  static String? durationDays(String? value) {
+    final error = Validators.numberRange(value, 1, 730);
+    if (error != null) return error;
+    return int.tryParse(value!.trim()) == null
+        ? AppStrings.validationNumberRange('1', '730')
+        : null;
+  }
+
+  /// Fiyat: 0–1.000.000; ücretsiz paket için 0 girilebilir.
+  static String? price(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return AppStrings.validationRequired;
+    final number = Validators.parseDecimal(text);
+    return number == null || number < 0 || number > 1000000
+        ? priceMessage
+        : null;
   }
 }

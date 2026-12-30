@@ -116,7 +116,7 @@ S32'de liste sayfalama yerine sınırla (en fazla 500 üye) okunur; üyelerin du
 
 | Alan | Kural | Mesaj |
 |---|---|---|
-| Paket adı | Zorunlu; 2–40 karakter; salonda benzersiz | "Bu adla etkin bir paket zaten var." |
+| Paket adı | Zorunlu; 2–40 karakter; salonda benzersiz | "Paket adı 2 ile 40 karakter arasında olmalıdır."; "Bu adla etkin bir paket zaten var." |
 | Paket açıklaması | İsteğe bağlı; en fazla 200 karakter | "En fazla 200 karakter girebilirsiniz." |
 | Süre | Zorunlu; 1–730 gün | "Değer 1 ile 730 arasında olmalıdır." |
 | Fiyat | Zorunlu; 0–1.000.000 | "Geçerli bir fiyat girin." |

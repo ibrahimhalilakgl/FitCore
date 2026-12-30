@@ -46,7 +46,7 @@ FR-GYM-01 – FR-GYM-14 (`02`, Bölüm 3.3).
 
 ### S12 – Salon detayı
 
-- Salonun adı, açıklaması, adresi, telefonu, haftalık çalışma saatleri ve etkin paketleri (ad, süre, fiyat).
+- Salonun adı, açıklaması, adresi, telefonu, haftalık çalışma saatleri ve etkin paketleri (ad, süre, fiyat). Etkin paket yoksa "Bu salonun tanımlı paketi yok." yazar.
 - Kullanıcının salonu yoksa "Bu salona katıl" düğmesi; onay penceresinden sonra katılır (BR-GYM-11).
 - Kullanıcı zaten bu salona bağlıysa düğme yerine "Salonunuz" etiketi gösterilir.
 - Kullanıcı başka bir salona bağlıysa düğme gösterilmez; "Başka bir salona bağlısınız." notu gösterilir.

@@ -624,3 +624,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Bütün işlevler saftır: Firebase'e ve arayüze dokunmaz, "şimdi" değerini parametre alır; bu yüzden testte istenen tarih verilerek denenebilir. Gün hesapları saat farkıyla değil takvim günüyle yapılır. Geçerlilik yalnızca `status` alanına bakmaz (FR-MBR-13): durumu `active` olup bitişi geçmiş üyelik geçerli sayılmaz. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/membership.md`: (1) BR-MBR-08'e açıklık getirildi — kalan gün bitiş gününde 1, bitiş geçtiyse 0; metin `docs/05` Bölüm 10'daki gibi "Bugün bitiyor" / "{n} gün önce bitti" (iki doküman ayrı ayrı okununca çelişiyordu). (2) "Durum etiketi" paragrafı eklendi: beş durumun hangi sırayla belirlendiği ve ileri tarihli üyeliğin nasıl gösterildiği yazılı değildi. (3) S32 artık `expired` üyelikleri de okur; yalnızca `active` ve `frozen` okununca süresi dolmuş üye "Üyeliği yok"tan ayırt edilemiyor, TC-MBR-15 sağlanamıyordu. (4) S14: bitiş günü bandı "Üyeliğiniz bugün bitiyor." `docs/prompts/06-membership.md`: P-6.1 ve P-6.3 metinleri buna göre güncellendi. |
+
+### G-046 — Paketler (P-6.2)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-6.2 (`docs/prompts/06-membership.md`) |
+| **Verilen komut** | Küme 06, sıradaki prompt. |
+| **Çıktı** | `lib/repositories/membership_package_repository.dart`; `lib/providers/membership/package_providers.dart`; `lib/screens/gym/packages_screen.dart` (S31 ve paket alt sayfası); `lib/core/utils/membership_utils.dart` içine `MembershipValidators`; S12 Salon detayının paket bölümü bu repository'ye bağlandı. Testler: `test/unit/membership/membership_package_repository_test.dart`, `test/widget/membership/packages_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 8 test, AC-6.7). |
+| **Tasarım notları** | Paket silinmez, pasifleştirilir (BR-MBR-01); repository'de silme işlevi yoktur, Security Rules da silmeye izin vermez. Aynı salonda aynı adla iki etkin paket olamaz (BR-MBR-02); ad karşılaştırması büyük-küçük harfe bakmaz. Kayıt hatası alt sayfanın içinde gösterilir; arkadaki ekranın bildirimi alt sayfanın arkasında kalırdı. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/membership.md` Bölüm 6: paket adının uzunluk mesajı eklendi ("Paket adı 2 ile 40 karakter arasında olmalıdır."). `docs/modules/gym-management.md` S12: etkin paket yokken gösterilen metin yazıldı. |
