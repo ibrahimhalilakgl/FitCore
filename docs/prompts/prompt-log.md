@@ -711,3 +711,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Elle doğrulanacaklar** | AC-6.10, AC-6.12, AC-6.13 ve AC-6.17 "elle" de işaretlidir; gerçek cihazda ve gerçek Firebase projesinde denenmesi öğrenciye bırakıldı. |
 | **Sonuç** | Küme 06'nın yedi promptu tamamlandı. |
 | **Doküman değişikliği** | `docs/modules/membership.md` S14: henüz başlamamış üyelik için bilgi metni. `docs/prompts/06-membership.md`: AC-6.17'nin doğrulama türü "widget testi, elle" oldu. `docs/prompts/README.md` Bölüm 5: küme 06 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-052 — Uygulama akışlarının kural testleri (P-2.10, olumlu senaryolar)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Doğrulama |
+| **Prompt** | P-2.10 (`docs/prompts/02-database-implementation.md`) — "her rol için izinli işlemlerden olumlu senaryolar"; AC-5.14 ve AC-6.18 |
+| **Verilen komut** | Öğrencinin "bugünü de hallet, bir şey gerekirse söylersin" talimatı kapsamında, küme 05 ve 06 bittikten sonra yapay zekâ aracının önerdiği ek doğrulama. |
+| **Neden gerekti** | Flutter testlerinde kullanılan sahte veritabanı (`fake_cloud_firestore`) Security Rules uygulamaz. Bu yüzden 373 Flutter testi geçse bile, uygulamanın gönderdiği bir kayıt gerçek Firebase'de kural tarafından reddedilebilirdi ve bu ancak elle denemede ortaya çıkardı. |
+| **Çıktı** | `firestore-tests/tests/05-app-flows.test.js`: repository'lerin gönderdiği kayıt ve sorguları aynı alanlarla emülatöre gönderen 11 test — üyelik verme toplu yazması; dondurma, devam ettirme, iptal, hatırlatma; süresi dolanların toplu güncellenmesi; ödeme ekleme ve iptali; üyeler, üye detayı ve Üyeliğim ekranlarının sorguları; paket ekleme ve güncelleme; salon ayarları; salon listesi ve salona katılma; salonların askıya alınması. |
+| **Doğrulama** | `cd firestore-tests && npm test`: 67 testin tamamı geçti (56 eski + 11 yeni). Uygulama kodunda ya da `firestore.rules` içinde düzeltme gerekmedi. Bir test, ödeme iptaline `updatedAt` eklenirse kuralın reddettiğini de gösterir; repository bu yüzden o alanı yazmaz. `flutter analyze`: 0 sorun; `flutter test`: tüm testler geçti. |
+| **Sınır** | Emülatör bileşik dizin istemez; sorguların gerçek projede çalışması için `firestore.indexes.json` içindeki 33 dizinin yüklenmiş olması gerekir. Bu kayıt yazılırken P-4.4'teki kural değişikliği ve yeni dizinler gerçek projeye henüz yüklenmemiştir. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/05-gym-management.md` AC-5.14 ve `docs/prompts/06-membership.md` AC-6.18: olumlu senaryo testleri kabul kriterine eklendi. |

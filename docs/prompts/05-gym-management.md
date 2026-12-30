@@ -106,7 +106,7 @@ Askıdaki salon S11'de görünmez (BR-GYM-07).
 - **AC-5.11** Üye salon arar, şehre göre süzer ve bir salona katılır; `gymId` atanır (TC-GYM-09). — elle
 - **AC-5.12** Bir salona bağlı üye başka salonun detayında "Bu salona katıl" düğmesini görmez (TC-GYM-10). — widget testi
 - **AC-5.13** Askıya alınan salon S11'de görünmez (TC-GYM-11). — birim testi
-- **AC-5.14** Kural testleri: askıdaki salonda üyelik oluşturma; salon yöneticisinin `status` ya da `ownerId` alanını değiştirmesi; başka salonun kaydını güncellemesi; başkası adına başvuru oluşturma — hepsi reddedilir (TC-GYM-12 – TC-GYM-15). — kural testi
+- **AC-5.14** Kural testleri: askıdaki salonda üyelik oluşturma; salon yöneticisinin `status` ya da `ownerId` alanını değiştirmesi; başka salonun kaydını güncellemesi; başkası adına başvuru oluşturma — hepsi reddedilir (TC-GYM-12 – TC-GYM-15). Ayrıca uygulamanın salon listesi, salona katılma, salon ayarları ve askıya alma işlemlerinde yaptığı yazma ve sorgular emülatörde kurallardan geçer (olumlu senaryolar, `firestore-tests/tests/05-app-flows.test.js`). — kural testi
 
 ## Kapsam Dışı
 
