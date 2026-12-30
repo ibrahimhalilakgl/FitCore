@@ -1,4 +1,4 @@
-// P-6.3, P-6.4 – `memberships` koleksiyonunun veri erişimi
+// P-6.3 – P-6.5 – `memberships` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -298,6 +298,201 @@ class MembershipRepository {
         await batch.commit();
       }
       return exhausted.length;
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-6.5
+  static const String noFreezeRightMessage =
+      'Bu üyeliğin dondurma hakkı kalmadı.';
+  static const String onlyValidCanFreezeMessage =
+      'Yalnızca geçerli üyelikler dondurulabilir.';
+  static const String onlyFrozenCanResumeMessage =
+      'Yalnızca dondurulmuş üyelikler devam ettirilebilir.';
+  static const String alreadyEndedMessage = 'Bu üyelik zaten sona ermiş.';
+  static const String reminderNotDueMessage =
+      'Hatırlatma yalnızca bitişine 7 gün ya da az kalan üyelik için '
+      'gönderilebilir.';
+  static const String reminderTooSoonMessage =
+      'Bu üyeye son 24 saat içinde hatırlatma gönderildi.';
+
+  /// Üyeliğin güncel kaydını okur. İşlemler ekrandaki kopyaya değil bu kayda
+  /// göre karar verir; böylece aynı anda başka bir cihazdan yapılan değişiklik
+  /// gözden kaçmaz.
+  Future<Membership> _current(String membershipId) async {
+    final snapshot = await _memberships.doc(membershipId).get();
+    final data = snapshot.data();
+    if (data == null) throw const NotFoundFailure();
+    return Membership.fromMap(snapshot.id, data);
+  }
+
+  /// Üyeliği dondurur. Yalnızca geçerli üyelik dondurulabilir ve kalan
+  /// dondurma hakkı sıfırdan büyük olmalıdır. Üyeye bildirim ve işlem kaydı
+  /// aynı toplu yazmadadır.
+  // BR-MBR-09, BR-MBR-20
+  Future<void> freeze({
+    required AppUser actor,
+    required String membershipId,
+    required int freezeMaxDays,
+    required DateTime now,
+  }) async {
+    try {
+      final membership = await _current(membershipId);
+      if (!MembershipUtils.isCurrentlyValid(membership, now)) {
+        throw const ValidationFailure(onlyValidCanFreezeMessage);
+      }
+      if (MembershipUtils.remainingFreezeDays(membership, freezeMaxDays) == 0) {
+        throw const ValidationFailure(noFreezeRightMessage);
+      }
+      final batch = _firestore.batch();
+      batch.update(_memberships.doc(membership.id), {
+        'status': MembershipStatus.frozen.value,
+        'freezeStartDate': Timestamp.fromDate(now),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      _notifications.addToBatch(
+        batch,
+        userId: membership.memberId,
+        gymId: membership.gymId,
+        type: NotificationType.membershipFrozen,
+        title: 'Üyeliğiniz donduruldu',
+        body: 'Üyeliğiniz yeniden başlatılana kadar salona giriş yapamazsınız.',
+        relatedType: Collections.memberships,
+        relatedId: membership.id,
+        createdBy: actor.id,
+      );
+      _auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        gymId: membership.gymId,
+        action: AuditAction.membershipFrozen,
+        targetType: Collections.memberships,
+        targetId: membership.id,
+        summary: '${membership.memberName} üyeliği donduruldu',
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Dondurulmuş üyeliği devam ettirir: bitiş, dondurulan gün kadar ileri
+  /// alınır.
+  // BR-MBR-10, BR-MBR-20
+  Future<void> resume({
+    required AppUser actor,
+    required String membershipId,
+    required int freezeMaxDays,
+    required DateTime now,
+  }) async {
+    try {
+      final membership = await _current(membershipId);
+      if (membership.status != MembershipStatus.frozen) {
+        throw const ValidationFailure(onlyFrozenCanResumeMessage);
+      }
+      final batch = _firestore.batch();
+      _addResumeToBatch(
+        batch,
+        actor: actor,
+        membership: membership,
+        result: MembershipUtils.resumeResult(membership, now, freezeMaxDays),
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Üyeliği iptal eder. Neden zorunludur; iptal geri alınamaz ve ödeme
+  /// kaydını değiştirmez.
+  // BR-MBR-12, BR-MBR-20
+  Future<void> cancel({
+    required AppUser actor,
+    required String membershipId,
+    required String reason,
+    required DateTime now,
+  }) async {
+    final text = reason.trim();
+    final reasonError = MembershipValidators.cancelReason(text);
+    if (reasonError != null) throw ValidationFailure(reasonError);
+    try {
+      final membership = await _current(membershipId);
+      if (membership.status != MembershipStatus.active &&
+          membership.status != MembershipStatus.frozen) {
+        throw const ValidationFailure(alreadyEndedMessage);
+      }
+      final batch = _firestore.batch();
+      batch.update(_memberships.doc(membership.id), {
+        'status': MembershipStatus.cancelled.value,
+        'cancelReason': text,
+        'cancelledAt': Timestamp.fromDate(now),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      _notifications.addToBatch(
+        batch,
+        userId: membership.memberId,
+        gymId: membership.gymId,
+        type: NotificationType.membershipCancelled,
+        title: 'Üyeliğiniz iptal edildi',
+        body: 'Neden: $text',
+        relatedType: Collections.memberships,
+        relatedId: membership.id,
+        createdBy: actor.id,
+      );
+      _auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        gymId: membership.gymId,
+        action: AuditAction.membershipCancelled,
+        targetType: Collections.memberships,
+        targetId: membership.id,
+        summary: '${membership.memberName} üyeliği iptal edildi',
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Üyeye üyeliğinin bitmek üzere olduğunu hatırlatır. Yalnızca bitişine 7
+  /// gün ya da az kalan geçerli üyelik için ve aynı üyeliğe 24 saatte bir kez
+  /// gönderilir. Bildirim ile `lastReminderAt` güncellemesi tek toplu
+  /// yazmadır.
+  // BR-MBR-17
+  Future<void> sendReminder({
+    required AppUser actor,
+    required String membershipId,
+    required DateTime now,
+  }) async {
+    try {
+      final membership = await _current(membershipId);
+      if (!MembershipUtils.isExpiringSoon(membership, now)) {
+        throw const ValidationFailure(reminderNotDueMessage);
+      }
+      final last = membership.lastReminderAt;
+      if (last != null &&
+          now.difference(last) < MembershipUtils.reminderInterval) {
+        throw const ValidationFailure(reminderTooSoonMessage);
+      }
+      final days = MembershipUtils.remainingDays(membership, now);
+      final batch = _firestore.batch();
+      batch.update(_memberships.doc(membership.id), {
+        'lastReminderAt': Timestamp.fromDate(now),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      _notifications.addToBatch(
+        batch,
+        userId: membership.memberId,
+        gymId: membership.gymId,
+        type: NotificationType.membershipExpiring,
+        title: 'Üyeliğiniz bitmek üzere',
+        body: 'Üyeliğinizin bitmesine $days gün kaldı.',
+        relatedType: Collections.memberships,
+        relatedId: membership.id,
+        createdBy: actor.id,
+      );
+      await batch.commit();
     } catch (error) {
       throw mapFailure(error);
     }

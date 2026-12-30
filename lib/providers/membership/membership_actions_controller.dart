@@ -1,13 +1,15 @@
-// P-6.4 – Üyelik işlemleri
+// P-6.4, P-6.5 – Üyelik işlemleri
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/errors/app_failure.dart';
 import '../../models/app_user.dart';
 import '../../models/enums.dart';
 import '../../models/membership_package.dart';
 import '../../repositories/membership_repository.dart';
 import '../user/actor_mixin.dart';
+import '../user/user_providers.dart';
 
 final membershipActionsControllerProvider =
     AsyncNotifierProvider<MembershipActionsController, void>(
@@ -19,6 +21,70 @@ class MembershipActionsController extends AsyncNotifier<void>
   @override
   FutureOr<void> build() {
     keepActorAlive();
+    // Dondurma hakkı salon ayarından okunur; işlem anında hazır olması için
+    // salon kaydı da dinlenir.
+    ref.listen(currentGymProvider, (_, _) {});
+  }
+
+  // P-6.5
+  /// Salonun dondurma hakkı (gün).
+  int _freezeMaxDays() {
+    final gym = ref.read(currentGymProvider).value;
+    if (gym == null) {
+      throw const ValidationFailure('Salon bilgisi alınamadı.');
+    }
+    return gym.settings.freezeMaxDays;
+  }
+
+  Future<bool> freeze(String membershipId) {
+    return runAsActor(
+      (actor) => ref
+          .read(membershipRepositoryProvider)
+          .freeze(
+            actor: actor,
+            membershipId: membershipId,
+            freezeMaxDays: _freezeMaxDays(),
+            now: DateTime.now(),
+          ),
+    );
+  }
+
+  Future<bool> resume(String membershipId) {
+    return runAsActor(
+      (actor) => ref
+          .read(membershipRepositoryProvider)
+          .resume(
+            actor: actor,
+            membershipId: membershipId,
+            freezeMaxDays: _freezeMaxDays(),
+            now: DateTime.now(),
+          ),
+    );
+  }
+
+  Future<bool> cancel(String membershipId, String reason) {
+    return runAsActor(
+      (actor) => ref
+          .read(membershipRepositoryProvider)
+          .cancel(
+            actor: actor,
+            membershipId: membershipId,
+            reason: reason,
+            now: DateTime.now(),
+          ),
+    );
+  }
+
+  Future<bool> sendReminder(String membershipId) {
+    return runAsActor(
+      (actor) => ref
+          .read(membershipRepositoryProvider)
+          .sendReminder(
+            actor: actor,
+            membershipId: membershipId,
+            now: DateTime.now(),
+          ),
+    );
   }
 
   /// Üyelik verir ya da yeniler.

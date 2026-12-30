@@ -1,4 +1,4 @@
-// P-6.1 – P-6.4 – Üyelik hesapları ve doğrulayıcıları: arayüzden ve Firebase'den
+// P-6.1 – P-6.5 – Üyelik hesapları ve doğrulayıcıları: arayüzden ve Firebase'den
 // bağımsız saf işlevler
 import 'dart:math' as math;
 
@@ -342,6 +342,16 @@ abstract final class MembershipValidators {
   }
 
   static String? note(String? value) => Validators.maxLength(value, 200);
+
+  // P-6.5
+  static const String cancelReasonMessage =
+      'İptal nedeni en az 5 karakter olmalıdır.';
+
+  /// Üyelik ve ödeme iptalinin nedeni: zorunlu, 5–200 karakter.
+  // BR-MBR-12
+  static String? cancelReason(String? value) =>
+      Validators.minLength(value, 5, cancelReasonMessage) ??
+      Validators.maxLength(value, 200);
 
   /// Fiyat: 0–1.000.000; ücretsiz paket için 0 girilebilir.
   static String? price(String? value) {

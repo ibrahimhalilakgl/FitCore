@@ -668,3 +668,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Bir form testi ilk çalıştırmada düştü: test, ödeme yöntemi listesini yanlış türle arıyordu. Uygulama kodunda değişiklik gerekmedi; test düzeltildi. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/membership.md`: BR-MBR-06'ya iki açıklık (ileri tarihli üyeliği olan üyede bitişi en geç olan üyelik esas alınır; yenilemede 30 gün sınırı uygulanmaz — yoksa uzun süreli üyelik yenilenemezdi); Bölüm 9'a "Bu paket artık satışta değil." hatası. `docs/prompts/06-membership.md`: AC-6.10'un doğrulama türü "birim testi, elle" oldu. |
+
+### G-049 — Üye detayı: dondurma, iptal, hatırlatma (P-6.5)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-6.5 (`docs/prompts/06-membership.md`) |
+| **Verilen komut** | Küme 06, sıradaki prompt. |
+| **Çıktı** | `membership_repository.dart` içine `freeze`, `resume`, `cancel`, `sendReminder`; `membership_actions_controller.dart` içine aynı işlemler; `membership_utils.dart` içine `cancelReason` doğrulayıcısı; `lib/screens/gym/member_detail_screen.dart` (S33: üst bölüm, üyelik kartı, duruma göre işlemler, geçmiş üyelikler, "Antrenör yap"). Testler: `test/unit/membership/membership_actions_test.dart`, `test/widget/membership/member_detail_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 15 test: AC-6.4, AC-6.11, AC-6.12, AC-6.15). |
+| **Tasarım notları** | Her işlem, ekrandaki kopyaya değil üyeliğin o anda okunan güncel kaydına göre karar verir; böylece iki cihazdan aynı anda yapılan işlem ya da art arda basılan "Hatırlat" gözden kaçmaz. Dondurma, devam ettirme ve iptal üyeye bildirim ve işlem kaydıyla aynı toplu yazmadadır (BR-MBR-20); hatırlatma yalnızca bildirim ve `lastReminderAt` yazar (BR-MBR-17). İşlem düğmeleri üyeliğin durumuna göre gösterilir ve `membership.manage` yetkisine bağlıdır. "Son girişler" bölümü P-7.2'de, ödemeler P-6.6'da bağlanacak. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/membership.md` Bölüm 9: üç hata durumu ve mesajı eklendi (dondurulmamış üyeliği devam ettirme, sona ermiş üyeliği iptal, zamanı gelmemiş hatırlatma). |
