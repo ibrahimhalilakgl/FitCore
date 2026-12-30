@@ -1,4 +1,4 @@
-// P-5.1, P-5.3 – Salon yönetiminin saf iş kuralları ve doğrulayıcıları
+// P-5.1, P-5.3, P-5.4 – Salon yönetiminin saf iş kuralları ve doğrulayıcıları
 import '../../models/gym.dart';
 import '../constants/app_strings.dart';
 import 'validators.dart';
@@ -66,5 +66,51 @@ abstract final class GymHours {
     final hours = workingHours[dayKey(today)];
     if (hours == null || hours.closed) return 'Bugün kapalı';
     return 'Bugün ${hours.open}–${hours.close}';
+  }
+}
+
+// P-5.4
+/// Salon ayarlarının saf kuralları.
+abstract final class GymSettingsRules {
+  static const String closingBeforeOpeningMessage =
+      'Kapanış saati açılış saatinden sonra olmalıdır.';
+
+  /// Bir PT dersinin seçilebilecek süreleri (dakika).
+  static const List<int> sessionDurations = [30, 45, 60, 90];
+
+  /// "HH:mm" metnini gece yarısından itibaren dakikaya çevirir; metin bu
+  /// biçimde değilse null döner.
+  static int? minutesOf(String time) {
+    final match = RegExp(r'^(\d{2}):(\d{2})$').firstMatch(time);
+    if (match == null) return null;
+    final hour = int.parse(match.group(1)!);
+    final minute = int.parse(match.group(2)!);
+    if (hour > 23 || minute > 59) return null;
+    return hour * 60 + minute;
+  }
+
+  /// Saat ve dakikadan "HH:mm" metni üretir.
+  static String timeText(int hour, int minute) =>
+      '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
+
+  /// Bir günün saatleri geçerli mi. Kapalı günde saat denetlenmez; açık günde
+  /// kapanış açılıştan sonra olmalıdır.
+  // BR-GYM-09
+  static bool isValidDay(DayHours hours) {
+    if (hours.closed) return true;
+    final open = minutesOf(hours.open);
+    final close = minutesOf(hours.close);
+    return open != null && close != null && close > open;
+  }
+
+  /// Haftalık çalışma saatlerinde hata varsa mesajını, yoksa null döndürür.
+  static String? workingHoursError(Map<String, DayHours> workingHours) {
+    for (final day in DayHours.weekdays) {
+      final hours = workingHours[day];
+      if (hours != null && !isValidDay(hours)) {
+        return closingBeforeOpeningMessage;
+      }
+    }
+    return null;
   }
 }

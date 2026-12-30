@@ -582,3 +582,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Liste yalnızca etkin salonları getirir; askıdaki salon görünmez (BR-GYM-07). Katılma için kullanıcının salonu olmamalı, salon etkin olmalı ve bekleyen başvurusu bulunmamalıdır (BR-GYM-04, BR-GYM-11); ilk iki koşulu Security Rules da uygular. Salon detayındaki paketler bölümü P-6.2'de bağlanacak. Düzenleme betiğinin bir adımı ilk denemede eşleşmediği için birkaç dosya değişikliği atlanmıştı; analiz bunu yakaladı ve değişiklikler ikinci adımda uygulandı. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/05` Bölüm 3: üye menüsüne "Salonlar" eklendi (ana sayfa küme 13'te yazılana kadar salon listesine ulaşmanın yolu yoktu; kalıcı bir menü öğesi olarak da yerinde). `docs/04` Bölüm 7: `gyms` için `status, nameLower` dizini (şehir süzgeci olmadan ada göre liste; toplam 33 dizin). |
+
+### G-043 — Salon ayarları ve tema rengi (P-5.4)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-5.4 (`docs/prompts/05-gym-management.md`) |
+| **Verilen komut** | Küme 05, sıradaki prompt. |
+| **Çıktı** | `lib/core/utils/gym_rules.dart` içine `GymSettingsRules` (çalışma saati doğrulaması); `lib/repositories/gym_repository.dart` içine `updateSettings`; `lib/providers/gym/gym_settings_controller.dart`; `lib/screens/gym/gym_settings_screen.dart` (S30: Profil, Görünüm, Çalışma saatleri, Kurallar); `lib/app.dart` tohum rengini salondan alıyor. Testler: `test/unit/gym/gym_settings_rules_test.dart`, `test/widget/gym/gym_settings_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 7 test: AC-5.8 için 3, AC-5.9 için 3, AC-5.10 için 1). AC-5.10 testi uygulamanın tamamını çalıştırır: salon kaydındaki renk değişince uygulamanın ana rengi yeniden giriş yapılmadan değişir. |
+| **Tasarım notları** | Çalışma saatleri metin olarak değil dakikaya çevrilerek karşılaştırılır; "kapalı" günde saat denetlenmez (BR-GYM-09). Seçilen renk yalnızca bu ekranda anında önizlenir; "Kaydet"e basılınca tüm bölümler birlikte kaydedilir ve salonun bütün kullanıcılarının uygulaması yeni renge döner (FR-GYM-07). Kayıt isteği `ownerId`, `status`, `applicationId` ve `currentOccupancy` alanlarını içermez. Modüller bölümü ikinci önceliklidir (P-5.6). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/05-gym-management.md`: AC-5.10'un doğrulama türü "widget testi, elle" oldu. |

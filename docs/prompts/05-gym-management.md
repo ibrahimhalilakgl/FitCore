@@ -102,7 +102,7 @@ Askıdaki salon S11'de görünmez (BR-GYM-07).
 - **AC-5.7** Yeni salonun ayarları `docs/04` Bölüm 4.4'teki varsayılanlarla, her gün 07:00–23:00 çalışma saatiyle ve doluluk 0 ile oluşur. — birim testi
 - **AC-5.8** Çalışma saati doğrulaması: kapanış açılıştan önceyse hata; "kapalı" günde saat denetlenmez (BR-GYM-09). — birim testi
 - **AC-5.9** Kural alanları sınır dışı değerle kaydedilemez (TC-GYM-08). — widget testi
-- **AC-5.10** Salon yöneticisi tema rengini değiştirince kendi ekranı ve salonun üyesinin açık oturumu yeni renge döner (TC-GYM-07). — elle
+- **AC-5.10** Salon yöneticisi tema rengini değiştirince kendi ekranı ve salonun üyesinin açık oturumu yeni renge döner (TC-GYM-07). — widget testi, elle
 - **AC-5.11** Üye salon arar, şehre göre süzer ve bir salona katılır; `gymId` atanır (TC-GYM-09). — elle
 - **AC-5.12** Bir salona bağlı üye başka salonun detayında "Bu salona katıl" düğmesini görmez (TC-GYM-10). — widget testi
 - **AC-5.13** Askıya alınan salon S11'de görünmez (TC-GYM-11). — birim testi

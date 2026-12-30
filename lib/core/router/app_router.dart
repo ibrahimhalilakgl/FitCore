@@ -20,6 +20,7 @@ import '../../screens/common/role_menu_screen.dart';
 import '../../screens/common/role_navigation.dart';
 import '../../screens/common/role_shell.dart';
 import '../../screens/common/settings_screen.dart';
+import '../../screens/gym/gym_settings_screen.dart';
 import '../../screens/gym/gym_shell.dart';
 import '../../screens/gym/trainers_screen.dart';
 import '../../screens/member/gym_application_screen.dart';
@@ -157,6 +158,8 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.gymApplication) return const GymApplicationScreen();
   // P-5.2
   if (route == Routes.adminApplications) return const GymApplicationsScreen();
+  // P-5.4
+  if (route == Routes.gymSettings) return const GymSettingsScreen();
   // P-5.3
   if (route == Routes.gymList) return const GymListScreen();
   if (route == Routes.gymDetail) {

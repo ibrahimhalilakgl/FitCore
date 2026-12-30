@@ -1,4 +1,4 @@
-// P-1.6, P-3.3, P-3.6 – Kök bileşen: tema, Türkçe yerelleştirme ve yönlendirici
+// P-1.6, P-3.3, P-3.6, P-5.4 – Kök bileşen: tema, Türkçe yerelleştirme ve yönlendirici
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,8 +30,13 @@ class YeniFitApp extends ConsumerWidget {
       }
     });
 
-    // Salon teması bağlanana kadar varsayılan tema rengi (turuncu) kullanılır.
-    final seed = ThemeColors.defaultOption.color;
+    // P-5.4: tohum renk, kullanıcının bağlı olduğu salonun tema rengidir; salon
+    // yoksa varsayılan renk. Salon kaydı canlı dinlendiği için salon yöneticisi
+    // rengi değiştirdiğinde uygulama, salonun bütün kullanıcılarında yeniden
+    // giriş gerektirmeden yeniden renklenir (FR-GYM-07).
+    final seed = ThemeColors.fromHex(
+      ref.watch(currentGymProvider.select((gym) => gym.value?.themeColor)),
+    );
     return MaterialApp.router(
       title: AppStrings.appName,
       debugShowCheckedModeBanner: false,

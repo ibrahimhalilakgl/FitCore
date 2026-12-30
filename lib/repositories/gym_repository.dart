@@ -1,4 +1,4 @@
-// P-3.1, P-5.3 – `gyms` koleksiyonunun veri erişimi
+// P-3.1, P-5.3, P-5.4 – `gyms` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -45,6 +45,36 @@ class GymRepository {
       }
       final snapshot = await query.orderBy('nameLower').limit(limit).get();
       return [for (final doc in snapshot.docs) Gym.fromMap(doc.id, doc.data())];
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-5.4
+  /// Salon yöneticisinin kaydettiği ayarlar: profil, tema rengi, çalışma
+  /// saatleri ve kurallar. İstek `ownerId`, `status`, `applicationId` ve
+  /// `currentOccupancy` alanlarını içermez; ilk üçünü Security Rules da
+  /// salon yöneticisine değiştirtmez. Ad değişince arama alanı da güncellenir.
+  // BR-GYM-14
+  Future<void> updateSettings(Gym gym) async {
+    final name = gym.name.trim();
+    final description = gym.description?.trim() ?? '';
+    try {
+      await _gyms.doc(gym.id).update({
+        'name': name,
+        'nameLower': Formatters.searchKey(name),
+        'description': description.isEmpty ? FieldValue.delete() : description,
+        'city': gym.city,
+        'address': gym.address.trim(),
+        'phone': gym.phone.trim(),
+        'themeColor': gym.themeColor,
+        'workingHours': {
+          for (final entry in gym.workingHours.entries)
+            entry.key: entry.value.toMap(),
+        },
+        'settings': gym.settings.toMap(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     } catch (error) {
       throw mapFailure(error);
     }
