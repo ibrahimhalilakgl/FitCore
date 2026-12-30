@@ -1,4 +1,4 @@
-// P-3.1, P-4.1, P-4.2 – `users` koleksiyonunun veri erişimi
+// P-3.1, P-4.1 – P-4.3 – `users` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -156,6 +156,22 @@ class UserRepository {
     }
   }
 
+  // P-4.3
+  /// Verilen roldeki kullanıcı sayısı. Kayıtlar indirilmez; sayım sunucuda
+  /// yapılır.
+  Future<int> countByRole(UserRole role) async {
+    try {
+      final snapshot = await _users
+          .where('role', isEqualTo: role.value)
+          .count()
+          .get();
+      return snapshot.count ?? 0;
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-4.2
   /// Platform yöneticisinin rol değişikliği. Yalnızca izinli geçişler
   /// yapılır; değişiklik ve işlem kaydı aynı toplu yazmadadır.
   // BR-USR-02, BR-USR-09

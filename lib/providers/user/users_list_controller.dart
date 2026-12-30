@@ -1,14 +1,13 @@
-// P-4.2 – Kullanıcı yönetimi: sayfalı liste ve yönetici işlemleri
+// P-4.2, P-4.3 – Kullanıcı yönetimi: sayfalı liste ve yönetici işlemleri
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/errors/failure_mapper.dart';
 import '../../models/app_user.dart';
 import '../../models/enums.dart';
 import '../../repositories/user_repository.dart';
-import 'user_providers.dart';
+import 'actor_mixin.dart';
 
 /// Kullanıcı listesinin ekrandaki durumu.
 class UsersListState {
@@ -110,12 +109,14 @@ final userAdminControllerProvider =
     AsyncNotifierProvider<UserAdminController, void>(UserAdminController.new);
 
 /// Platform yöneticisinin bir kullanıcı üzerindeki işlemleri.
-class UserAdminController extends AsyncNotifier<void> {
+class UserAdminController extends AsyncNotifier<void> with ActorActions {
   @override
-  FutureOr<void> build() {}
+  FutureOr<void> build() {
+    keepActorAlive();
+  }
 
   Future<bool> changeRole(AppUser target, UserRole newRole) {
-    return _run(
+    return _runAndRefresh(
       (actor) => ref
           .read(userRepositoryProvider)
           .changeRole(actor: actor, target: target, newRole: newRole),
@@ -123,28 +124,21 @@ class UserAdminController extends AsyncNotifier<void> {
   }
 
   Future<bool> setActive(AppUser target, {required bool isActive}) {
-    return _run(
+    return _runAndRefresh(
       (actor) => ref
           .read(userRepositoryProvider)
           .setActive(actor: actor, target: target, isActive: isActive),
     );
   }
 
-  Future<bool> _run(Future<void> Function(AppUser actor) action) async {
-    final actor = ref.read(currentUserProvider).value;
-    if (actor == null) return false;
-    state = const AsyncLoading();
-    try {
-      await action(actor);
-      if (ref.mounted) {
-        state = const AsyncData(null);
-        // Liste canlı değildir; işlemden sonra yeniden yüklenir.
-        await ref.read(usersListProvider.notifier).refresh();
-      }
-      return true;
-    } catch (error, stackTrace) {
-      if (ref.mounted) state = AsyncError(mapFailure(error), stackTrace);
-      return false;
+  /// Liste canlı değildir; başarılı işlemden sonra yeniden yüklenir.
+  Future<bool> _runAndRefresh(
+    Future<void> Function(AppUser actor) action,
+  ) async {
+    final ok = await runAsActor(action);
+    if (ok && ref.mounted) {
+      await ref.read(usersListProvider.notifier).refresh();
     }
+    return ok;
   }
 }

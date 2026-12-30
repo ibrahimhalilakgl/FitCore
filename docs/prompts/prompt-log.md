@@ -509,3 +509,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Arama, küçük harfli ad üzerinde önek aralığıdır; liste 20'şer kayıt gelir ve sona yaklaşıldığında sonraki sayfa eklenir. Rol değişikliği ve pasifleştirme, işlem kaydıyla aynı toplu yazmadadır (BR-USR-09). Üye platform yöneticisi yapılırken salon bağlantısı da kaldırılır (platform yöneticisi salona bağlı değildir). Kullanıcı kendi satırında işlem düğmesi görmez (BR-USR-01); salon yöneticisi pasifleştirilirken uyarı gösterilir (BR-USR-06). Antrenörün üyeye çevrilmesinde antrenör profilinin ve öğrenci ilişkilerinin kapatılması P-4.4'te eklenecek. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/03` Bölüm 2 ve 3: `core/utils/user_rules.dart` eklendi ve `core/utils` içindeki iş kuralı işlevlerinin modelleri kullanabileceği yazıldı (repository'nin provider katmanına bağımlı olmaması için kural işlevi `core/utils` altına kondu). |
+
+### G-038 — Roller ve yetkiler (P-4.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-4.3 (`docs/prompts/04-user-role-management.md`) |
+| **Verilen komut** | Küme 04, sıradaki prompt. |
+| **Çıktı** | `lib/core/utils/user_rules.dart` içine `permissionDiffSummary`; `lib/repositories/role_repository.dart` içine `watchRoles`, `updatePermissions`, `resetToDefault`; `user_repository.dart` içine `countByRole`; `lib/providers/user/roles_controller.dart`, `actor_mixin.dart`; `lib/screens/admin/roles_screen.dart` (S42: `RolesScreen`, `RolePermissionsScreen`). Testler: `test/unit/user/role_permissions_test.dart`, `test/widget/user/roles_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 8 test: AC-4.7 için 2, AC-4.10 için 3, AC-4.9 için 3). |
+| **Tasarım notları** | Merkezi yetki yönetiminin arayüzü budur: bir anahtar kapatılıp kaydedildiğinde `roles` kaydı değişir; uygulama ve Security Rules aynı kaydı okuduğu için o roldeki herkesin menüsü ve backend yetkisi anında değişir. Anahtarlar "Kaydet"e kadar yalnızca ekranda değişir. Platform Yöneticisi rolü salt okunurdur; platform yetkileri diğer rollerin listesinde gösterilmez (BR-USR-07). Her değişiklik, eklenen ve kaldırılan yetkileri özetleyen bir işlem kaydı bırakır (BR-USR-10). Roldeki kullanıcı sayısı kayıtlar indirilmeden sunucuda sayılır. |
+| **Testin yakaladığı zayıflık** | Widget testi, yetki kaydetme işleminin sessizce yapılmadığını gösterdi: denetleyici işlemi yapan kullanıcıyı okurken, o ekranda kullanıcı kaydını dinleyen başka bir bileşen yoksa kayıt boş geliyordu (Riverpod dinleyeni olmayan provider'ı duraklatır) ve işlem hata vermeden atlanıyordu. Uygulamada kullanıcı kaydı her zaman dinlendiği için görünmeyecek bir durumdu, ama sağlam değildi. `lib/providers/user/actor_mixin.dart` eklendi: işlem denetleyicileri kullanıcı kaydını kendileri dinler ve kullanıcı bulunamazsa sessizce vazgeçmek yerine hata gösterir. P-4.2'deki `UserAdminController` da buna geçirildi. Güvenli commit betiği bu hatada commit atmayı üç kez reddetti. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |

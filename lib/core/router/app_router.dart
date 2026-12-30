@@ -7,6 +7,7 @@ import '../../models/enums.dart';
 import '../../providers/auth/auth_providers.dart';
 import '../../providers/user/user_providers.dart';
 import '../../screens/admin/admin_shell.dart';
+import '../../screens/admin/roles_screen.dart';
 import '../../screens/admin/users_screen.dart';
 import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
@@ -143,5 +144,7 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.profile) return const ProfileScreen();
   // P-4.2
   if (route == Routes.adminUsers) return const UsersScreen();
+  // P-4.3
+  if (route == Routes.adminRoles) return const RolesScreen();
   return PlaceholderScreen(route: route);
 }
