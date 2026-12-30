@@ -682,3 +682,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Her işlem, ekrandaki kopyaya değil üyeliğin o anda okunan güncel kaydına göre karar verir; böylece iki cihazdan aynı anda yapılan işlem ya da art arda basılan "Hatırlat" gözden kaçmaz. Dondurma, devam ettirme ve iptal üyeye bildirim ve işlem kaydıyla aynı toplu yazmadadır (BR-MBR-20); hatırlatma yalnızca bildirim ve `lastReminderAt` yazar (BR-MBR-17). İşlem düğmeleri üyeliğin durumuna göre gösterilir ve `membership.manage` yetkisine bağlıdır. "Son girişler" bölümü P-7.2'de, ödemeler P-6.6'da bağlanacak. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/membership.md` Bölüm 9: üç hata durumu ve mesajı eklendi (dondurulmamış üyeliği devam ettirme, sona ermiş üyeliği iptal, zamanı gelmemiş hatırlatma). |
+
+### G-050 — Ödemeler (P-6.6)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-6.6 (`docs/prompts/06-membership.md`) |
+| **Verilen komut** | Küme 06, sıradaki prompt. |
+| **Çıktı** | `lib/repositories/payment_repository.dart` (`watchMemberPayments`, `fetchGymPayments`, `addPayment`, `voidPayment`); `lib/providers/membership/payment_providers.dart`; `lib/screens/gym/member_payments_section.dart` (S33'ün Ödemeler bölümü, "Ödeme ekle" alt sayfası, `PaymentTile`); `member_detail_screen.dart` bölümü bağladı. Testler: `test/unit/membership/payment_repository_test.dart`, `test/widget/membership/member_payments_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 9 test, AC-6.13). Bir test, iptalde değişen alanların yalnızca `status`, `voidReason` ve `voidedAt` olduğunu kayıt karşılaştırarak doğrular. |
+| **Tasarım notları** | Ödeme silinmez ve tutarı değişmez (BR-MBR-16): repository'de silme ve tutar güncelleme işlevi yoktur; iptal yalnızca üç alanı yazar, çünkü Security Rules başka alanın değişmesine izin vermez (bu yüzden iptalde `updatedAt` da yazılmaz). İptal, `payment.voided` işlem kaydıyla aynı toplu yazmadadır. Ödemeler bölümü yalnızca `payment.manage` yetkisi olana görünür. Ödeme bölümü, üye detayı dosyası büyümesin diye ayrı dosyaya yazıldı. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/membership.md` Bölüm 9: "Bu ödeme zaten iptal edilmiş." hatası. `docs/prompts/06-membership.md`: AC-6.13'ün doğrulama türü "birim testi, widget testi, elle" oldu. |

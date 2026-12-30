@@ -1,4 +1,4 @@
-// P-6.5 – S33 Üye detayı ekranı
+// P-6.5, P-6.6 – S33 Üye detayı ekranı
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +15,7 @@ import '../../models/enums.dart';
 import '../../models/membership.dart';
 import '../../providers/membership/members_providers.dart';
 import '../../providers/membership/membership_actions_controller.dart';
+import '../../providers/membership/payment_providers.dart';
 import '../../providers/user/trainers_controller.dart';
 import '../../providers/user/user_providers.dart';
 import '../../widgets/app_feedback.dart';
@@ -27,6 +28,7 @@ import '../../widgets/secondary_button.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/user_avatar.dart';
+import 'member_payments_section.dart';
 import 'members_screen.dart';
 
 /// Üyelik kaydının durum etiketi. Durumu hâlâ `active` olup bitişi geçmiş
@@ -74,6 +76,7 @@ class MemberDetailScreen extends ConsumerWidget {
     for (final provider in [
       membershipActionsControllerProvider,
       trainersControllerProvider,
+      paymentsControllerProvider,
     ]) {
       ref.listen(provider, (previous, next) {
         if (next.hasError && !next.isLoading) {
@@ -103,8 +106,15 @@ class MemberDetailScreen extends ConsumerWidget {
                     _MemberHeader(member: user!),
                     const SizedBox(height: Spacing.xl),
                     _MembershipSection(member: user),
-                    // "Son girişler" bölümü P-7.2'de, ödemeler P-6.6'da
-                    // bağlanacak.
+                    // P-6.6: ödemeler yalnızca payment.manage yetkisiyle görünür.
+                    PermissionGate(
+                      permission: Permissions.paymentManage,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: Spacing.xl),
+                        child: MemberPaymentsSection(member: user),
+                      ),
+                    ),
+                    // "Son girişler" bölümü P-7.2'de bağlanacak.
                     if (user.role == UserRole.member)
                       PermissionGate(
                         permission: Permissions.trainerAssign,

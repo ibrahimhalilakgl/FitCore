@@ -160,6 +160,7 @@ S32'de liste sayfalama yerine sınırla (en fazla 500 üye) okunur; üyelerin du
 | Süresi dolmuş ya da iptal edilmiş üyelik iptal edilmek istenir | "Bu üyelik zaten sona ermiş." |
 | Bitişine 7 günden fazla kalan ya da geçerli olmayan üyelik için hatırlatma | "Hatırlatma yalnızca bitişine 7 gün ya da az kalan üyelik için gönderilebilir." |
 | 24 saat içinde ikinci hatırlatma | "Bu üyeye son 24 saat içinde hatırlatma gönderildi." |
+| İptal edilmiş ödeme yeniden iptal edilmek istenir | "Bu ödeme zaten iptal edilmiş." |
 | Kullanıcı bu arada salondan ayrılmış | "Bu kullanıcı artık salonunuza bağlı değil." |
 
 ## 10. Diğer modüllerle ilişkiler

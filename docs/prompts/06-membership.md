@@ -119,7 +119,7 @@ Geçerlilik her zaman membership_utils ile belirlenir; yalnızca status alanına
 - **AC-6.10** Etkin üyeliği olan üyeye çakışan tarihle üyelik verilemez: "Üyenin bu tarihlerde zaten bir üyeliği var." (TC-MBR-09). — birim testi, elle
 - **AC-6.11** Dondurma hakkı sıfırken dondurma "Bu üyeliğin dondurma hakkı kalmadı." mesajını verir (TC-MBR-12). — birim testi
 - **AC-6.12** Üyelik nedensiz iptal edilemez; nedenle iptalden sonra durum `cancelled` olur (TC-MBR-13). — widget testi, elle
-- **AC-6.13** İptal edilen ödeme silinmez, "İptal edildi" görünür (TC-MBR-14). — elle
+- **AC-6.13** İptal edilen ödeme silinmez, "İptal edildi" görünür (TC-MBR-14). — birim testi, widget testi, elle
 - **AC-6.14** Bitişi geçmiş `active` üyelik varken S32 açılınca üyelik `expired` olur (TC-MBR-15). — birim testi
 - **AC-6.15** Aynı üyeliğe 24 saat içinde ikinci hatırlatma gönderilemez (TC-MBR-16). — birim testi
 - **AC-6.16** S32'deki her süzgeç yalnızca eşleşen üyeleri gösterir (TC-MBR-17). — birim testi
