@@ -610,3 +610,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Askıya alma ve yeniden açma, işlem kaydıyla aynı toplu yazmadadır. Askıdaki salon üyenin salon listesinde görünmez; o salonda yeni üyelik, giriş kaydı ve randevu açılmasını Security Rules engeller; mevcut veriler silinmez (BR-GYM-07). Askı bandı ikinci önceliklidir (P-5.6). |
 | **Sonuç** | Küme 05'in beş zorunlu promptu tamamlandı. |
 | **Doküman değişikliği** | `docs/prompts/README.md` Bölüm 5: küme 05 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-045 — Üyelik hesapları (P-6.1)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-6.1 (`docs/prompts/06-membership.md`) |
+| **Verilen komut** | "küme 04 ü yapmayı unutmuşuz dün bugün onu da bugünü de hallet" — küme 06'nın ilk promptu. |
+| **Çıktı** | `lib/core/utils/membership_utils.dart` (`MembershipUtils`: `endDateFor`, `isCurrentlyValid`, `remainingDays`, `remainingLabel`, `isExpiringSoon`, `renewalStartDate`, `overlaps`, `remainingFreezeDays`, `resumeResult`, `isFreezeExhausted`, `currentMembership`, `latestExpired`, `displayStatus`; `MemberDisplayStatus`). `test/unit/membership/membership_utils_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 16 test: AC-6.1 – AC-6.6). |
+| **Tasarım notları** | Bütün işlevler saftır: Firebase'e ve arayüze dokunmaz, "şimdi" değerini parametre alır; bu yüzden testte istenen tarih verilerek denenebilir. Gün hesapları saat farkıyla değil takvim günüyle yapılır. Geçerlilik yalnızca `status` alanına bakmaz (FR-MBR-13): durumu `active` olup bitişi geçmiş üyelik geçerli sayılmaz. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/membership.md`: (1) BR-MBR-08'e açıklık getirildi — kalan gün bitiş gününde 1, bitiş geçtiyse 0; metin `docs/05` Bölüm 10'daki gibi "Bugün bitiyor" / "{n} gün önce bitti" (iki doküman ayrı ayrı okununca çelişiyordu). (2) "Durum etiketi" paragrafı eklendi: beş durumun hangi sırayla belirlendiği ve ileri tarihli üyeliğin nasıl gösterildiği yazılı değildi. (3) S32 artık `expired` üyelikleri de okur; yalnızca `active` ve `frozen` okununca süresi dolmuş üye "Üyeliği yok"tan ayırt edilemiyor, TC-MBR-15 sağlanamıyordu. (4) S14: bitiş günü bandı "Üyeliğiniz bugün bitiyor." `docs/prompts/06-membership.md`: P-6.1 ve P-6.3 metinleri buna göre güncellendi. |

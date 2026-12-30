@@ -1,0 +1,272 @@
+// P-6.1 – Üyelik hesapları: arayüzden ve Firebase'den bağımsız saf işlevler
+import 'dart:math' as math;
+
+import '../../models/enums.dart';
+import '../../models/membership.dart';
+import 'formatters.dart';
+
+/// Üyeler listesinde ve üyelik kartında gösterilen durum
+/// (modules/membership.md, Bölüm 5, "Durum etiketi").
+enum MemberDisplayStatus {
+  active('Etkin'),
+  expiringSoon('Yakında bitecek'),
+  frozen('Dondurulmuş'),
+  expired('Süresi dolmuş'),
+  none('Üyeliği yok');
+
+  const MemberDisplayStatus(this.label);
+
+  final String label;
+}
+
+/// Dondurulmuş üyeliği devam ettirmenin sonucu.
+typedef ResumeResult = ({
+  int addedDays,
+  DateTime newEndDate,
+  int newFrozenDaysUsed,
+});
+
+/// Üyelik hesapları. Her işlev "şimdi" değerini parametre olarak alır; böylece
+/// testte istenen an verilebilir ve sonuç saate bağlı kalmaz.
+abstract final class MembershipUtils {
+  /// "Yakında bitecek" sayılan gün sınırı.
+  // BR-MBR-18
+  static const int expiringSoonDays = 7;
+
+  /// Yeni üyeliğin başlangıcı bugünden en fazla bu kadar gün sonra olabilir.
+  // BR-MBR-04
+  static const int maxStartOffsetDays = 30;
+
+  /// Aynı üyeliğe iki hatırlatma arasında geçmesi gereken süre.
+  // BR-MBR-17
+  static const Duration reminderInterval = Duration(hours: 24);
+
+  /// Günün ilk anı (00:00).
+  static DateTime startOfDay(DateTime value) =>
+      DateTime(value.year, value.month, value.day);
+
+  /// Günün son anı (23:59:59.999).
+  static DateTime endOfDay(DateTime value) =>
+      DateTime(value.year, value.month, value.day, 23, 59, 59, 999);
+
+  /// İki tarih arasındaki takvim günü farkı; saatler dikkate alınmaz.
+  static int calendarDaysBetween(DateTime from, DateTime to) {
+    return DateTime.utc(
+      to.year,
+      to.month,
+      to.day,
+    ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+  }
+
+  /// Bitiş tarihi = başlangıç + süre − 1 gün; bitiş gününün son anıdır.
+  // BR-MBR-03
+  static DateTime endDateFor(DateTime startDate, int durationDays) {
+    return endOfDay(
+      DateTime(
+        startDate.year,
+        startDate.month,
+        startDate.day + durationDays - 1,
+      ),
+    );
+  }
+
+  /// Geçerli üyelik: durumu `active` ve şimdi, başlangıç ile bitiş arasında.
+  /// Yalnızca `status` alanına bakılmaz (FR-MBR-13).
+  // BR-MBR-07
+  static bool isCurrentlyValid(Membership membership, DateTime now) {
+    return membership.status == MembershipStatus.active &&
+        !now.isBefore(membership.startDate) &&
+        !now.isAfter(membership.endDate);
+  }
+
+  /// İleri tarihli üyelik: durumu `active`, başlangıcı henüz gelmemiş.
+  static bool isUpcoming(Membership membership, DateTime now) {
+    return membership.status == MembershipStatus.active &&
+        now.isBefore(membership.startDate);
+  }
+
+  /// Süresi dolmuş: durumu `expired` ya da durumu hâlâ `active` olduğu hâlde
+  /// bitişi geçmiş.
+  static bool isExpired(Membership membership, DateTime now) {
+    return membership.status == MembershipStatus.expired ||
+        (membership.status == MembershipStatus.active &&
+            now.isAfter(membership.endDate));
+  }
+
+  /// Kalan gün: bitiş ile şimdi arasındaki süre, tam güne yukarı yuvarlanır;
+  /// bitiş günü içinde 1, bitiş geçtiyse 0'dır. Dondurulmuş üyelikte dondurma
+  /// başlangıcındaki değerdir. Süresi dolmuş ve iptal edilmiş üyelikte 0'dır.
+  // BR-MBR-08
+  static int remainingDays(Membership membership, DateTime now) {
+    final DateTime from;
+    switch (membership.status) {
+      case MembershipStatus.expired || MembershipStatus.cancelled:
+        return 0;
+      case MembershipStatus.frozen:
+        from = membership.freezeStartDate ?? now;
+      case MembershipStatus.active:
+        from = now;
+    }
+    final milliseconds = membership.endDate.difference(from).inMilliseconds;
+    if (milliseconds <= 0) return 0;
+    return (milliseconds / Duration.millisecondsPerDay).ceil();
+  }
+
+  /// Kalan sürenin metni: "12 gün kaldı", "Bugün bitiyor", "3 gün önce bitti".
+  // BR-MBR-08
+  static String remainingLabel(Membership membership, DateTime now) {
+    if (isExpired(membership, now)) {
+      final since = calendarDaysBetween(membership.endDate, now);
+      return Formatters.remainingDays(-math.max(1, since));
+    }
+    if (isCurrentlyValid(membership, now) &&
+        calendarDaysBetween(now, membership.endDate) == 0) {
+      return Formatters.remainingDays(0);
+    }
+    return Formatters.remainingDays(remainingDays(membership, now));
+  }
+
+  /// Yakında bitecek: geçerli ve kalan gün 7 ya da az.
+  // BR-MBR-18
+  static bool isExpiringSoon(Membership membership, DateTime now) {
+    return isCurrentlyValid(membership, now) &&
+        remainingDays(membership, now) <= expiringSoonDays;
+  }
+
+  /// Yenilemede yeni üyeliğin başlangıcı: mevcut bitişi izleyen gün; mevcut
+  /// üyelik yoksa ya da bitmişse bugün.
+  // BR-MBR-06
+  static DateTime renewalStartDate(Membership? current, DateTime now) {
+    if (current == null || current.endDate.isBefore(now)) {
+      return startOfDay(now);
+    }
+    final end = current.endDate;
+    return DateTime(end.year, end.month, end.day + 1);
+  }
+
+  /// [start]–[end] aralığı, üyenin `active` ya da `frozen` üyeliklerinden
+  /// biriyle çakışıyor mu. Bitişik aralıklar (biri bittiği günün ertesi günü
+  /// diğeri başlıyor) çakışma sayılmaz.
+  // BR-MBR-05
+  static bool overlaps(
+    DateTime start,
+    DateTime end,
+    Iterable<Membership> existingMemberships,
+  ) {
+    return existingMemberships.any(
+      (membership) =>
+          (membership.status == MembershipStatus.active ||
+              membership.status == MembershipStatus.frozen) &&
+          !start.isAfter(membership.endDate) &&
+          !membership.startDate.isAfter(end),
+    );
+  }
+
+  /// Kalan dondurma hakkı = salonun dondurma hakkı − kullanılan gün.
+  // BR-MBR-09
+  static int remainingFreezeDays(Membership membership, int freezeMaxDays) {
+    return math.max(0, freezeMaxDays - membership.frozenDaysUsed);
+  }
+
+  /// Devam ettirmenin sonucu: eklenecek gün = dondurma başlangıcından bugüne
+  /// geçen gün (en az 1), kalan dondurma hakkıyla sınırlı; bitiş bu kadar gün
+  /// ileri alınır, kullanılan dondurma günü aynı kadar artar.
+  // BR-MBR-10
+  static ResumeResult resumeResult(
+    Membership membership,
+    DateTime now,
+    int freezeMaxDays,
+  ) {
+    final frozenAt = membership.freezeStartDate ?? now;
+    final elapsed = math.max(1, calendarDaysBetween(frozenAt, now));
+    final added = math.min(
+      elapsed,
+      remainingFreezeDays(membership, freezeMaxDays),
+    );
+    final end = membership.endDate;
+    return (
+      addedDays: added,
+      newEndDate: DateTime(
+        end.year,
+        end.month,
+        end.day + added,
+        end.hour,
+        end.minute,
+        end.second,
+        end.millisecond,
+      ),
+      newFrozenDaysUsed: membership.frozenDaysUsed + added,
+    );
+  }
+
+  /// Dondurma hakkı dolmuş mu: dondurulmuş üyelikte geçen gün, kalan dondurma
+  /// hakkına ulaşmış ya da onu aşmış.
+  // BR-MBR-11
+  static bool isFreezeExhausted(
+    Membership membership,
+    DateTime now,
+    int freezeMaxDays,
+  ) {
+    final frozenAt = membership.freezeStartDate;
+    if (membership.status != MembershipStatus.frozen || frozenAt == null) {
+      return false;
+    }
+    return calendarDaysBetween(frozenAt, now) >=
+        remainingFreezeDays(membership, freezeMaxDays);
+  }
+
+  /// Üyenin durumunu belirleyen üyelik: geçerli olan; yoksa dondurulmuş olan;
+  /// yoksa en yakın ileri tarihli olan; hiçbiri yoksa null.
+  static Membership? currentMembership(
+    Iterable<Membership> memberships,
+    DateTime now,
+  ) {
+    Membership? frozen;
+    Membership? upcoming;
+    for (final membership in memberships) {
+      if (isCurrentlyValid(membership, now)) return membership;
+      if (membership.status == MembershipStatus.frozen) {
+        frozen ??= membership;
+      } else if (isUpcoming(membership, now) &&
+          (upcoming == null ||
+              membership.startDate.isBefore(upcoming.startDate))) {
+        upcoming = membership;
+      }
+    }
+    return frozen ?? upcoming;
+  }
+
+  /// Süresi dolmuş üyeliklerin en son biteni; yoksa null.
+  static Membership? latestExpired(
+    Iterable<Membership> memberships,
+    DateTime now,
+  ) {
+    Membership? latest;
+    for (final membership in memberships) {
+      if (isExpired(membership, now) &&
+          (latest == null || membership.endDate.isAfter(latest.endDate))) {
+        latest = membership;
+      }
+    }
+    return latest;
+  }
+
+  /// Üyenin listede ve kartta gösterilen durumu.
+  static MemberDisplayStatus displayStatus(
+    Iterable<Membership> memberships,
+    DateTime now,
+  ) {
+    final current = currentMembership(memberships, now);
+    if (current != null) {
+      if (current.status == MembershipStatus.frozen) {
+        return MemberDisplayStatus.frozen;
+      }
+      return isExpiringSoon(current, now)
+          ? MemberDisplayStatus.expiringSoon
+          : MemberDisplayStatus.active;
+    }
+    return latestExpired(memberships, now) != null
+        ? MemberDisplayStatus.expired
+        : MemberDisplayStatus.none;
+  }
+}

@@ -78,7 +78,7 @@ FR-MBR-01 – FR-MBR-13 (`02`, Bölüm 3.4).
 ### S14 – Üyeliğim
 
 - Etkin üyelik kartı: paket adı, kalan gün (büyük ve halka göstergeyle), başlangıç ve bitiş tarihi, durum etiketi.
-- Bitişine 7 gün ya da az kaldıysa uyarı bandı: "Üyeliğiniz {n} gün sonra bitiyor."
+- Bitişine 7 gün ya da az kaldıysa uyarı bandı: "Üyeliğiniz {n} gün sonra bitiyor."; bitiş günündeyse "Üyeliğiniz bugün bitiyor."
 - Dondurulmuşsa: "Üyeliğiniz {tarih} tarihinde donduruldu." bilgisi.
 - Geçmiş üyelikler ve ödemeler iki ayrı liste.
 - Boş durum: "Etkin üyeliğiniz yok" — "Üyelik için salonunuzun yönetimine başvurun."
@@ -94,7 +94,7 @@ FR-MBR-01 – FR-MBR-13 (`02`, Bölüm 3.4).
 | BR-MBR-05 | Bir üyenin tarih aralıkları çakışan iki üyeliği olamaz. Üyelik verilmeden önce üyenin `active` ve `frozen` üyelikleri sorgulanır; çakışma varsa işlem yapılmaz. |
 | BR-MBR-06 | Yenilemede yeni üyelik, mevcut üyeliğin bitişini izleyen gün başlar. Mevcut üyelik bitmişse bugün başlar. |
 | BR-MBR-07 | **Geçerli üyelik** tanımı: `status == active` ve `startDate ≤ şimdi ≤ endDate`. Giriş-çıkış, randevu ve ana sayfa bu tanımı kullanır; yalnızca `status` alanına bakılmaz (FR-MBR-13). |
-| BR-MBR-08 | Kalan gün = bitiş ile şimdi arasındaki süre, tam güne yukarı yuvarlanır. Dondurulmuş üyelikte kalan gün, dondurma başlangıcındaki değerdir. |
+| BR-MBR-08 | Kalan gün = bitiş ile şimdi arasındaki süre, tam güne yukarı yuvarlanır; bitiş günü içinde 1, bitiş geçtiyse 0'dır. Dondurulmuş üyelikte kalan gün, dondurma başlangıcındaki değerdir. Metin olarak (`05`, Bölüm 10): bitiş günündeki üyelik "Bugün bitiyor", süresi dolmuş üyelik "{n} gün önce bitti", diğerleri "{n} gün kaldı" yazar. |
 | BR-MBR-09 | Dondurma yalnızca geçerli üyeliğe uygulanır. Kalan dondurma hakkı = `settings.freezeMaxDays − frozenDaysUsed`; sıfırsa dondurulamaz. Dondurulunca `status = frozen`, `freezeStartDate = şimdi`. |
 | BR-MBR-10 | Devam ettirmede dondurulan gün sayısı = dondurma başlangıcından bugüne geçen gün (en az 1), kalan dondurma hakkıyla sınırlı. `endDate` bu kadar gün ileri alınır, `frozenDaysUsed` aynı kadar artar, `status = active`, `freezeStartDate` temizlenir. |
 | BR-MBR-11 | Dondurma hakkı dolmuş dondurulmuş üyelikler, salon yöneticisi S29 ya da S32'yi açtığında BR-MBR-10'a göre devam ettirilir. |
@@ -108,7 +108,9 @@ FR-MBR-01 – FR-MBR-13 (`02`, Bölüm 3.4).
 | BR-MBR-19 | Üyeliği yok sayılan kullanıcı: geçerli, dondurulmuş ya da ileri tarihli üyeliği olmayan salon üyesi. Salon ana sayfasındaki "üyelik bekleyenler" listesi bu kullanıcılardan, hiç üyelik kaydı olmayanları gösterir. |
 | BR-MBR-20 | Dondurma, devam ettirme ve iptal işlemleri üyeye bildirim ve işlem kaydı oluşturur (aynı toplu yazmada). |
 
-S32'de liste sayfalama yerine sınırla (en fazla 500 üye) okunur; üyelerin durumu, salonun `active` ve `frozen` üyelikleriyle istemcide eşleştirilerek belirlenir.
+S32'de liste sayfalama yerine sınırla (en fazla 500 üye) okunur; üyelerin durumu, salonun `active`, `frozen` ve `expired` üyelikleriyle istemcide eşleştirilerek belirlenir. (`expired` üyelikler de okunur; yoksa süresi dolmuş üye, hiç üyeliği olmayandan ayırt edilemez.)
+
+**Durum etiketi** (S32, S33, S14) şu sırayla belirlenir: geçerli üyeliği olan "Etkin", kalan günü 7 ya da azsa "Yakında bitecek"; dondurulmuş üyeliği olan "Dondurulmuş"; yalnızca ileri tarihli (henüz başlamamış) üyeliği olan "Etkin" sayılır ve kalan gün yerine "{tarih} tarihinde başlıyor" yazar; bunların hiçbiri yokken süresi dolmuş üyeliği olan "Süresi dolmuş"; hiçbiri olmayan "Üyeliği yok".
 
 ## 6. Doğrulama kuralları
 

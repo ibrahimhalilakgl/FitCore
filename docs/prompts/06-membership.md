@@ -15,7 +15,8 @@ işlev "şimdi" değerini parametre olarak alır (test edilebilirlik için).
 - endDateFor(startDate, durationDays): başlangıç + süre − 1 gün, günün son anı (BR-MBR-03).
 - isCurrentlyValid(membership, now): status active ve start ≤ now ≤ end (BR-MBR-07).
 - remainingDays(membership, now): tam güne yukarı yuvarlanır; dondurulmuş üyelikte dondurma
-  başlangıcındaki değer (BR-MBR-08).
+  başlangıcındaki değer (BR-MBR-08). remainingLabel(membership, now): "12 gün kaldı",
+  "Bugün bitiyor", "3 gün önce bitti".
 - isExpiringSoon(membership, now): geçerli ve kalan gün ≤ 7 (BR-MBR-18).
 - renewalStartDate(current, now): mevcut bitişi izleyen gün; bitmişse bugün (BR-MBR-06).
 - overlaps(start, end, existingMemberships): active ve frozen üyeliklerle tarih çakışması
@@ -23,7 +24,7 @@ işlev "şimdi" değerini parametre olarak alır (test edilebilirlik için).
 - remainingFreezeDays(membership, freezeMaxDays) ve resumeResult(membership, now,
   freezeMaxDays): eklenecek gün, yeni bitiş, yeni frozenDaysUsed (BR-MBR-09, BR-MBR-10).
 - displayStatus(memberships, now): etkin, yakında bitecek, dondurulmuş, süresi dolmuş,
-  üyeliği yok.
+  üyeliği yok (sıra: modules/membership.md Bölüm 5'teki "Durum etiketi" paragrafı).
 test/unit/membership/membership_utils_test.dart dosyasını yaz.
 ```
 
@@ -40,8 +41,8 @@ S12 Salon detayındaki paket bölümünü bu repository'ye bağla.
 
 ### P-6.3 – Üyeler listesi
 ```text
-lib/repositories/membership_repository.dart: salonun active ve frozen üyeliklerini canlı
-dinleme; bir üyenin üyelik geçmişi; süresi dolanları toplu olarak "expired" yapma
+lib/repositories/membership_repository.dart: salonun active, frozen ve expired üyeliklerini
+canlı dinleme; bir üyenin üyelik geçmişi; süresi dolanları toplu olarak "expired" yapma
 (BR-MBR-13); dondurma hakkı dolan dondurulmuş üyelikleri devam ettirme (BR-MBR-11). Toplu
 güncellemeler bir toplu yazmanın kayıt sınırını aşmayacak biçimde parçalara bölünür.
 UserRepository'ye salonun üyelerini (rolü member, en fazla 500) ada göre listeleme ve arama
