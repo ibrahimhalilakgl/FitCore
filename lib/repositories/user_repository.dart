@@ -1,4 +1,4 @@
-// P-3.1, P-4.1 – P-4.3, P-5.3 – `users` koleksiyonunun veri erişimi
+// P-3.1, P-4.1 – P-4.3, P-5.3, P-6.3 – `users` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -275,6 +275,36 @@ class UserRepository {
     } catch (error) {
       throw mapFailure(error);
     }
+  }
+
+  // P-6.3
+  /// Salonun üyelerini (rolü `member`) ada göre sıralı canlı dinler; en
+  /// fazla [limit] kayıt okunur. [search] ada göre önek aramasıdır.
+  Stream<List<AppUser>> watchGymMembers({
+    required String gymId,
+    String search = '',
+    int limit = 500,
+  }) {
+    Query<Map<String, dynamic>> query = _users
+        .where('gymId', isEqualTo: gymId)
+        .where('role', isEqualTo: UserRole.member.value);
+    final key = Formatters.searchKey(search);
+    if (key.isNotEmpty) {
+      query = query
+          .where('fullNameLower', isGreaterThanOrEqualTo: key)
+          .where('fullNameLower', isLessThan: '$key\uf8ff');
+    }
+    return query
+        .orderBy('fullNameLower')
+        .limit(limit)
+        .snapshots()
+        .map(
+          (snapshot) => [
+            for (final doc in snapshot.docs)
+              AppUser.fromMap(doc.id, doc.data()),
+          ],
+        )
+        .handleError((Object error) => throw mapFailure(error));
   }
 
   /// Kullanıcının kaydını canlı dinler; kayıt yoksa null yayar. Rol, salon ya

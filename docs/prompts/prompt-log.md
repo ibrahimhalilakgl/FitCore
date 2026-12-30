@@ -638,3 +638,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Paket silinmez, pasifleştirilir (BR-MBR-01); repository'de silme işlevi yoktur, Security Rules da silmeye izin vermez. Aynı salonda aynı adla iki etkin paket olamaz (BR-MBR-02); ad karşılaştırması büyük-küçük harfe bakmaz. Kayıt hatası alt sayfanın içinde gösterilir; arkadaki ekranın bildirimi alt sayfanın arkasında kalırdı. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/membership.md` Bölüm 6: paket adının uzunluk mesajı eklendi ("Paket adı 2 ile 40 karakter arasında olmalıdır."). `docs/modules/gym-management.md` S12: etkin paket yokken gösterilen metin yazıldı. |
+
+### G-047 — Üyeler listesi (P-6.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-6.3 (`docs/prompts/06-membership.md`) |
+| **Verilen komut** | Küme 06, sıradaki prompt. |
+| **Çıktı** | `lib/repositories/membership_repository.dart` (`watchGymMemberships`, `watchMemberHistory`, `expireEnded`, `resumeExhausted`); `user_repository.dart` içine `watchGymMembers`; `membership_utils.dart` içine `MemberFilter`, `MemberRow`, `MemberRows`; `lib/providers/membership/members_providers.dart`; `lib/screens/gym/members_screen.dart` (S32). Testler: `test/unit/membership/membership_repository_test.dart`, `member_rows_test.dart`, `membership_test_data.dart` (ortak veri), `test/widget/membership/members_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 12 test: AC-6.14 için 6, AC-6.16 için 6). |
+| **Tasarım notları** | Üyenin durumu sunucuda saklanmaz; salonun üyelik kayıtları üyelerle istemcide eşleştirilir ve `displayStatus` ile hesaplanır. Ekran açılınca iki toplu güncelleme arka planda çalışır: önce dondurma hakkı dolan üyelikler devam ettirilir (BR-MBR-11), sonra bitişi geçenler `expired` yapılır (BR-MBR-13). Toplu yazmalar 450 işlemlik parçalara bölünür. Güncelleme başarısız olsa bile liste doğru görünür, çünkü durum `status` alanına değil tarihlere bakılarak belirlenir (FR-MBR-13). |
+| **Karşılaşılan sorun** | İlk çalıştırmada iki ekran testi düştü. (1) Süzgeç çipleri yatay kaydırıldığı için test ekran dışındaki çipe dokunamıyordu; test, dokunmadan önce çipi görünür yapacak biçimde düzeltildi. (2) Toplu güncelleme testte tamamlanmıyordu. Araştırıldı: provider salon kaydını `Stream.first` ile okuyordu ve bu çağrı testin sahte saatinde bitmiyordu; teste gerçek zaman tanınınca tamamlandığı görüldü, yani uygulamada hata yoktu. Provider yine de, zaten açık olan salon akışını (`currentGymProvider`) kullanacak biçimde sadeleştirildi; böylece fazladan okuma da yapılmıyor. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/membership.md` S32: "Etkin" süzgecinin yakında bitecek üyelikleri de kapsadığı yazıldı. |

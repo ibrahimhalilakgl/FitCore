@@ -47,7 +47,7 @@ FR-MBR-01 – FR-MBR-13 (`02`, Bölüm 3.4).
 ### S32 – Üyeler
 
 - Salona bağlı, rolü `member` olan kullanıcılar ada göre listelenir.
-- Arama: ada göre. Süzgeç: Tümü, Etkin, Yakında bitecek, Dondurulmuş, Süresi dolmuş, Üyeliği yok.
+- Arama: ada göre. Süzgeç: Tümü, Etkin, Yakında bitecek, Dondurulmuş, Süresi dolmuş, Üyeliği yok. "Etkin" süzgeci yakında bitecek üyelikleri de kapsar.
 - Satır: avatar, ad, durum etiketi; etkin üyelikte kalan gün.
 - Ekran açıldığında BR-MBR-13 (süresi dolanların işaretlenmesi) ve BR-MBR-11 (dondurma hakkı dolanların devam ettirilmesi) uygulanır.
 - Boş durum: "Salonunuza katılan üye yok" — "Kullanıcılar uygulamadan salonunuzu seçerek katılır."

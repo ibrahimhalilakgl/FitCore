@@ -1,7 +1,8 @@
-// P-6.1, P-6.2 – Üyelik hesapları ve doğrulayıcıları: arayüzden ve Firebase'den
+// P-6.1 – P-6.3 – Üyelik hesapları ve doğrulayıcıları: arayüzden ve Firebase'den
 // bağımsız saf işlevler
 import 'dart:math' as math;
 
+import '../../models/app_user.dart';
 import '../../models/enums.dart';
 import '../../models/membership.dart';
 import '../constants/app_strings.dart';
@@ -307,5 +308,94 @@ abstract final class MembershipValidators {
     return number == null || number < 0 || number > 1000000
         ? priceMessage
         : null;
+  }
+}
+
+// P-6.3
+/// S32 Üyeler ekranındaki süzgeçler.
+enum MemberFilter {
+  all('Tümü'),
+  active('Etkin'),
+  expiringSoon('Yakında bitecek'),
+  frozen('Dondurulmuş'),
+  expired('Süresi dolmuş'),
+  none('Üyeliği yok');
+
+  const MemberFilter(this.label);
+
+  final String label;
+
+  /// Bu süzgeç verilen durumdaki üyeyi gösterir mi. "Etkin" süzgeci yakında
+  /// bitecek üyelikleri de kapsar; onlar da geçerli üyeliktir.
+  bool matches(MemberDisplayStatus status) {
+    return switch (this) {
+      MemberFilter.all => true,
+      MemberFilter.active =>
+        status == MemberDisplayStatus.active ||
+            status == MemberDisplayStatus.expiringSoon,
+      MemberFilter.expiringSoon => status == MemberDisplayStatus.expiringSoon,
+      MemberFilter.frozen => status == MemberDisplayStatus.frozen,
+      MemberFilter.expired => status == MemberDisplayStatus.expired,
+      MemberFilter.none => status == MemberDisplayStatus.none,
+    };
+  }
+}
+
+/// Üyeler listesinin bir satırı: üye, durumu ve durumu belirleyen üyelik
+/// (geçerli, dondurulmuş, ileri tarihli ya da en son biten).
+typedef MemberRow = ({
+  AppUser user,
+  MemberDisplayStatus status,
+  Membership? membership,
+});
+
+/// Üyeler listesinin saf hesapları.
+abstract final class MemberRows {
+  /// Üyeleri, salonun üyelik kayıtlarıyla eşleştirip durumlarını belirler.
+  /// Üyelerin sırası korunur.
+  static List<MemberRow> build(
+    Iterable<AppUser> users,
+    Iterable<Membership> memberships,
+    DateTime now,
+  ) {
+    final byMember = <String, List<Membership>>{};
+    for (final membership in memberships) {
+      byMember.putIfAbsent(membership.memberId, () => []).add(membership);
+    }
+    return [
+      for (final user in users)
+        () {
+          final own = byMember[user.id] ?? const <Membership>[];
+          return (
+            user: user,
+            status: MembershipUtils.displayStatus(own, now),
+            membership:
+                MembershipUtils.currentMembership(own, now) ??
+                MembershipUtils.latestExpired(own, now),
+          );
+        }(),
+    ];
+  }
+
+  static List<MemberRow> filter(List<MemberRow> rows, MemberFilter filter) {
+    return [
+      for (final row in rows)
+        if (filter.matches(row.status)) row,
+    ];
+  }
+
+  /// Satırın alt metni: paket adı ve üyeliğin süresiyle ilgili bilgi.
+  static String? subtitle(
+    MemberRow row,
+    DateTime now,
+    String Function(DateTime) formatDate,
+  ) {
+    final membership = row.membership;
+    if (membership == null) return null;
+    final name = membership.packageName;
+    if (MembershipUtils.isUpcoming(membership, now)) {
+      return '$name • ${formatDate(membership.startDate)} tarihinde başlıyor';
+    }
+    return '$name • ${MembershipUtils.remainingLabel(membership, now)}';
   }
 }
