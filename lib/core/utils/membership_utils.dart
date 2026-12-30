@@ -1,4 +1,4 @@
-// P-6.1 – P-6.3 – Üyelik hesapları ve doğrulayıcıları: arayüzden ve Firebase'den
+// P-6.1 – P-6.4 – Üyelik hesapları ve doğrulayıcıları: arayüzden ve Firebase'den
 // bağımsız saf işlevler
 import 'dart:math' as math;
 
@@ -146,6 +146,33 @@ abstract final class MembershipUtils {
     }
     final end = current.endDate;
     return DateTime(end.year, end.month, end.day + 1);
+  }
+
+  // P-6.4
+  /// Yenilemenin esas alacağı üyelik: bitişi henüz geçmemiş `active`
+  /// üyeliklerden bitişi en geç olan; yoksa null. Böylece ileri tarihli bir
+  /// üyeliği olan üye yeniden yenilenirse yeni üyelik en sona eklenir.
+  // BR-MBR-06
+  static Membership? renewalBase(
+    Iterable<Membership> memberships,
+    DateTime now,
+  ) {
+    Membership? base;
+    for (final membership in memberships) {
+      if (membership.status == MembershipStatus.active &&
+          !membership.endDate.isBefore(now) &&
+          (base == null || membership.endDate.isAfter(base.endDate))) {
+        base = membership;
+      }
+    }
+    return base;
+  }
+
+  /// Yeni üyeliğin başlangıcı geçerli mi: bugün ya da en fazla 30 gün sonrası.
+  // BR-MBR-04
+  static bool isAllowedStartDate(DateTime startDate, DateTime now) {
+    final offset = calendarDaysBetween(now, startDate);
+    return offset >= 0 && offset <= maxStartOffsetDays;
   }
 
   /// [start]–[end] aralığı, üyenin `active` ya da `frozen` üyeliklerinden
@@ -299,6 +326,22 @@ abstract final class MembershipValidators {
         ? AppStrings.validationNumberRange('1', '730')
         : null;
   }
+
+  // P-6.4
+  static const String startDateMessage =
+      'Başlangıç tarihi bugün ya da en fazla 30 gün sonrası olabilir.';
+  static const String paymentAmountMessage = 'Tutar sıfırdan büyük olmalıdır.';
+
+  /// Ödeme tutarı: zorunlu ve sıfırdan büyük.
+  // BR-MBR-15
+  static String? paymentAmount(String? value) {
+    final text = value?.trim() ?? '';
+    if (text.isEmpty) return AppStrings.validationRequired;
+    final number = Validators.parseDecimal(text);
+    return number == null || number <= 0 ? paymentAmountMessage : null;
+  }
+
+  static String? note(String? value) => Validators.maxLength(value, 200);
 
   /// Fiyat: 0–1.000.000; ücretsiz paket için 0 girilebilir.
   static String? price(String? value) {

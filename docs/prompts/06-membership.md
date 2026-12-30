@@ -116,7 +116,7 @@ Geçerlilik her zaman membership_utils ile belirlenir; yalnızca status alanına
 - **AC-6.7** Pasif paket S34'te seçilemez; aynı adla ikinci etkin paket eklenemez (TC-MBR-06). — birim testi
 - **AC-6.8** Üyelik verme toplu yazması, "Ödeme al" açıkken dört kaydı (`memberships`, `payments`, `notifications`, `audit_logs`), kapalıyken ödeme kaydı olmadan üç kaydı yazar (TC-MBR-07, TC-MBR-08). — birim testi
 - **AC-6.9** S34'te paket seçilince bitiş tarihi hesaplanır; "Ödeme al" kapalıyken ödeme alanları gizlenir. — widget testi
-- **AC-6.10** Etkin üyeliği olan üyeye çakışan tarihle üyelik verilemez: "Üyenin bu tarihlerde zaten bir üyeliği var." (TC-MBR-09). — elle
+- **AC-6.10** Etkin üyeliği olan üyeye çakışan tarihle üyelik verilemez: "Üyenin bu tarihlerde zaten bir üyeliği var." (TC-MBR-09). — birim testi, elle
 - **AC-6.11** Dondurma hakkı sıfırken dondurma "Bu üyeliğin dondurma hakkı kalmadı." mesajını verir (TC-MBR-12). — birim testi
 - **AC-6.12** Üyelik nedensiz iptal edilemez; nedenle iptalden sonra durum `cancelled` olur (TC-MBR-13). — widget testi, elle
 - **AC-6.13** İptal edilen ödeme silinmez, "İptal edildi" görünür (TC-MBR-14). — elle

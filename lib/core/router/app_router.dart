@@ -24,6 +24,7 @@ import '../../screens/common/settings_screen.dart';
 import '../../screens/gym/gym_settings_screen.dart';
 import '../../screens/gym/gym_shell.dart';
 import '../../screens/gym/members_screen.dart';
+import '../../screens/gym/membership_form_screen.dart';
 import '../../screens/gym/packages_screen.dart';
 import '../../screens/gym/trainers_screen.dart';
 import '../../screens/member/gym_application_screen.dart';
@@ -167,6 +168,12 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.gymPackages) return const PackagesScreen();
   // P-6.3
   if (route == Routes.gymMembers) return const MembersScreen();
+  // P-6.4
+  if (route == Routes.membershipForm) {
+    return MembershipFormScreen(
+      memberId: state.pathParameters['memberId'] ?? '',
+    );
+  }
   // P-5.5
   if (route == Routes.adminGyms) return const GymsScreen();
   // P-5.3

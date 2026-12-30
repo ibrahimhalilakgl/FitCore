@@ -653,3 +653,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | İlk çalıştırmada iki ekran testi düştü. (1) Süzgeç çipleri yatay kaydırıldığı için test ekran dışındaki çipe dokunamıyordu; test, dokunmadan önce çipi görünür yapacak biçimde düzeltildi. (2) Toplu güncelleme testte tamamlanmıyordu. Araştırıldı: provider salon kaydını `Stream.first` ile okuyordu ve bu çağrı testin sahte saatinde bitmiyordu; teste gerçek zaman tanınınca tamamlandığı görüldü, yani uygulamada hata yoktu. Provider yine de, zaten açık olan salon akışını (`currentGymProvider`) kullanacak biçimde sadeleştirildi; böylece fazladan okuma da yapılmıyor. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/membership.md` S32: "Etkin" süzgecinin yakında bitecek üyelikleri de kapsadığı yazıldı. |
+
+### G-048 — Üyelik verme ve yenileme (P-6.4)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-6.4 (`docs/prompts/06-membership.md`) |
+| **Verilen komut** | Küme 06, sıradaki prompt. |
+| **Çıktı** | `membership_repository.dart` içine `grantMembership`; `membership_utils.dart` içine `renewalBase`, `isAllowedStartDate`, ödeme doğrulayıcıları; `lib/providers/membership/membership_actions_controller.dart`; `members_providers.dart` içine üye, üyelik geçmişi ve form verisi provider'ları; `lib/screens/gym/membership_form_screen.dart` (S34). Testler: `test/unit/membership/membership_grant_test.dart`, `test/widget/membership/membership_form_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 12 test: AC-6.6, AC-6.7, AC-6.8, AC-6.9, AC-6.10). |
+| **Tasarım notları** | Üyelik verme tek toplu yazmadır (BR-MBR-14): üyelik, isteğe bağlı ödeme, bildirim ve işlem kaydı ya birlikte yazılır ya hiç yazılmaz. Üyelik, paketin adını, süresini ve fiyatını kopyalar; paket sonradan değişse de satılmış üyelik etkilenmez. Yazmadan önce üyenin üyelikleri okunup tarih çakışması denetlenir (BR-MBR-05). Yenilemede başlangıcı kullanıcı seçmez; repository hesaplar (BR-MBR-06). Ekran repository'ye doğrudan bağlanmaz; ödeme bilgisini denetleyici derler. |
+| **Karşılaşılan sorun** | Bir form testi ilk çalıştırmada düştü: test, ödeme yöntemi listesini yanlış türle arıyordu. Uygulama kodunda değişiklik gerekmedi; test düzeltildi. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/membership.md`: BR-MBR-06'ya iki açıklık (ileri tarihli üyeliği olan üyede bitişi en geç olan üyelik esas alınır; yenilemede 30 gün sınırı uygulanmaz — yoksa uzun süreli üyelik yenilenemezdi); Bölüm 9'a "Bu paket artık satışta değil." hatası. `docs/prompts/06-membership.md`: AC-6.10'un doğrulama türü "birim testi, elle" oldu. |

@@ -1,17 +1,23 @@
-// P-6.3 – `memberships` koleksiyonunun veri erişimi
+// P-6.3, P-6.4 – `memberships` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
+import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
 import '../core/utils/date_utils.dart';
 import '../core/utils/membership_utils.dart';
 import '../models/app_user.dart';
 import '../models/enums.dart';
 import '../models/membership.dart';
+import '../models/membership_package.dart';
+import '../models/payment.dart';
 import '../services/firebase_providers.dart';
 import 'audit_log_repository.dart';
 import 'notification_repository.dart';
+
+/// Üyelik verilirken aynı formda alınan ödeme.
+typedef PaymentInput = ({double amount, PaymentMethod method, String? note});
 
 final membershipRepositoryProvider = Provider<MembershipRepository>(
   (ref) => MembershipRepository(
@@ -82,6 +88,145 @@ class MembershipRepository {
                 ..sort((a, b) => b.startDate.compareTo(a.startDate)),
         )
         .handleError((Object error) => throw mapFailure(error));
+  }
+
+  // P-6.4
+  static const String overlapMessage =
+      'Üyenin bu tarihlerde zaten bir üyeliği var.';
+  static const String memberLeftMessage =
+      'Bu kullanıcı artık salonunuza bağlı değil.';
+  static const String packageNotOnSaleMessage = 'Bu paket artık satışta değil.';
+
+  /// Üyeye üyelik verir ya da üyeliğini yeniler; yeni üyeliğin kimliğini
+  /// döndürür. Tek toplu yazmadır: üyelik kaydı (paketin adı, süresi ve fiyatı
+  /// kopyalanır), [payment] verildiyse ödeme kaydı, üyeye bildirim ve işlem
+  /// kaydı birlikte yazılır; biri reddedilirse hiçbiri yazılmaz.
+  ///
+  /// [isRenewal] true ise başlangıç tarihi üyenin mevcut üyeliğine göre
+  /// belirlenir ve [startDate] dikkate alınmaz.
+  // BR-MBR-14
+  Future<String> grantMembership({
+    required AppUser actor,
+    required AppUser member,
+    required MembershipPackage package,
+    required DateTime startDate,
+    required DateTime now,
+    bool isRenewal = false,
+    PaymentInput? payment,
+  }) async {
+    final gymId = actor.gymId;
+    if (gymId == null || member.gymId != gymId) {
+      throw const ValidationFailure(memberLeftMessage);
+    }
+    // BR-MBR-01: pasif paket yeni satışta kullanılamaz.
+    if (!package.isActive || package.gymId != gymId) {
+      throw const ValidationFailure(packageNotOnSaleMessage);
+    }
+    // BR-MBR-15
+    if (payment != null && payment.amount <= 0) {
+      throw const ValidationFailure(MembershipValidators.paymentAmountMessage);
+    }
+    try {
+      final existing = _fromSnapshot(
+        await _memberships
+            .where('gymId', isEqualTo: gymId)
+            .where('memberId', isEqualTo: member.id)
+            .get(),
+      );
+      final DateTime start;
+      if (isRenewal) {
+        // BR-MBR-06
+        start = MembershipUtils.renewalStartDate(
+          MembershipUtils.renewalBase(existing, now),
+          now,
+        );
+      } else {
+        start = MembershipUtils.startOfDay(startDate);
+        // BR-MBR-04
+        if (!MembershipUtils.isAllowedStartDate(start, now)) {
+          throw const ValidationFailure(MembershipValidators.startDateMessage);
+        }
+      }
+      // BR-MBR-03
+      final end = MembershipUtils.endDateFor(start, package.durationDays);
+      // BR-MBR-05
+      if (MembershipUtils.overlaps(start, end, existing)) {
+        throw const ValidationFailure(overlapMessage);
+      }
+
+      final document = _memberships.doc();
+      final membership = Membership(
+        id: document.id,
+        gymId: gymId,
+        memberId: member.id,
+        memberName: member.fullName,
+        packageId: package.id,
+        packageName: package.name,
+        durationDays: package.durationDays,
+        price: package.price,
+        startDate: start,
+        endDate: end,
+        status: MembershipStatus.active,
+        frozenDaysUsed: 0,
+        createdBy: actor.id,
+      );
+      final batch = _firestore.batch();
+      batch.set(document, {
+        ...membership.toMap(),
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      if (payment != null) {
+        final note = payment.note?.trim() ?? '';
+        final record = Payment(
+          id: '',
+          gymId: gymId,
+          memberId: member.id,
+          memberName: member.fullName,
+          membershipId: document.id,
+          type: PaymentType.membership,
+          amount: payment.amount,
+          method: payment.method,
+          paidAt: now,
+          note: note.isEmpty ? null : note,
+          status: PaymentStatus.completed,
+          createdBy: actor.id,
+        );
+        batch.set(_firestore.collection(Collections.payments).doc(), {
+          ...record.toMap(),
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      _notifications.addToBatch(
+        batch,
+        userId: member.id,
+        gymId: gymId,
+        type: NotificationType.membershipGranted,
+        title: 'Üyeliğiniz başladı',
+        body:
+            '${package.name} üyeliğiniz ${AppDateUtils.date(end)} tarihine '
+            'kadar geçerli.',
+        relatedType: Collections.memberships,
+        relatedId: document.id,
+        createdBy: actor.id,
+      );
+      _auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        gymId: gymId,
+        action: AuditAction.membershipCreated,
+        targetType: Collections.memberships,
+        targetId: document.id,
+        summary: isRenewal
+            ? '${member.fullName} üyeliği yenilendi: ${package.name}'
+            : '${member.fullName} üyesine üyelik verildi: ${package.name}',
+      );
+      await batch.commit();
+      return document.id;
+    } catch (error) {
+      throw mapFailure(error);
+    }
   }
 
   /// Durumu `active` olup bitişi geçmiş üyelikleri `expired` yapar; kaç

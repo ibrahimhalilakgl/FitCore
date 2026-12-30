@@ -92,7 +92,7 @@ FR-MBR-01 – FR-MBR-13 (`02`, Bölüm 3.4).
 | BR-MBR-03 | Bitiş tarihi = başlangıç tarihi + süre − 1 gün; bitiş gününün son anıdır. Örnek: 1 Ocak'ta başlayan 30 günlük üyelik 30 Ocak 23:59'da biter. |
 | BR-MBR-04 | Yeni üyeliğin başlangıç tarihi bugün ya da en fazla 30 gün sonrası olabilir. |
 | BR-MBR-05 | Bir üyenin tarih aralıkları çakışan iki üyeliği olamaz. Üyelik verilmeden önce üyenin `active` ve `frozen` üyelikleri sorgulanır; çakışma varsa işlem yapılmaz. |
-| BR-MBR-06 | Yenilemede yeni üyelik, mevcut üyeliğin bitişini izleyen gün başlar. Mevcut üyelik bitmişse bugün başlar. |
+| BR-MBR-06 | Yenilemede yeni üyelik, mevcut üyeliğin bitişini izleyen gün başlar. Mevcut üyelik bitmişse bugün başlar. Üyenin ileri tarihli bir üyeliği de varsa bitişi en geç olan `active` üyelik esas alınır. Yenilemede BR-MBR-04'teki 30 gün sınırı uygulanmaz. |
 | BR-MBR-07 | **Geçerli üyelik** tanımı: `status == active` ve `startDate ≤ şimdi ≤ endDate`. Giriş-çıkış, randevu ve ana sayfa bu tanımı kullanır; yalnızca `status` alanına bakılmaz (FR-MBR-13). |
 | BR-MBR-08 | Kalan gün = bitiş ile şimdi arasındaki süre, tam güne yukarı yuvarlanır; bitiş günü içinde 1, bitiş geçtiyse 0'dır. Dondurulmuş üyelikte kalan gün, dondurma başlangıcındaki değerdir. Metin olarak (`05`, Bölüm 10): bitiş günündeki üyelik "Bugün bitiyor", süresi dolmuş üyelik "{n} gün önce bitti", diğerleri "{n} gün kaldı" yazar. |
 | BR-MBR-09 | Dondurma yalnızca geçerli üyeliğe uygulanır. Kalan dondurma hakkı = `settings.freezeMaxDays − frozenDaysUsed`; sıfırsa dondurulamaz. Dondurulunca `status = frozen`, `freezeStartDate = şimdi`. |
@@ -153,6 +153,7 @@ S32'de liste sayfalama yerine sınırla (en fazla 500 üye) okunur; üyelerin du
 |---|---|
 | Çakışan üyelik | "Üyenin bu tarihlerde zaten bir üyeliği var." |
 | Etkin paket yok | "Üyelik verebilmek için önce etkin bir paket tanımlayın." |
+| Seçilen paket bu arada pasifleştirilmiş | "Bu paket artık satışta değil." |
 | Dondurma hakkı kalmamış | "Bu üyeliğin dondurma hakkı kalmadı." |
 | Geçerli olmayan üyelik dondurulmak istenir | "Yalnızca geçerli üyelikler dondurulabilir." |
 | 24 saat içinde ikinci hatırlatma | "Bu üyeye son 24 saat içinde hatırlatma gönderildi." |
