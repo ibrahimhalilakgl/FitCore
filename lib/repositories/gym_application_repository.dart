@@ -1,12 +1,15 @@
-// P-5.1 – `gym_applications` koleksiyonunun veri erişimi
+// P-5.1, P-5.2 – `gym_applications` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants/app_constants.dart';
 import '../core/constants/collections.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
+import '../core/utils/formatters.dart';
 import '../models/app_user.dart';
 import '../models/enums.dart';
+import '../models/gym.dart';
 import '../models/gym_application.dart';
 import '../services/firebase_providers.dart';
 import 'audit_log_repository.dart';
@@ -131,6 +134,161 @@ class GymApplicationRepository {
     }
   }
 
+  // P-5.2
+  static const String alreadyReviewedMessage =
+      'Bu başvuru zaten sonuçlandırılmış.';
+
+  /// Verilen durumdaki başvuruları yeniden eskiye, canlı dinler.
+  Stream<List<GymApplication>> watchApplications(ApplicationStatus status) {
+    return _applications
+        .where('status', isEqualTo: status.value)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .map(
+          (snapshot) => [
+            for (final doc in snapshot.docs)
+              GymApplication.fromMap(doc.id, doc.data()),
+          ],
+        )
+        .handleError((Object error) => throw mapFailure(error));
+  }
+
+  /// Başvuru hâlâ bekliyor mu; başka bir yönetici bu arada sonuçlandırmış
+  /// olabilir.
+  Future<void> _ensurePending(String applicationId) async {
+    final fresh = await _applications.doc(applicationId).get();
+    if (fresh.data()?['status'] != ApplicationStatus.pending.value) {
+      throw const ConflictFailure(alreadyReviewedMessage);
+    }
+  }
+
+  /// Başvuruyu onaylar. Tek toplu yazmadır: salon varsayılan ayarlarla
+  /// oluşturulur, başvuru onaylanır, başvuran salon yöneticisi yapılır,
+  /// bildirim ve işlem kaydı yazılır; biri reddedilirse hiçbiri yazılmaz.
+  // BR-GYM-05
+  Future<String> approve({
+    required AppUser actor,
+    required GymApplication application,
+  }) async {
+    try {
+      await _ensurePending(application.id);
+      final gymRef = _firestore.collection(Collections.gyms).doc();
+      final gym = Gym(
+        id: gymRef.id,
+        name: application.gymName,
+        nameLower: Formatters.searchKey(application.gymName),
+        ownerId: application.applicantId,
+        applicationId: application.id,
+        description: application.description,
+        city: application.city,
+        address: application.address,
+        phone: application.phone,
+        themeColor: AppConstants.defaultThemeColorHex,
+        workingHours: DayHours.defaultWeek(
+          open: AppConstants.defaultOpeningTime,
+          close: AppConstants.defaultClosingTime,
+        ),
+        settings: GymSettings.defaults(),
+        currentOccupancy: 0,
+        status: GymStatus.active,
+      );
+      final batch = _firestore.batch();
+      batch.set(gymRef, {
+        ...gym.toMap(),
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      batch.update(_applications.doc(application.id), {
+        'status': ApplicationStatus.approved.value,
+        'gymId': gymRef.id,
+        'reviewedBy': actor.id,
+        'reviewedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      batch.update(
+        _firestore.collection(Collections.users).doc(application.applicantId),
+        {
+          'role': UserRole.gymOwner.value,
+          'gymId': gymRef.id,
+          'updatedAt': FieldValue.serverTimestamp(),
+        },
+      );
+      notifications.addToBatch(
+        batch,
+        userId: application.applicantId,
+        gymId: gymRef.id,
+        type: NotificationType.gymApplicationResult,
+        title: 'Salon başvurunuz onaylandı',
+        body:
+            '${application.gymName} artık YeniFit\'te. Salon ayarlarınızı '
+            'tamamlayın.',
+        relatedType: Collections.gyms,
+        relatedId: gymRef.id,
+        createdBy: actor.id,
+      );
+      auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        gymId: gymRef.id,
+        action: AuditAction.gymApproved,
+        targetType: Collections.gyms,
+        targetId: gymRef.id,
+        summary: '${application.gymName} onaylandı',
+      );
+      await batch.commit();
+      return gymRef.id;
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Başvuruyu nedeniyle reddeder; başvurana bildirim ve işlem kaydıyla aynı
+  /// toplu yazmada.
+  // BR-GYM-06
+  Future<void> reject({
+    required AppUser actor,
+    required GymApplication application,
+    required String reason,
+  }) async {
+    final text = reason.trim();
+    if (text.isEmpty) {
+      throw const ValidationFailure('Ret nedeni en az 10 karakter olmalıdır.');
+    }
+    try {
+      await _ensurePending(application.id);
+      final batch = _firestore.batch();
+      batch.update(_applications.doc(application.id), {
+        'status': ApplicationStatus.rejected.value,
+        'rejectionReason': text,
+        'reviewedBy': actor.id,
+        'reviewedAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      notifications.addToBatch(
+        batch,
+        userId: application.applicantId,
+        type: NotificationType.gymApplicationResult,
+        title: 'Salon başvurunuz reddedildi',
+        body: 'Neden: $text',
+        relatedType: Collections.gymApplications,
+        relatedId: application.id,
+        createdBy: actor.id,
+      );
+      auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        action: AuditAction.gymRejected,
+        targetType: Collections.gymApplications,
+        targetId: application.id,
+        summary: '${application.gymName} başvurusu reddedildi',
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-5.1
   /// Bekleyen başvuru geri çekilir; kayıt silinir.
   // BR-GYM-03
   Future<void> withdraw(String uid) async {

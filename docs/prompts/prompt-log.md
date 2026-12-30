@@ -553,3 +553,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Başvurunun kayıt kimliği kullanıcının uid'sidir; bu yüzden bir kullanıcının tek başvurusu olur (BR-GYM-02). Ekran başvurunun durumuna göre değişir: yoksa form, bekliyorsa özet ve geri çekme, reddedildiyse ret nedeni ve dolu form. Reddedilen başvuru aynı kayıt üzerinden yeniden gönderilir; ret nedeni ve karar bilgisi silinir (BR-GYM-03). Şehir 81 il listesinden seçilir. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/03` Bölüm 3: `core/utils/gym_rules.dart` eklendi. |
+
+### G-041 — Başvuruların incelenmesi (P-5.2)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-5.2 (`docs/prompts/05-gym-management.md`) |
+| **Verilen komut** | Küme 05, sıradaki prompt. |
+| **Çıktı** | `lib/repositories/gym_application_repository.dart` içine `watchApplications`, `approve`, `reject`; `lib/models/gym.dart` içine `DayHours.defaultWeek`; `app_constants.dart` içine varsayılan tema rengi ve çalışma saatleri; `lib/providers/gym/gym_review_controller.dart`; `lib/screens/admin/gym_applications_screen.dart` (S39). Testler: `test/unit/gym/gym_review_repository_test.dart`, `test/widget/gym/gym_applications_screen_test.dart`; `test/flutter_test_config.dart` (tüm testler için ortak hazırlık: Türkçe tarih verisi). |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 7 test: AC-5.4, AC-5.6, AC-5.7). |
+| **Tasarım notları** | Onay tek toplu yazmadır ve beş kayıt yazar: `gyms`, `gym_applications`, `users`, `notifications`, `audit_logs` (BR-GYM-05); biri reddedilirse hiçbiri yazılmaz, yani yarım kalmış bir salon ya da salonsuz bir salon yöneticisi oluşamaz. Başvuran kullanıcı, kaydı canlı dinlendiği için yeniden giriş yapmadan salon yöneticisi ana sayfasına geçer. Ret nedeni zorunludur (BR-GYM-06). Başvuru bu arada başka bir yönetici tarafından sonuçlandırıldıysa işlem yapılmaz. Bildirim metinleri `modules/notification.md` Bölüm 5 ile aynıdır. |
+| **Test hazırlığı** | Ekran tarih gösterdiği için widget testleri ilk çalıştırmada "tarih verisi yüklenmedi" hatasıyla kırıldı; uygulamada bu veri `main.dart` içinde yüklenir. `test/flutter_test_config.dart` eklendi: aynı hazırlık artık bütün testlerden önce bir kez yapılıyor. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |

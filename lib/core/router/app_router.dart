@@ -7,6 +7,7 @@ import '../../models/enums.dart';
 import '../../providers/auth/auth_providers.dart';
 import '../../providers/user/user_providers.dart';
 import '../../screens/admin/admin_shell.dart';
+import '../../screens/admin/gym_applications_screen.dart';
 import '../../screens/admin/roles_screen.dart';
 import '../../screens/admin/users_screen.dart';
 import '../../screens/auth/forgot_password_screen.dart';
@@ -152,5 +153,7 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.gymTrainers) return const TrainersScreen();
   // P-5.1
   if (route == Routes.gymApplication) return const GymApplicationScreen();
+  // P-5.2
+  if (route == Routes.adminApplications) return const GymApplicationsScreen();
   return PlaceholderScreen(route: route);
 }

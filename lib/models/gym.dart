@@ -1,4 +1,4 @@
-// P-2.2 – `gyms` koleksiyonunun modeli (docs/04, Bölüm 4.4)
+// P-2.2, P-5.2 – `gyms` koleksiyonunun modeli (docs/04, Bölüm 4.4)
 import 'enums.dart';
 import 'map_readers.dart';
 
@@ -294,6 +294,19 @@ class DayHours {
     'sat',
     'sun',
   ];
+
+  // P-5.2
+  /// Yeni salonun çalışma saatleri: haftanın her günü aynı açılış ve kapanış
+  /// saatiyle açık (BR-GYM-05).
+  static Map<String, DayHours> defaultWeek({
+    required String open,
+    required String close,
+  }) {
+    return {
+      for (final day in weekdays)
+        day: DayHours(open: open, close: close, closed: false),
+    };
+  }
 
   /// `gyms.workingHours` haritasını okur; tanınmayan anahtarlar atlanır.
   static Map<String, DayHours> mapFrom(Object? value) {
