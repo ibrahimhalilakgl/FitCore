@@ -1,4 +1,4 @@
-// P-3.1 – `users` koleksiyonunun veri erişimi
+// P-3.1, P-4.1 – `users` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -46,6 +46,51 @@ class UserRepository {
         'createdAt': FieldValue.serverTimestamp(),
         'updatedAt': FieldValue.serverTimestamp(),
       });
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-4.1
+  /// Kullanıcının profil alanlarını günceller. İsteğe bağlı alan null
+  /// verilirse kayıttan silinir. Ad değiştiğinde arama alanı da güncellenir;
+  /// kullanıcı antrenörse herkese görünen antrenör profilindeki ad da aynı
+  /// toplu yazmada güncellenir, böylece iki kayıt birbirinden ayrışmaz.
+  // BR-USR-08
+  Future<void> updateProfile({
+    required AppUser user,
+    required String fullName,
+    String? phone,
+    DateTime? birthDate,
+    Gender? gender,
+    double? heightCm,
+  }) async {
+    final name = fullName.trim();
+    final nameLower = Formatters.searchKey(name);
+    try {
+      final batch = _firestore.batch();
+      batch.update(_users.doc(user.id), {
+        'fullName': name,
+        'fullNameLower': nameLower,
+        'phone': phone ?? FieldValue.delete(),
+        'birthDate': birthDate == null
+            ? FieldValue.delete()
+            : Timestamp.fromDate(birthDate),
+        'gender': gender?.value ?? FieldValue.delete(),
+        'heightCm': heightCm ?? FieldValue.delete(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      if (user.role == UserRole.trainer && name != user.fullName) {
+        batch.update(
+          _firestore.collection(Collections.trainerProfiles).doc(user.id),
+          {
+            'fullName': name,
+            'fullNameLower': nameLower,
+            'updatedAt': FieldValue.serverTimestamp(),
+          },
+        );
+      }
+      await batch.commit();
     } catch (error) {
       throw mapFailure(error);
     }

@@ -481,3 +481,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Kurulum ekranı ayrı bir rota değildir; rol kaydı yokken uygulamanın yerine gösterilir ve roller yüklenince (canlı dinlendiği için) kendiliğinden kaybolur. Rolleri yükleme düğmesi rol karşılaştırmasıyla değil `role.manage` yetkisiyle gösterilir. Tema tercihi hesaba değil cihaza aittir. Çıkıştan sonra gezinme geçmişi temizlenir. |
 | **Sonuç** | Küme 03'ün altı zorunlu promptu tamamlandı. Öğrencinin gerçek cihazda elle deneyeceği kriterler: AC-3.1, AC-3.2, AC-3.4 – AC-3.8, AC-3.12, AC-3.14, AC-3.15. |
 | **Doküman değişikliği** | `docs/prompts/03-authentication.md`: AC-3.16 eklendi (tema tercihi ve onaylı çıkış); AC-3.8 ve AC-3.14'ün doğrulama türüne "widget testi" eklendi. `docs/modules/auth.md`: BR-AUTH-07'ye kurulum ekranının rota olmadığı ve "Çıkış yap" içerdiği yazıldı. `docs/03` Bölüm 3: `services/` altına `preferences_provider.dart` eklendi. |
+
+### G-036 — Profil (P-4.1)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-4.1 (`docs/prompts/04-user-role-management.md`) |
+| **Verilen komut** | Öğrenci, dün yapılmayan küme 04'ün ve bugünün planının (küme 05 ve 06) birlikte yapılmasını istedi. Kümeler sırayla uygulanıyor. |
+| **Çıktı** | `lib/repositories/user_repository.dart` içine `updateProfile`; `lib/providers/user/profile_controller.dart`; `lib/screens/common/profile_screen.dart` (S05: `ProfileScreen`, `ProfileForm`); `lib/widgets/app_feedback.dart` (işlem sonucu mesajları); yönlendiricide S05 artık gerçek ekranı açıyor. `test/widget/user/profile_form_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 5 test: AC-4.1 ve AC-4.2). Widget testleri sahte Firestore ile: geçersiz telefon ve boyda alan altında hata görünür ve kayıt değişmez; geçerli değişiklik kaydı günceller, boşaltılan telefon kayıttan silinir. |
+| **Tasarım notları** | "Kaydet" yalnızca bir alan değiştiğinde etkindir. Ad değişince `fullNameLower` da güncellenir; kullanıcı antrenörse aynı toplu yazmada `trainer_profiles` kaydındaki ad da güncellenir (BR-USR-08). E-posta alanı kilitlidir. Antrenör profili bölümü ve "Salondan ayrıl" işlemi kapsam dışıdır (küme 08 ve P-5.6). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |

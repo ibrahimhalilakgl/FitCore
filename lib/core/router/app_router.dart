@@ -1,4 +1,4 @@
-// P-3.3 – P-3.6 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
+// P-3.3 – P-3.6, P-4.1 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +12,7 @@ import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
 import '../../screens/common/placeholder_screen.dart';
+import '../../screens/common/profile_screen.dart';
 import '../../screens/common/role_menu_screen.dart';
 import '../../screens/common/role_navigation.dart';
 import '../../screens/common/role_shell.dart';
@@ -137,5 +138,7 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.forgotPassword) return const ForgotPasswordScreen();
   // P-3.6
   if (route == Routes.settings) return const SettingsScreen();
+  // P-4.1
+  if (route == Routes.profile) return const ProfileScreen();
   return PlaceholderScreen(route: route);
 }
