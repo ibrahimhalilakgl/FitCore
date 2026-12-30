@@ -524,3 +524,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Testin yakaladığı zayıflık** | Widget testi, yetki kaydetme işleminin sessizce yapılmadığını gösterdi: denetleyici işlemi yapan kullanıcıyı okurken, o ekranda kullanıcı kaydını dinleyen başka bir bileşen yoksa kayıt boş geliyordu (Riverpod dinleyeni olmayan provider'ı duraklatır) ve işlem hata vermeden atlanıyordu. Uygulamada kullanıcı kaydı her zaman dinlendiği için görünmeyecek bir durumdu, ama sağlam değildi. `lib/providers/user/actor_mixin.dart` eklendi: işlem denetleyicileri kullanıcı kaydını kendileri dinler ve kullanıcı bulunamazsa sessizce vazgeçmek yerine hata gösterir. P-4.2'deki `UserAdminController` da buna geçirildi. Güvenli commit betiği bu hatada commit atmayı üç kez reddetti. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-039 — Antrenör atama ve çıkarma (P-4.4)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-4.4 (`docs/prompts/04-user-role-management.md`) |
+| **Verilen komut** | Küme 04, son zorunlu prompt (P-4.5 ikinci önceliklidir; uygulanmadı). |
+| **Çıktı** | `lib/repositories/trainer_profile_repository.dart` (`watchGymTrainers`, `searchGymMembers`, `assignTrainer`, `hasUpcomingAppointments`, `removeTrainer`), `lib/providers/user/trainers_controller.dart`, `lib/screens/gym/trainers_screen.dart` (S36: liste, "Antrenör ekle", antrenör ayrıntısı). S41'deki antrenör → üye geçişi artık aynı çıkarma işlemini kullanıyor. `firestore.rules`, `firestore.indexes.json` ve kural testleri güncellendi. `test/repositories/trainer_profile_repository_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 6 test: AC-4.11, AC-4.12, AC-4.13). Kural testleri: 56 testin tamamı geçti (2 yeni test). Ekranın görünümü öğrencinin elle denemesine kalıyor. |
+| **Tasarım notları** | Atama tek toplu yazmadır: `users`, `trainer_profiles`, `notifications`, `audit_logs` (BR-USR-04). Daha önce antrenörlük yapmış kullanıcının eski profili yeniden etkinleştirilir. Çıkarmada bekleyen ya da onaylı, gelecekteki randevu varsa işlem yapılmaz; yoksa rol üye olur, profil pasifleşir, etkin öğrenci ilişkileri sonlanır (BR-USR-05). Bildirim metni `modules/notification.md` Bölüm 5'teki tabloyla aynıdır; metinler küme 12'de tek dosyada toplanacak. Öğrenci ve randevu bölümleri yer tutucudur (P-8.7). |
+| **Bulunan doküman çelişkisi ve çözümü** | Modül dokümanı, platform yöneticisinin antrenörü üyeye çevirirken BR-USR-05'teki kayıtları yazdığını söylüyordu; `docs/06` Bölüm 6.2'deki kural tablosu ise yöneticiye randevuları ve öğrenci ilişkilerini okuma ya da değiştirme izni vermiyordu. Kural tablosu genişletildi: `user.manage_all`, `appointments` ve `trainer_clients` kayıtlarını okuyabilir ve öğrenci ilişkisini yalnızca sonlandırabilir. Kurallar ve testleri buna göre güncellendi. |
+| **Sonuç** | Küme 04'ün dört zorunlu promptu tamamlandı. Kurallardaki değişiklik ve yeni dizin henüz Firebase projesine yüklenmedi; günün sonunda yüklenecek. |
+| **Doküman değişikliği** | `docs/06` Bölüm 6.2 ve 10: yukarıdaki erişim ve bilinen sınır satırı. `docs/04` Bölüm 7: `appointments` için `gymId, trainerId, startAt` dizini (toplam 32 dizin). |

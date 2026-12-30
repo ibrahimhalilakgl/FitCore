@@ -1,4 +1,4 @@
-// P-2.7, P-2.8, P-2.9 – YeniFit Security Rules (docs/06, Bölüm 6)
+// P-2.7, P-2.8, P-2.9, P-4.4 – YeniFit Security Rules (docs/06, Bölüm 6)
 //
 // Backend yetkilendirmesi burada yapılır: uygulama bir düğmeyi gizlese de
 // gizlemese de her okuma ve yazma isteği bu kurallardan geçer. Tabloda izin
@@ -411,10 +411,12 @@ service cloud.firestore {
     // trainer_clients: antrenör–öğrenci ilişkisi. Kayıt kimliği
     // {trainerId}_{memberId} biçimindedir; isMyClient() bu kaydı okur.
     match /trainer_clients/{linkId} {
-      // Okuma: ilişkinin iki tarafı; ya da client.manage_gym ve aynı salon.
+      // Okuma: ilişkinin iki tarafı; client.manage_gym ve aynı salon; ya da
+      // user.manage_all (antrenörü üyeye çevirirken, BR-USR-05).
       allow read: if (isActiveUser()
           && (resource.data.trainerId == uid() || resource.data.memberId == uid()))
-        || (can('client.manage_gym') && inMyGym(resource.data.gymId));
+        || (can('client.manage_gym') && inMyGym(resource.data.gymId))
+        || can('user.manage_all');
 
       // Oluşturma: kimlik doğru biçimde ve ya salon yöneticisi atar ya da
       // antrenör, kendisi ile bu üye arasındaki bir randevuya dayanarak kurar.
@@ -433,6 +435,9 @@ service cloud.firestore {
           || (can('client.manage_own') && resource.data.trainerId == uid())
           || (isActiveUser()
             && resource.data.memberId == uid()
+            && request.resource.data.status == 'ended')
+          // Platform yöneticisi ilişkiyi yalnızca sonlandırabilir (BR-USR-05).
+          || (can('user.manage_all')
             && request.resource.data.status == 'ended'));
 
       // Silme yok: ilişki sonlandırılır.
@@ -446,11 +451,12 @@ service cloud.firestore {
 
     // appointments: PT randevuları.
     match /appointments/{appointmentId} {
-      // Okuma: randevunun iki tarafı; ya da appointment.manage_gym ve aynı
-      // salon.
+      // Okuma: randevunun iki tarafı; appointment.manage_gym ve aynı salon;
+      // ya da user.manage_all (yaklaşan randevu denetimi, BR-USR-05).
       allow read: if (isActiveUser()
           && (resource.data.memberId == uid() || resource.data.trainerId == uid()))
-        || (can('appointment.manage_gym') && inMyGym(resource.data.gymId));
+        || (can('appointment.manage_gym') && inMyGym(resource.data.gymId))
+        || can('user.manage_all');
 
       // Oluşturma: appointment.create, üye kendi adına, aynı salon, durum
       // "pending", başlangıç gelecekte, geçerli üyelik var (FR-APT-06); salon

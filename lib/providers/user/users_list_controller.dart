@@ -1,4 +1,4 @@
-// P-4.2, P-4.3 – Kullanıcı yönetimi: sayfalı liste ve yönetici işlemleri
+// P-4.2 – P-4.4 – Kullanıcı yönetimi: sayfalı liste ve yönetici işlemleri
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/app_user.dart';
 import '../../models/enums.dart';
+import '../../repositories/trainer_profile_repository.dart';
 import '../../repositories/user_repository.dart';
 import 'actor_mixin.dart';
 
@@ -116,11 +117,23 @@ class UserAdminController extends AsyncNotifier<void> with ActorActions {
   }
 
   Future<bool> changeRole(AppUser target, UserRole newRole) {
-    return _runAndRefresh(
-      (actor) => ref
+    return _runAndRefresh((actor) {
+      // P-4.4: antrenörün üyeye çevrilmesi antrenörlükten çıkarmadır; yaklaşan
+      // randevu denetimi yapılır, profil ve öğrenci ilişkileri de kapatılır.
+      // BR-USR-05
+      if (target.role == UserRole.trainer && newRole == UserRole.member) {
+        return ref
+            .read(trainerProfileRepositoryProvider)
+            .removeTrainer(
+              actor: actor,
+              trainer: target,
+              byPlatformAdmin: true,
+            );
+      }
+      return ref
           .read(userRepositoryProvider)
-          .changeRole(actor: actor, target: target, newRole: newRole),
-    );
+          .changeRole(actor: actor, target: target, newRole: newRole);
+    });
   }
 
   Future<bool> setActive(AppUser target, {required bool isActive}) {

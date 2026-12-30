@@ -1,4 +1,4 @@
-// P-2.10 – Kural testleri: trainer_profiles, trainer_availability, trainer_clients,
+// P-2.10, P-4.4 – Kural testleri: trainer_profiles, trainer_availability, trainer_clients,
 // appointments, appointment_slots, trainer_reviews
 const { after, before, beforeEach, test } = require('node:test');
 const { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } = require('firebase/firestore');
@@ -173,4 +173,27 @@ test('Öğrenci ilişkisi: salon yöneticisi atar; antrenör randevuya dayanarak
   await h.assertSucceeds(updateDoc(doc(member, 'trainer_clients', 'trainerA_memberA'), { status: 'ended', endedAt: serverTimestamp(), updatedAt: serverTimestamp() }));
   await h.assertFails(updateDoc(doc(member, 'trainer_clients', 'trainerA_memberA'), { status: 'active' }));
   await h.assertFails(getDoc(doc(member, 'trainer_clients', 'trainerA2_memberA2')));
+});
+
+test('Platform yöneticisi: antrenörü üyeye çevirirken randevuları okur, profili kapatır, öğrenci ilişkisini yalnızca sonlandırır', async () => {
+  const db = h.as(env, 'admin');
+  await h.assertSucceeds(getDocs(query(collection(db, 'appointments'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'), where('startAt', '>', h.fromNow(0)))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_clients'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'), where('status', '==', 'active'))));
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'users', 'trainerA'), { role: 'member', updatedAt: serverTimestamp() });
+  batch.update(doc(db, 'trainer_profiles', 'trainerA'), { isActive: false, updatedAt: serverTimestamp() });
+  batch.update(doc(db, 'trainer_clients', 'trainerA_memberA'), { status: 'ended', endedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await h.assertSucceeds(batch.commit());
+  // Yönetici ilişkiyi yeniden etkinleştiremez, oluşturamaz; randevuyu değiştiremez.
+  await h.assertFails(updateDoc(doc(db, 'trainer_clients', 'trainerA_memberA'), { status: 'active', updatedAt: serverTimestamp() }));
+  await h.assertFails(updateDoc(doc(db, 'trainer_clients', 'trainerA2_memberA2'), { memberId: 'memberA' }));
+  await h.assertFails(updateDoc(doc(db, 'appointments', 'apptPending'), { status: 'cancelled' }));
+});
+
+test('Salon yöneticisi: antrenörünün yaklaşan randevularını ve etkin öğrencilerini sorgular; başka salonunkini sorgulayamaz', async () => {
+  const db = h.as(env, 'ownerA');
+  await h.assertSucceeds(getDocs(query(collection(db, 'appointments'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'), where('startAt', '>', h.fromNow(0)))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_clients'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'), where('status', '==', 'active'))));
+  await h.assertFails(getDocs(query(collection(db, 'appointments'), where('gymId', '==', 'gymB'), where('trainerId', '==', 'trainerA'), where('startAt', '>', h.fromNow(0)))));
+  await h.assertFails(getDocs(query(collection(db, 'appointments'), where('trainerId', '==', 'trainerA'))));
 });

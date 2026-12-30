@@ -598,6 +598,7 @@ Tek alanlı dizinleri Firestore kendisi oluşturur. Aşağıdaki bileşik dizinl
 | `appointments` | `trainerId`, `status`, `startAt` | Bekleyen talepler |
 | `appointments` | `memberId`, `startAt` ↓ | Üyenin randevuları |
 | `appointments` | `gymId`, `startAt` | Salonun randevuları ve randevu raporu |
+| `appointments` | `gymId`, `trainerId`, `startAt` | Antrenörün yaklaşan randevuları (antrenörlükten çıkarma denetimi) |
 | `appointment_slots` | `trainerId`, `startAt` | Bir günün dolu saatleri |
 | `trainer_reviews` | `trainerId`, `createdAt` ↓ | Antrenörün yorumları |
 | `exercises` | `gymId`, `isActive`, `muscleGroup`, `nameLower` | Katalog, kas grubuna göre |

@@ -1,0 +1,249 @@
+// P-4.4 – Antrenör profilleri: listeleme, atama ve antrenörlükten çıkarma
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/constants/collections.dart';
+import '../core/errors/app_failure.dart';
+import '../core/errors/failure_mapper.dart';
+import '../core/utils/formatters.dart';
+import '../models/app_user.dart';
+import '../models/enums.dart';
+import '../models/trainer_client.dart';
+import '../models/trainer_profile.dart';
+import '../services/firebase_providers.dart';
+import 'audit_log_repository.dart';
+import 'notification_repository.dart';
+
+final trainerProfileRepositoryProvider = Provider<TrainerProfileRepository>(
+  (ref) => TrainerProfileRepository(
+    ref.watch(firestoreProvider),
+    auditLogs: ref.watch(auditLogRepositoryProvider),
+    notifications: ref.watch(notificationRepositoryProvider),
+  ),
+);
+
+class TrainerProfileRepository {
+  TrainerProfileRepository(
+    this._firestore, {
+    AuditLogRepository? auditLogs,
+    NotificationRepository? notifications,
+  }) : _auditLogs = auditLogs ?? AuditLogRepository(_firestore),
+       _notifications = notifications ?? NotificationRepository(_firestore);
+
+  static const String upcomingAppointmentsMessage =
+      'Önce antrenörün yaklaşan randevuları iptal edilmelidir.';
+
+  final FirebaseFirestore _firestore;
+  final AuditLogRepository _auditLogs;
+  final NotificationRepository _notifications;
+
+  CollectionReference<Map<String, dynamic>> get _profiles =>
+      _firestore.collection(Collections.trainerProfiles);
+  CollectionReference<Map<String, dynamic>> get _users =>
+      _firestore.collection(Collections.users);
+
+  /// Salonun etkin antrenörlerini ada göre sıralı, canlı dinler.
+  Stream<List<TrainerProfile>> watchGymTrainers(String gymId) {
+    return _profiles
+        .where('gymId', isEqualTo: gymId)
+        .where('isActive', isEqualTo: true)
+        .orderBy('fullNameLower')
+        .snapshots()
+        .map(
+          (snapshot) => [
+            for (final doc in snapshot.docs)
+              TrainerProfile.fromMap(doc.id, doc.data()),
+          ],
+        )
+        .handleError((Object error) => throw mapFailure(error));
+  }
+
+  /// Salonun üyeleri arasında ada göre önek araması ("Antrenör ekle").
+  Future<List<AppUser>> searchGymMembers({
+    required String gymId,
+    String search = '',
+    int limit = 20,
+  }) async {
+    try {
+      Query<Map<String, dynamic>> query = _users
+          .where('gymId', isEqualTo: gymId)
+          .where('role', isEqualTo: UserRole.member.value);
+      final key = Formatters.searchKey(search);
+      if (key.isNotEmpty) {
+        query = query
+            .where('fullNameLower', isGreaterThanOrEqualTo: key)
+            .where('fullNameLower', isLessThan: '$key\uf8ff');
+      }
+      final snapshot = await query.orderBy('fullNameLower').limit(limit).get();
+      return [
+        for (final doc in snapshot.docs)
+          if (doc.data()['isActive'] == true)
+            AppUser.fromMap(doc.id, doc.data()),
+      ];
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Üyeyi antrenör yapar. Tek toplu yazmadır: rol değişir, antrenör profili
+  /// oluşturulur ya da yeniden etkinleştirilir, kullanıcıya bildirim gider ve
+  /// işlem kaydı yazılır; biri reddedilirse hiçbiri yazılmaz.
+  // BR-USR-03, BR-USR-04
+  Future<void> assignTrainer({
+    required AppUser actor,
+    required AppUser user,
+  }) async {
+    final gymId = actor.gymId;
+    if (gymId == null || user.gymId != gymId || user.role != UserRole.member) {
+      throw const ValidationFailure(
+        'Yalnızca kendi salonunuzdaki bir üyeyi antrenör yapabilirsiniz.',
+      );
+    }
+    try {
+      final existing = await _profiles.doc(user.id).get();
+      final batch = _firestore.batch();
+      batch.update(_users.doc(user.id), {
+        'role': UserRole.trainer.value,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      if (existing.exists) {
+        // Daha önce antrenörlük yapmış: profili yeniden etkinleşir.
+        batch.update(_profiles.doc(user.id), {
+          'fullName': user.fullName,
+          'fullNameLower': user.fullNameLower,
+          'isActive': true,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      } else {
+        final profile = TrainerProfile(
+          id: user.id,
+          gymId: gymId,
+          userId: user.id,
+          fullName: user.fullName,
+          fullNameLower: user.fullNameLower,
+          specialties: const [],
+          experienceYears: 0,
+          isAcceptingClients: true,
+          isActive: true,
+        );
+        batch.set(_profiles.doc(user.id), {
+          ...profile.toMap(),
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      _notifications.addToBatch(
+        batch,
+        userId: user.id,
+        gymId: gymId,
+        type: NotificationType.trainerAssigned,
+        title: 'Antrenör olarak atandınız',
+        body: 'Profilinizi ve müsaitlik saatlerinizi tanımlayın.',
+        relatedType: Collections.trainerProfiles,
+        relatedId: user.id,
+        createdBy: actor.id,
+      );
+      _auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        gymId: gymId,
+        action: AuditAction.trainerAssigned,
+        targetType: Collections.users,
+        targetId: user.id,
+        summary: '${user.fullName} antrenör yapıldı',
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Antrenörün bekleyen ya da onaylı, gelecekteki bir randevusu var mı.
+  /// Antrenörlükten çıkarma için gereken en küçük sorgudur; randevu
+  /// repository'si küme 08'de yazılır.
+  Future<bool> hasUpcomingAppointments({
+    required String gymId,
+    required String trainerId,
+  }) async {
+    try {
+      final snapshot = await _firestore
+          .collection(Collections.appointments)
+          .where('gymId', isEqualTo: gymId)
+          .where('trainerId', isEqualTo: trainerId)
+          .where('startAt', isGreaterThan: Timestamp.now())
+          .get();
+      const open = ['pending', 'approved'];
+      return snapshot.docs.any((doc) => open.contains(doc.data()['status']));
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Antrenörü yeniden üye yapar. Yaklaşan randevusu varsa işlem yapılmaz.
+  /// Yoksa tek toplu yazmada rol üye olur, profil pasifleşir, etkin öğrenci
+  /// ilişkileri sonlanır ve işlem kaydı yazılır. [byPlatformAdmin] true ise
+  /// işlem, platform yöneticisinin rol değişikliği olarak kaydedilir.
+  // BR-USR-05
+  Future<void> removeTrainer({
+    required AppUser actor,
+    required AppUser trainer,
+    bool byPlatformAdmin = false,
+  }) async {
+    final gymId = trainer.gymId;
+    if (trainer.role != UserRole.trainer || gymId == null) {
+      throw const ValidationFailure('Bu kullanıcı antrenör değil.');
+    }
+    try {
+      if (await hasUpcomingAppointments(gymId: gymId, trainerId: trainer.id)) {
+        throw const ValidationFailure(upcomingAppointmentsMessage);
+      }
+      final links = await _firestore
+          .collection(Collections.trainerClients)
+          .where('gymId', isEqualTo: gymId)
+          .where('trainerId', isEqualTo: trainer.id)
+          .where('status', isEqualTo: ClientStatus.active.value)
+          .get();
+      final hasProfile = (await _profiles.doc(trainer.id).get()).exists;
+
+      final batch = _firestore.batch();
+      batch.update(_users.doc(trainer.id), {
+        'role': UserRole.member.value,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      if (hasProfile) {
+        batch.update(_profiles.doc(trainer.id), {
+          'isActive': false,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      for (final link in links.docs) {
+        batch.update(link.reference, {
+          'status': ClientStatus.ended.value,
+          'endedAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      _auditLogs.addToBatch(
+        batch,
+        actor: actor,
+        gymId: gymId,
+        action: byPlatformAdmin
+            ? AuditAction.userRoleChanged
+            : AuditAction.trainerRemoved,
+        targetType: Collections.users,
+        targetId: trainer.id,
+        summary: byPlatformAdmin
+            ? '${trainer.fullName}: ${UserRole.trainer.label} → '
+                  '${UserRole.member.label}'
+            : '${trainer.fullName} antrenörlükten çıkarıldı',
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// [trainerId] ile [memberId] arasındaki ilişkinin kayıt kimliği.
+  static String clientLinkId(String trainerId, String memberId) =>
+      TrainerClient.buildId(trainerId, memberId);
+}
