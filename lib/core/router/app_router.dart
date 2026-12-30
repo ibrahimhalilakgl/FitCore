@@ -1,4 +1,4 @@
-// P-3.3 – P-3.6, P-4.1 – P-4.4 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
+// P-3.3 – P-3.6, P-4.1 – P-4.4, P-5.1 – P-5.5 – Yönlendirici: 43 rota, rol kabukları ve erişim denetimi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +21,7 @@ import '../../screens/common/role_shell.dart';
 import '../../screens/common/settings_screen.dart';
 import '../../screens/gym/gym_shell.dart';
 import '../../screens/gym/trainers_screen.dart';
+import '../../screens/member/gym_application_screen.dart';
 import '../../screens/member/member_shell.dart';
 import '../../screens/trainer/trainer_shell.dart';
 import 'route_guard.dart';
@@ -149,5 +150,7 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.adminRoles) return const RolesScreen();
   // P-4.4
   if (route == Routes.gymTrainers) return const TrainersScreen();
+  // P-5.1
+  if (route == Routes.gymApplication) return const GymApplicationScreen();
   return PlaceholderScreen(route: route);
 }

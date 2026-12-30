@@ -539,3 +539,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Bulunan doküman çelişkisi ve çözümü** | Modül dokümanı, platform yöneticisinin antrenörü üyeye çevirirken BR-USR-05'teki kayıtları yazdığını söylüyordu; `docs/06` Bölüm 6.2'deki kural tablosu ise yöneticiye randevuları ve öğrenci ilişkilerini okuma ya da değiştirme izni vermiyordu. Kural tablosu genişletildi: `user.manage_all`, `appointments` ve `trainer_clients` kayıtlarını okuyabilir ve öğrenci ilişkisini yalnızca sonlandırabilir. Kurallar ve testleri buna göre güncellendi. |
 | **Sonuç** | Küme 04'ün dört zorunlu promptu tamamlandı. Kurallardaki değişiklik ve yeni dizin henüz Firebase projesine yüklenmedi; günün sonunda yüklenecek. |
 | **Doküman değişikliği** | `docs/06` Bölüm 6.2 ve 10: yukarıdaki erişim ve bilinen sınır satırı. `docs/04` Bölüm 7: `appointments` için `gymId, trainerId, startAt` dizini (toplam 32 dizin). |
+
+### G-040 — Salon başvurusu (P-5.1)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-5.1 (`docs/prompts/05-gym-management.md`) |
+| **Verilen komut** | Günün planı: küme 04'ten sonra küme 05 ve 06. Küme 05 sırayla uygulanıyor (P-5.6 ikinci öncelikli olduğu için atlanacak). |
+| **Çıktı** | `lib/repositories/gym_application_repository.dart` (`watchApplication`, `submit`, `resubmit`, `withdraw`), `lib/core/utils/gym_rules.dart` (`GymValidators`), `lib/providers/gym/gym_application_controller.dart`, `lib/screens/member/gym_application_screen.dart` (S13). Testler: `test/unit/gym/gym_application_repository_test.dart`, `test/widget/gym/gym_application_form_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 7 test: AC-5.1, AC-5.2, AC-5.3). |
+| **Tasarım notları** | Başvurunun kayıt kimliği kullanıcının uid'sidir; bu yüzden bir kullanıcının tek başvurusu olur (BR-GYM-02). Ekran başvurunun durumuna göre değişir: yoksa form, bekliyorsa özet ve geri çekme, reddedildiyse ret nedeni ve dolu form. Reddedilen başvuru aynı kayıt üzerinden yeniden gönderilir; ret nedeni ve karar bilgisi silinir (BR-GYM-03). Şehir 81 il listesinden seçilir. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/03` Bölüm 3: `core/utils/gym_rules.dart` eklendi. |
