@@ -1,9 +1,11 @@
-// P-3.1 – `gyms` koleksiyonunun veri erişimi
+// P-3.1, P-5.3 – `gyms` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
 import '../core/errors/failure_mapper.dart';
+import '../core/utils/formatters.dart';
+import '../models/enums.dart';
 import '../models/gym.dart';
 import '../services/firebase_providers.dart';
 
@@ -18,6 +20,35 @@ class GymRepository {
 
   CollectionReference<Map<String, dynamic>> get _gyms =>
       _firestore.collection(Collections.gyms);
+
+  // P-5.3
+  /// Etkin salonları ada göre sıralı getirir. [search] ada göre önek
+  /// aramasıdır; [city] verilirse yalnızca o şehirdekiler gelir. Askıdaki
+  /// salonlar listede yer almaz.
+  // BR-GYM-07
+  Future<List<Gym>> fetchActiveGyms({
+    String search = '',
+    String? city,
+    int limit = 50,
+  }) async {
+    try {
+      Query<Map<String, dynamic>> query = _gyms.where(
+        'status',
+        isEqualTo: GymStatus.active.value,
+      );
+      if (city != null) query = query.where('city', isEqualTo: city);
+      final key = Formatters.searchKey(search);
+      if (key.isNotEmpty) {
+        query = query
+            .where('nameLower', isGreaterThanOrEqualTo: key)
+            .where('nameLower', isLessThan: '$key\uf8ff');
+      }
+      final snapshot = await query.orderBy('nameLower').limit(limit).get();
+      return [for (final doc in snapshot.docs) Gym.fromMap(doc.id, doc.data())];
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
 
   /// Salon kaydını canlı dinler; kayıt yoksa null yayar. Tema rengi ve salon
   /// ayarları bu kayıttan geldiği için değişiklik anında yansır.

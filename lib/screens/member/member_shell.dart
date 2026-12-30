@@ -1,4 +1,4 @@
-// P-3.4 – Üye kabuğunun gezinme tanımı (docs/05, Bölüm 3)
+// P-3.4, P-5.3 – Üye kabuğunun gezinme tanımı (docs/05, Bölüm 3)
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_strings.dart';
@@ -55,6 +55,8 @@ const RoleNavigation memberNavigation = RoleNavigation(
       Icons.monitor_weight_outlined,
     ),
     NavItem(Routes.announcements, 'Duyurular', Icons.campaign_outlined),
+    // P-5.3
+    NavItem(Routes.gymList, 'Salonlar', Icons.store_outlined),
     NavItem(
       Routes.gymApplication,
       'Salon Başvurusu',

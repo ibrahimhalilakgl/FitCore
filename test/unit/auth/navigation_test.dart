@@ -128,7 +128,14 @@ void main() {
           permissions: permissions,
           hasGym: false,
         ),
-        ['Ölçümlerim', 'Duyurular', 'Salon Başvurusu', 'Profil', 'Ayarlar'],
+        [
+          'Ölçümlerim',
+          'Duyurular',
+          'Salonlar',
+          'Salon Başvurusu',
+          'Profil',
+          'Ayarlar',
+        ],
       );
     },
   );

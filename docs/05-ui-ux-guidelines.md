@@ -65,7 +65,7 @@ Her rolün kendi alt menüsü vardır. Alt menüye sığmayan ekranlar "Menü" s
 
 | Rol | Alt menü sekmeleri | "Menü" sekmesindekiler |
 |---|---|---|
-| Üye | Ana Sayfa, Program, QR Kodum, Randevular, Menü | Üyeliğim, Antrenörler, Takviye Planım, Ölçümlerim, Duyurular, Salon Başvurusu, Profil, Ayarlar |
+| Üye | Ana Sayfa, Program, QR Kodum, Randevular, Menü | Üyeliğim, Antrenörler, Takviye Planım, Ölçümlerim, Duyurular, Salonlar, Salon Başvurusu, Profil, Ayarlar |
 | Antrenör | Ana Sayfa, Randevular, Öğrenciler, Menü | Müsaitlik, Katalog, Duyurular, Profil, Ayarlar |
 | Salon yöneticisi | Ana Sayfa, Üyeler, Giriş-Çıkış, Raporlar, Menü | Paketler, Antrenörler, Salon Ayarları, Katalog, Duyurular, Profil, Ayarlar |
 | Platform yöneticisi | Ana Sayfa, Başvurular, Salonlar, Kullanıcılar, Menü | Roller ve Yetkiler, Katalog, Duyurular, İşlem Kayıtları, Profil, Ayarlar |

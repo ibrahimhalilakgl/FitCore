@@ -1,4 +1,4 @@
-// P-3.1, P-4.1 – P-4.3 – `users` koleksiyonunun veri erişimi
+// P-3.1, P-4.1 – P-4.3, P-5.3 – `users` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -151,6 +151,44 @@ class UserRepository {
         cursor: snapshot.docs.isEmpty ? startAfter : snapshot.docs.last,
         hasMore: snapshot.docs.length == limit,
       );
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-5.3
+  static const String pendingApplicationMessage =
+      'Bekleyen salon başvurunuz varken bir salona katılamazsınız.';
+  static const String gymNotAcceptingMessage =
+      'Bu salon şu anda yeni üye kabul etmiyor.';
+
+  /// Kullanıcıyı bir salona bağlar. Kullanıcının salonu olmamalı, salon
+  /// etkin olmalı ve kullanıcının bekleyen salon başvurusu bulunmamalıdır.
+  /// İlk iki koşulu Security Rules da uygular.
+  // BR-GYM-04, BR-GYM-11
+  Future<void> joinGym({required AppUser user, required String gymId}) async {
+    if (user.gymId != null) {
+      throw const ValidationFailure('Zaten bir salona bağlısınız.');
+    }
+    try {
+      final application = await _firestore
+          .collection(Collections.gymApplications)
+          .doc(user.id)
+          .get();
+      if (application.data()?['status'] == ApplicationStatus.pending.value) {
+        throw const ValidationFailure(pendingApplicationMessage);
+      }
+      final gym = await _firestore
+          .collection(Collections.gyms)
+          .doc(gymId)
+          .get();
+      if (gym.data()?['status'] != GymStatus.active.value) {
+        throw const ValidationFailure(gymNotAcceptingMessage);
+      }
+      await _users.doc(user.id).update({
+        'gymId': gymId,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
     } catch (error) {
       throw mapFailure(error);
     }

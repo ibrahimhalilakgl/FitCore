@@ -568,3 +568,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Test hazırlığı** | Ekran tarih gösterdiği için widget testleri ilk çalıştırmada "tarih verisi yüklenmedi" hatasıyla kırıldı; uygulamada bu veri `main.dart` içinde yüklenir. `test/flutter_test_config.dart` eklendi: aynı hazırlık artık bütün testlerden önce bir kez yapılıyor. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-042 — Salon listesi, detayı ve salona katılma (P-5.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-5.3 (`docs/prompts/05-gym-management.md`) |
+| **Verilen komut** | Küme 05, sıradaki prompt. |
+| **Çıktı** | `lib/repositories/gym_repository.dart` içine `fetchActiveGyms`; `user_repository.dart` içine `joinGym`; `lib/core/utils/gym_rules.dart` içine `GymHours`; `lib/providers/gym/gym_list_controller.dart`; `lib/screens/member/gym_list_screen.dart` (S11), `gym_detail_screen.dart` (S12); üye menüsüne "Salonlar" öğesi. Testler: `test/unit/gym/gym_list_test.dart`, `test/widget/gym/gym_detail_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 8 test: AC-5.11, AC-5.12, AC-5.13). |
+| **Tasarım notları** | Liste yalnızca etkin salonları getirir; askıdaki salon görünmez (BR-GYM-07). Katılma için kullanıcının salonu olmamalı, salon etkin olmalı ve bekleyen başvurusu bulunmamalıdır (BR-GYM-04, BR-GYM-11); ilk iki koşulu Security Rules da uygular. Salon detayındaki paketler bölümü P-6.2'de bağlanacak. Düzenleme betiğinin bir adımı ilk denemede eşleşmediği için birkaç dosya değişikliği atlanmıştı; analiz bunu yakaladı ve değişiklikler ikinci adımda uygulandı. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/05` Bölüm 3: üye menüsüne "Salonlar" eklendi (ana sayfa küme 13'te yazılana kadar salon listesine ulaşmanın yolu yoktu; kalıcı bir menü öğesi olarak da yerinde). `docs/04` Bölüm 7: `gyms` için `status, nameLower` dizini (şehir süzgeci olmadan ada göre liste; toplam 33 dizin). |

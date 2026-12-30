@@ -583,6 +583,7 @@ Tek alanlı dizinleri Firestore kendisi oluşturur. Aşağıdaki bileşik dizinl
 | `users` | `gymId`, `role`, `fullNameLower` | Salonun üyeleri ve antrenörleri, ada göre |
 | `users` | `role`, `fullNameLower` | Platform kullanıcı listesi, role göre |
 | `gyms` | `status`, `city`, `nameLower` | Salon listesi, şehre göre |
+| `gyms` | `status`, `nameLower` | Salon listesi, şehir süzgeci olmadan ada göre |
 | `gym_applications` | `status`, `createdAt` ↓ | Başvurular, duruma göre |
 | `memberships` | `gymId`, `status`, `endDate` | Yakında bitecek ve süresi dolmuş üyelikler |
 | `memberships` | `memberId`, `startDate` ↓ | Üyenin üyelik geçmişi |

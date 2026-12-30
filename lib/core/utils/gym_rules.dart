@@ -1,4 +1,5 @@
-// P-5.1 – Salon yönetiminin saf iş kuralları ve doğrulayıcıları
+// P-5.1, P-5.3 – Salon yönetiminin saf iş kuralları ve doğrulayıcıları
+import '../../models/gym.dart';
 import '../constants/app_strings.dart';
 import 'validators.dart';
 
@@ -35,4 +36,35 @@ abstract final class GymValidators {
   static String? rejectionReason(String? value) =>
       Validators.minLength(value, 10, rejectionReasonMessage) ??
       Validators.maxLength(value, 300);
+}
+
+// P-5.3
+/// Çalışma saatleriyle ilgili saf yardımcılar.
+abstract final class GymHours {
+  /// `gyms.workingHours` anahtarlarının Türkçe gün adları.
+  static const Map<String, String> dayLabels = {
+    'mon': 'Pazartesi',
+    'tue': 'Salı',
+    'wed': 'Çarşamba',
+    'thu': 'Perşembe',
+    'fri': 'Cuma',
+    'sat': 'Cumartesi',
+    'sun': 'Pazar',
+  };
+
+  /// [date] gününün anahtarı; Dart'ta pazartesi 1, pazar 7'dir.
+  static String dayKey(DateTime date) => DayHours.weekdays[date.weekday - 1];
+
+  /// Bir günün çalışma saati metni: "07:00–23:00" ya da "Kapalı".
+  static String rangeText(DayHours? hours) {
+    if (hours == null || hours.closed) return 'Kapalı';
+    return '${hours.open}–${hours.close}';
+  }
+
+  /// Salon listesindeki satır metni: "Bugün 07:00–23:00" ya da "Bugün kapalı".
+  static String todayText(Map<String, DayHours> workingHours, DateTime today) {
+    final hours = workingHours[dayKey(today)];
+    if (hours == null || hours.closed) return 'Bugün kapalı';
+    return 'Bugün ${hours.open}–${hours.close}';
+  }
 }
