@@ -596,3 +596,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Çalışma saatleri metin olarak değil dakikaya çevrilerek karşılaştırılır; "kapalı" günde saat denetlenmez (BR-GYM-09). Seçilen renk yalnızca bu ekranda anında önizlenir; "Kaydet"e basılınca tüm bölümler birlikte kaydedilir ve salonun bütün kullanıcılarının uygulaması yeni renge döner (FR-GYM-07). Kayıt isteği `ownerId`, `status`, `applicationId` ve `currentOccupancy` alanlarını içermez. Modüller bölümü ikinci önceliklidir (P-5.6). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/05-gym-management.md`: AC-5.10'un doğrulama türü "widget testi, elle" oldu. |
+
+### G-044 — Salonlar ve askıya alma (P-5.5)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-30 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-5.5 (`docs/prompts/05-gym-management.md`) |
+| **Verilen komut** | Küme 05, son zorunlu prompt (P-5.6 ikinci önceliklidir; uygulanmadı). |
+| **Çıktı** | `lib/repositories/gym_repository.dart` içine `fetchAllGyms`, `suspend`, `reactivate`; `lib/providers/gym/gyms_admin_controller.dart`; `lib/screens/admin/gyms_screen.dart` (S40). `test/unit/gym/gyms_admin_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 3 test, AC-5.13). AC-5.14'teki kural senaryoları (askıdaki salonda üyelik, salon yöneticisinin `status` ya da `ownerId` değiştirmesi, başka salonun kaydını güncelleme, başkası adına başvuru) küme 02'de yazılan kural testlerinde zaten var ve geçiyor. |
+| **Tasarım notları** | Askıya alma ve yeniden açma, işlem kaydıyla aynı toplu yazmadadır. Askıdaki salon üyenin salon listesinde görünmez; o salonda yeni üyelik, giriş kaydı ve randevu açılmasını Security Rules engeller; mevcut veriler silinmez (BR-GYM-07). Askı bandı ikinci önceliklidir (P-5.6). |
+| **Sonuç** | Küme 05'in beş zorunlu promptu tamamlandı. |
+| **Doküman değişikliği** | `docs/prompts/README.md` Bölüm 5: küme 05 satırı gerçek dosya adlarıyla güncellendi. |

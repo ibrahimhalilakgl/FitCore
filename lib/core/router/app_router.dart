@@ -8,6 +8,7 @@ import '../../providers/auth/auth_providers.dart';
 import '../../providers/user/user_providers.dart';
 import '../../screens/admin/admin_shell.dart';
 import '../../screens/admin/gym_applications_screen.dart';
+import '../../screens/admin/gyms_screen.dart';
 import '../../screens/admin/roles_screen.dart';
 import '../../screens/admin/users_screen.dart';
 import '../../screens/auth/forgot_password_screen.dart';
@@ -160,6 +161,8 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.adminApplications) return const GymApplicationsScreen();
   // P-5.4
   if (route == Routes.gymSettings) return const GymSettingsScreen();
+  // P-5.5
+  if (route == Routes.adminGyms) return const GymsScreen();
   // P-5.3
   if (route == Routes.gymList) return const GymListScreen();
   if (route == Routes.gymDetail) {
