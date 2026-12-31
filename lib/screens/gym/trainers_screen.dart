@@ -1,14 +1,17 @@
-// P-4.4 – S36 Antrenör yönetimi ekranı
+// P-4.4, P-8.7 – S36 Antrenör yönetimi ekranı
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_strings.dart';
 import '../../core/constants/permissions.dart';
+import '../../core/errors/failure_mapper.dart';
 import '../../core/router/route_names.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/theme/theme_colors.dart';
 import '../../models/app_user.dart';
+import '../../models/trainer_client.dart';
 import '../../models/trainer_profile.dart';
+import '../../providers/appointment/client_providers.dart';
 import '../../providers/user/trainers_controller.dart';
 import '../../providers/user/user_providers.dart';
 import '../../widgets/app_feedback.dart';
@@ -286,17 +289,11 @@ class TrainerDetailSheet extends ConsumerWidget {
               style: muted,
             ),
             const SizedBox(height: Spacing.lg),
-            // Bu iki bölümün içeriği P-8.7'de eklenecek.
-            const SectionHeader(title: 'Öğrencileri'),
-            Text(
-              'Bu bölüm antrenör ve randevu modülüyle eklenecek.',
-              style: muted,
-            ),
-            const SizedBox(height: Spacing.md),
-            const SectionHeader(title: 'Randevuları'),
-            Text(
-              'Bu bölüm antrenör ve randevu modülüyle eklenecek.',
-              style: muted,
+            // P-8.7: öğrenciler yalnızca client.manage_gym yetkisiyle görünür.
+            // Antrenörün randevuları (salonun iptali) ikinci önceliklidir.
+            PermissionGate(
+              permission: Permissions.clientManageGym,
+              child: TrainerClientsSection(trainer: trainer),
             ),
             PermissionGate(
               permission: Permissions.trainerAssign,
@@ -311,6 +308,204 @@ class TrainerDetailSheet extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+// P-8.7
+/// Antrenörün öğrencileri: liste, "Öğrenci ata" ve satırda "İlişkiyi
+/// sonlandır" (FR-APT-12).
+class TrainerClientsSection extends ConsumerWidget {
+  const TrainerClientsSection({super.key, required this.trainer});
+
+  final TrainerProfile trainer;
+
+  Future<void> _end(
+    BuildContext context,
+    WidgetRef ref,
+    TrainerClient link,
+  ) async {
+    final confirmed = await ConfirmDialog.show(
+      context,
+      title: 'İlişkiyi sonlandır',
+      message:
+          '${link.memberName} artık ${trainer.fullName} adlı antrenörün '
+          'öğrencisi olmayacak.',
+      confirmLabel: 'Sonlandır',
+      isDestructive: true,
+    );
+    if (!confirmed) return;
+    final ok = await ref
+        .read(clientsControllerProvider.notifier)
+        .endRelationship(link.id);
+    if (!context.mounted) return;
+    if (ok) {
+      showAppMessage(context, 'Öğrenci ilişkisi sonlandırıldı.');
+    } else {
+      final error = ref.read(clientsControllerProvider).error;
+      if (error != null) showAppFailure(context, error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final isBusy = ref.watch(clientsControllerProvider).isLoading;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader(title: 'Öğrencileri'),
+        AsyncValueView<List<TrainerClient>>(
+          value: ref.watch(gymTrainerClientsProvider(trainer.id)),
+          onRetry: () => ref.invalidate(gymTrainerClientsProvider(trainer.id)),
+          isEmpty: (items) => items.isEmpty,
+          empty: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+            child: Text(
+              'Öğrencisi yok.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          builder: (items) => Column(
+            children: [
+              for (final link in items)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  title: Text(
+                    link.memberName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  trailing: TextButton(
+                    onPressed: isBusy ? null : () => _end(context, ref, link),
+                    child: const Text('İlişkiyi sonlandır'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: Spacing.sm),
+        SecondaryButton(
+          label: AssignClientSheet.title,
+          icon: Icons.person_add_alt_1_outlined,
+          onPressed: () => showModalBottomSheet<void>(
+            context: context,
+            isScrollControlled: true,
+            showDragHandle: true,
+            builder: (_) => AssignClientSheet(trainer: trainer),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Öğrenci ata": salonun üyeleri arasında arama ve seçilen üyenin atanması.
+class AssignClientSheet extends ConsumerStatefulWidget {
+  const AssignClientSheet({super.key, required this.trainer});
+
+  static const String title = 'Öğrenci ata';
+
+  final TrainerProfile trainer;
+
+  @override
+  ConsumerState<AssignClientSheet> createState() => _AssignClientSheetState();
+}
+
+class _AssignClientSheetState extends ConsumerState<AssignClientSheet> {
+  String _search = '';
+  String? _error;
+
+  Future<void> _assign(AppUser member) async {
+    setState(() => _error = null);
+    final ok = await ref
+        .read(clientsControllerProvider.notifier)
+        .assign(trainer: widget.trainer, member: member);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.of(context).pop();
+      showAppMessage(
+        context,
+        '${member.fullName}, ${widget.trainer.fullName} adlı antrenöre atandı.',
+      );
+    } else {
+      // Hata (ör. "zaten öğrencisi") alt sayfanın içinde gösterilir.
+      final error = ref.read(clientsControllerProvider).error;
+      setState(() => _error = mapFailure(error ?? '').message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final members = ref.watch(gymMemberSearchProvider(_search));
+    final isBusy = ref.watch(clientsControllerProvider).isLoading;
+    final height = MediaQuery.sizeOf(context).height * 0.7;
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          Spacing.screen,
+          0,
+          Spacing.screen,
+          MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: SizedBox(
+          height: height,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(AssignClientSheet.title, style: theme.textTheme.titleLarge),
+              const SizedBox(height: Spacing.md),
+              SearchField(
+                hintText: 'Üye adına göre ara',
+                onChanged: (value) => setState(() => _search = value),
+              ),
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: Spacing.sm),
+                  child: Text(
+                    _error!,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.error,
+                    ),
+                  ),
+                ),
+              Expanded(
+                child: AsyncValueView<List<AppUser>>(
+                  value: members,
+                  onRetry: () =>
+                      ref.invalidate(gymMemberSearchProvider(_search)),
+                  isEmpty: (items) => items.isEmpty,
+                  empty: const EmptyState(
+                    icon: Icons.search_off,
+                    title: AppStrings.noSearchResults,
+                  ),
+                  builder: (items) => ListView.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final member = items[index];
+                      return ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: UserAvatar(name: member.fullName),
+                        title: Text(
+                          member.fullName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        enabled: !isBusy,
+                        onTap: () => _assign(member),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -1,12 +1,12 @@
-// P-2.10 – Kural testleri: uygulamanın küme 05, 06 ve 07'de yaptığı yazma ve
-// sorgular (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13)
+// P-2.10 – Kural testleri: uygulamanın küme 05 – 08'de yaptığı yazma ve sorgular
+// (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
 // emülatöre gönderir; böylece uygulamanın yaptığı iş ile kuralların izin
 // verdiği iş arasındaki bir uyumsuzluk burada yakalanır.
 const { after, before, beforeEach, test } = require('node:test');
-const { addDoc, collection, deleteField, doc, getCountFromServer, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp, updateDoc, where, writeBatch } = require('firebase/firestore');
+const { addDoc, collection, deleteDoc, deleteField, doc, getCountFromServer, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } = require('firebase/firestore');
 const h = require('../helpers/setup');
 
 let env;
@@ -275,4 +275,203 @@ test('Üye: giriş geçmişini sıralı ve sınırlı sorgular; başkasının ge
   const db = h.as(env, 'memberA');
   await h.assertSucceeds(getDocs(query(collection(db, 'gym_visits'), where('memberId', '==', 'memberA'), orderBy('checkInAt', 'desc'), limit(20))));
   await h.assertFails(getDocs(query(collection(db, 'gym_visits'), where('memberId', '==', 'memberA2'), orderBy('checkInAt', 'desc'), limit(20))));
+});
+
+// ---- Küme 08: antrenör ve randevu
+
+/** Bildirim: randevu işlemlerinde karşı tarafa gider. */
+function addAppointmentNotification(db, batch, userId, type, createdBy, appointmentId) {
+  batch.set(doc(collection(db, 'notifications')), {
+    userId, gymId: 'gymA', type, title: 'Başlık', body: 'Metin',
+    relatedType: 'appointments', relatedId: appointmentId, isRead: false, createdBy, createdAt: serverTimestamp(),
+  });
+}
+
+const lockOf = (trainerId, memberId, startAt, appointmentId) => ({
+  gymId: 'gymA', trainerId, memberId, appointmentId, slotKey: h.slotKeyOf(startAt), startAt, createdAt: serverTimestamp(),
+});
+
+test('Antrenör: kendi profilini ve müsaitliğini yönetir', async () => {
+  const db = h.as(env, 'trainerA');
+  await h.assertSucceeds(getDoc(doc(db, 'trainer_profiles', 'trainerA')));
+  await h.assertSucceeds(updateDoc(doc(db, 'trainer_profiles', 'trainerA'), {
+    bio: 'Kuvvet antrenörü', specialties: ['strength', 'mobility'], experienceYears: 8,
+    isAcceptingClients: false, updatedAt: serverTimestamp(),
+  }));
+  await h.assertSucceeds(updateDoc(doc(db, 'trainer_profiles', 'trainerA'), {
+    bio: deleteField(), specialties: [], experienceYears: 8, isAcceptingClients: true, updatedAt: serverTimestamp(),
+  }));
+  // Antrenör kendini pasifleştiremez ya da salon değiştiremez.
+  await h.assertFails(updateDoc(doc(db, 'trainer_profiles', 'trainerA'), { isActive: false }));
+
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_availability'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'))));
+  const created = await h.assertSucceeds(addDoc(collection(db, 'trainer_availability'), {
+    gymId: 'gymA', trainerId: 'trainerA', weekday: 3, startTime: '17:00', endTime: '19:00', isActive: true, ...stamps(),
+  }));
+  await h.assertSucceeds(updateDoc(created, { weekday: 4, startTime: '16:00', endTime: '19:00', isActive: false, updatedAt: serverTimestamp() }));
+  await h.assertSucceeds(deleteDoc(created));
+  // Başka antrenör adına aralık eklenemez.
+  await h.assertFails(addDoc(collection(db, 'trainer_availability'), {
+    gymId: 'gymA', trainerId: 'trainerA2', weekday: 3, startTime: '17:00', endTime: '19:00', isActive: true, ...stamps(),
+  }));
+});
+
+test('Üye: antrenör listesi, antrenör detayı ve boş saat sorguları kabul edilir', async () => {
+  const db = h.as(env, 'memberA');
+  const t = h.fromNow(3 * h.DAY);
+  // S16
+  await h.assertSucceeds(getDocs(query(
+    collection(db, 'trainer_profiles'),
+    where('gymId', '==', 'gymA'), where('isActive', '==', true), orderBy('fullNameLower'),
+  )));
+  // S17
+  await h.assertSucceeds(getDoc(doc(db, 'trainer_profiles', 'trainerA')));
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_availability'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'))));
+  await h.assertSucceeds(getDocs(query(
+    collection(db, 'appointment_slots'),
+    where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'),
+    where('startAt', '>=', h.fromNow(0)), where('startAt', '<', h.fromNow(h.DAY)),
+  )));
+  // Talep öncesi denetimlerin okumaları
+  await h.assertSucceeds(getDocs(query(collection(db, 'memberships'), where('memberId', '==', 'memberA'))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'appointments'), where('memberId', '==', 'memberA'))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_clients'), where('memberId', '==', 'memberA'), where('trainerId', '==', 'trainerA'))));
+  await h.assertSucceeds(getDocs(query(
+    collection(db, 'appointment_slots'),
+    where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'), where('slotKey', '==', h.slotKeyOf(t)),
+  )));
+  // Kilit yokken kimlikle okuma reddedilir; uygulama bu yüzden kilidi sorguyla arar.
+  await h.assertFails(getDoc(doc(db, 'appointment_slots', 'trainerA_000000000000')));
+  // S18
+  await h.assertSucceeds(getDocs(query(collection(db, 'appointments'), where('memberId', '==', 'memberA'), orderBy('startAt', 'desc'))));
+});
+
+test('Üye: randevu talebi toplu yazması (randevu, kilit, bildirim) kabul edilir; dolu saate ikinci talep reddedilir', async () => {
+  const db = h.as(env, 'memberA');
+  const start = h.fromNow(5 * h.DAY);
+  const appointment = doc(collection(db, 'appointments'));
+  const batch = writeBatch(db);
+  batch.set(appointment, {
+    gymId: 'gymA', trainerId: 'trainerA', trainerName: 'Antrenör A', memberId: 'memberA', memberName: 'Üye A',
+    membershipId: 'mA', startAt: start, endAt: h.fromNow(5 * h.DAY + h.HOUR), slotKey: h.slotKeyOf(start),
+    status: 'pending', memberNote: 'İlk ders', ...stamps(),
+  });
+  batch.set(doc(db, 'appointment_slots', `trainerA_${h.slotKeyOf(start)}`), lockOf('trainerA', 'memberA', start, appointment.id));
+  addAppointmentNotification(db, batch, 'trainerA', 'appointment_requested', 'memberA', appointment.id);
+  await h.assertSucceeds(batch.commit());
+
+  // Başka bir üye aynı saati isterse toplu yazmanın tamamı reddedilir.
+  const other = h.as(env, 'memberA2');
+  const second = doc(collection(other, 'appointments'));
+  const clash = writeBatch(other);
+  clash.set(second, {
+    gymId: 'gymA', trainerId: 'trainerA', trainerName: 'Antrenör A', memberId: 'memberA2', memberName: 'Üye A İki',
+    membershipId: 'mA2', startAt: start, endAt: h.fromNow(5 * h.DAY + h.HOUR), slotKey: h.slotKeyOf(start),
+    status: 'pending', ...stamps(),
+  });
+  clash.set(doc(other, 'appointment_slots', `trainerA_${h.slotKeyOf(start)}`), lockOf('trainerA', 'memberA2', start, second.id));
+  addAppointmentNotification(other, clash, 'trainerA', 'appointment_requested', 'memberA2', second.id);
+  await h.assertFails(clash.commit());
+});
+
+test('Antrenör: randevular ekranının sorguları ve onay toplu yazması (ilişki oluşturma) kabul edilir', async () => {
+  const start = h.fromNow(6 * h.DAY);
+  await h.adminSet(env, 'appointments', 'apptNew', h.appointment('trainerA', 'memberA2', start, 'pending'));
+  await h.adminSet(env, 'appointment_slots', `trainerA_${h.slotKeyOf(start)}`, lockOf('trainerA', 'memberA2', start, 'apptNew'));
+  const db = h.as(env, 'trainerA');
+  // S24 ve süresi geçen taleplerin bulunması
+  await h.assertSucceeds(getDocs(query(collection(db, 'appointments'), where('trainerId', '==', 'trainerA'), orderBy('startAt'))));
+  await h.assertSucceeds(getDocs(query(
+    collection(db, 'appointments'),
+    where('trainerId', '==', 'trainerA'), where('status', '==', 'pending'), where('startAt', '<', h.fromNow(0)),
+  )));
+  await h.assertSucceeds(getDoc(doc(db, 'appointments', 'apptNew')));
+  // İlişki sorguyla aranır.
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_clients'), where('trainerId', '==', 'trainerA'), where('memberId', '==', 'memberA2'))));
+
+  const approve = writeBatch(db);
+  approve.update(doc(db, 'appointments', 'apptNew'), { status: 'approved', updatedAt: serverTimestamp() });
+  approve.set(doc(db, 'trainer_clients', 'trainerA_memberA2'), {
+    gymId: 'gymA', trainerId: 'trainerA', trainerName: 'Antrenör A', memberId: 'memberA2', memberName: 'Üye A İki',
+    status: 'active', source: 'appointment', sourceAppointmentId: 'apptNew', startedAt: h.fromNow(0), createdBy: 'trainerA', ...stamps(),
+  });
+  addAppointmentNotification(db, approve, 'memberA2', 'appointment_approved', 'trainerA', 'apptNew');
+  await h.assertSucceeds(approve.commit());
+
+  // S25, S26
+  await h.assertSucceeds(getDocs(query(
+    collection(db, 'trainer_clients'),
+    where('trainerId', '==', 'trainerA'), where('status', '==', 'active'), orderBy('memberName'),
+  )));
+  await h.assertSucceeds(getDocs(query(collection(db, 'appointments'), where('trainerId', '==', 'trainerA'), where('memberId', '==', 'memberA2'))));
+});
+
+test('Antrenör: ret, iptal ve sonuç işaretleme yazmaları kabul edilir', async () => {
+  const t = h.fromNow(3 * h.DAY);
+  const four = h.fromNow(4 * h.DAY);
+  await h.adminSet(env, 'appointment_slots', `trainerA_${h.slotKeyOf(four)}`, lockOf('trainerA', 'memberA', four, 'apptApproved'));
+  const db = h.as(env, 'trainerA');
+
+  const reject = writeBatch(db);
+  reject.update(doc(db, 'appointments', 'apptPending'), { status: 'rejected', responseNote: 'O saatte doluyum', updatedAt: serverTimestamp() });
+  reject.delete(doc(db, 'appointment_slots', `trainerA_${h.slotKeyOf(t)}`));
+  addAppointmentNotification(db, reject, 'memberA', 'appointment_rejected', 'trainerA', 'apptPending');
+  await h.assertSucceeds(reject.commit());
+
+  const cancel = writeBatch(db);
+  cancel.update(doc(db, 'appointments', 'apptApproved'), {
+    status: 'cancelled', cancelledBy: 'trainerA', cancelReason: 'Hastalandım', updatedAt: serverTimestamp(),
+  });
+  cancel.delete(doc(db, 'appointment_slots', `trainerA_${h.slotKeyOf(four)}`));
+  addAppointmentNotification(db, cancel, 'memberA', 'appointment_cancelled', 'trainerA', 'apptApproved');
+  await h.assertSucceeds(cancel.commit());
+
+  // Saati geçmiş onaylı randevu tamamlandı işaretlenir; saati gelmemiş olan işaretlenemez.
+  await h.assertSucceeds(updateDoc(doc(db, 'appointments', 'apptStarted'), { status: 'completed', updatedAt: serverTimestamp() }));
+  await h.assertFails(updateDoc(doc(db, 'appointments', 'apptSoon'), { status: 'completed', updatedAt: serverTimestamp() }));
+});
+
+test('Üye: iptal süresi içindeki randevusunu iptal eder; süresi geçmiş randevuyu iptal edemez', async () => {
+  const four = h.fromNow(4 * h.DAY);
+  await h.adminSet(env, 'appointment_slots', `trainerA_${h.slotKeyOf(four)}`, lockOf('trainerA', 'memberA', four, 'apptApproved'));
+  const db = h.as(env, 'memberA');
+  await h.assertSucceeds(getDoc(doc(db, 'appointments', 'apptApproved')));
+
+  const cancel = writeBatch(db);
+  cancel.update(doc(db, 'appointments', 'apptApproved'), { status: 'cancelled', cancelledBy: 'memberA', updatedAt: serverTimestamp() });
+  cancel.delete(doc(db, 'appointment_slots', `trainerA_${h.slotKeyOf(four)}`));
+  addAppointmentNotification(db, cancel, 'trainerA', 'appointment_cancelled', 'memberA', 'apptApproved');
+  await h.assertSucceeds(cancel.commit());
+
+  // Başlangıcına 2 saat kalan randevu (iptal süresi 12 saat) iptal edilemez.
+  await h.assertFails(updateDoc(doc(db, 'appointments', 'apptSoon'), { status: 'cancelled', cancelledBy: 'memberA', updatedAt: serverTimestamp() }));
+});
+
+test('Salon yöneticisi ve antrenör: öğrenci atama, yeniden etkinleştirme ve ilişkiyi sonlandırma kabul edilir', async () => {
+  const owner = h.as(env, 'ownerA');
+  // S36: antrenörün öğrencileri ve atama öncesi sorgu
+  await h.assertSucceeds(getDocs(query(
+    collection(owner, 'trainer_clients'),
+    where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'), where('status', '==', 'active'),
+  )));
+  await h.assertSucceeds(getDocs(query(
+    collection(owner, 'trainer_clients'),
+    where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'), where('memberId', '==', 'memberA2'),
+  )));
+  await h.assertSucceeds(setDoc(doc(owner, 'trainer_clients', 'trainerA_memberA2'), {
+    gymId: 'gymA', trainerId: 'trainerA', trainerName: 'Antrenör A', memberId: 'memberA2', memberName: 'Üye A İki',
+    status: 'active', source: 'assigned', startedAt: h.fromNow(0), createdBy: 'ownerA', ...stamps(),
+  }));
+  await h.assertSucceeds(getDoc(doc(owner, 'trainer_clients', 'trainerA_memberA2')));
+  await h.assertSucceeds(updateDoc(doc(owner, 'trainer_clients', 'trainerA_memberA2'), { status: 'ended', endedAt: h.fromNow(0), updatedAt: serverTimestamp() }));
+  await h.assertSucceeds(updateDoc(doc(owner, 'trainer_clients', 'trainerA_memberA2'), {
+    status: 'active', startedAt: h.fromNow(0), endedAt: deleteField(), updatedAt: serverTimestamp(),
+  }));
+
+  // Antrenör kendi öğrencisiyle ilişkisini sonlandırır.
+  const trainer = h.as(env, 'trainerA');
+  await h.assertSucceeds(getDoc(doc(trainer, 'trainer_clients', 'trainerA_memberA')));
+  await h.assertSucceeds(updateDoc(doc(trainer, 'trainer_clients', 'trainerA_memberA'), { status: 'ended', endedAt: h.fromNow(0), updatedAt: serverTimestamp() }));
+  // Başka antrenörün ilişkisine dokunamaz.
+  await h.assertFails(updateDoc(doc(trainer, 'trainer_clients', 'trainerA2_memberA2'), { status: 'ended', endedAt: h.fromNow(0), updatedAt: serverTimestamp() }));
 });

@@ -1,4 +1,4 @@
-// P-8.3 – P-8.6 – `appointments` ve `appointment_slots` koleksiyonlarının veri
+// P-8.3 – P-8.7 – `appointments` ve `appointment_slots` koleksiyonlarının veri
 // erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -612,5 +612,24 @@ class AppointmentRepository {
     } catch (error) {
       throw mapFailure(error);
     }
+  }
+
+  // P-8.7
+  /// Antrenörün bir öğrencisiyle bütün randevuları (geçmiş ve yaklaşan),
+  /// yeniden eskiye; canlı dinlenir. Sıralama istemcide yapılır.
+  Stream<List<Appointment>> watchAppointmentsBetween({
+    required String trainerId,
+    required String memberId,
+  }) {
+    return _appointments
+        .where('trainerId', isEqualTo: trainerId)
+        .where('memberId', isEqualTo: memberId)
+        .snapshots()
+        .map(
+          (snapshot) =>
+              _fromSnapshot(snapshot)
+                ..sort((a, b) => b.startAt.compareTo(a.startAt)),
+        )
+        .handleError((Object error) => throw mapFailure(error));
   }
 }

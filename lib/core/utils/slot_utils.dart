@@ -1,9 +1,10 @@
-// P-8.1 – P-8.6 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
+// P-8.1 – P-8.7 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
 // Firebase'den bağımsız saf işlevler
 import '../../models/appointment.dart';
 import '../../models/enums.dart';
 import '../../models/gym.dart';
 import '../../models/trainer_availability.dart';
+import '../../models/trainer_client.dart';
 import '../../models/trainer_profile.dart';
 import '../constants/app_strings.dart';
 import 'formatters.dart';
@@ -320,6 +321,21 @@ abstract final class TrainerFilters {
         if ((key.isEmpty || trainer.fullNameLower.contains(key)) &&
             (specialty == null || trainer.specialties.contains(specialty)))
           trainer,
+    ];
+  }
+
+  // P-8.7
+  /// Öğrencileri ada göre (içinde geçen metin) süzer; sıra korunur.
+  static List<TrainerClient> clients(
+    Iterable<TrainerClient> clients, {
+    String search = '',
+  }) {
+    final key = Formatters.searchKey(search);
+    return [
+      for (final client in clients)
+        if (key.isEmpty ||
+            Formatters.searchKey(client.memberName).contains(key))
+          client,
     ];
   }
 }

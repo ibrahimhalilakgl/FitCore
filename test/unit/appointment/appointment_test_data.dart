@@ -160,3 +160,30 @@ Future<String> seedAppointment(
   }
   return doc.id;
 }
+
+// P-8.7
+/// Antrenör–öğrenci ilişkisi yazar; kimliği `{trainerId}_{memberId}`'dir.
+Future<void> seedClientLink(
+  FirebaseFirestore firestore, {
+  required String memberId,
+  required String memberName,
+  String trainerId = 't1',
+  String status = 'active',
+  String gymId = 'g1',
+  DateTime? startedAt,
+}) {
+  return firestore
+      .collection('trainer_clients')
+      .doc('${trainerId}_$memberId')
+      .set({
+        'gymId': gymId,
+        'trainerId': trainerId,
+        'trainerName': 'Deniz Antrenör',
+        'memberId': memberId,
+        'memberName': memberName,
+        'status': status,
+        'source': 'appointment',
+        'startedAt': Timestamp.fromDate(startedAt ?? DateTime(2027, 1, 5)),
+        'createdBy': trainerId,
+      });
+}

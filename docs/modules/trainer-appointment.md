@@ -92,7 +92,7 @@ Antrenörün profil ekranında ek bölüm: tanıtım yazısı, uzmanlık alanlar
 
 ### S26 – Öğrenci detayı
 
-- Üst bölüm: öğrencinin adı, telefonu, ilişkinin başlangıç tarihi; menüde "Öğrenci ilişkisini sonlandır".
+- Üst bölüm: öğrencinin adı ve ilişkinin başlangıç tarihi; menüde "Öğrenci ilişkisini sonlandır". (Telefon gösterilmez: antrenör üyelerin `users` kaydını okuyamaz, `06` Bölüm 6.2; ad `trainer_clients` kaydından gelir.)
 - Sekmeler: Program (`modules/workout.md`), Takviye (`modules/supplement.md`), Ölçümler (`modules/measurement.md`), Randevular (bu öğrenciyle geçmiş ve yaklaşan randevular).
 
 ### S36 – Antrenör yönetimi, öğrenci ve randevu bölümü
@@ -180,6 +180,9 @@ Antrenör ayrıntısında (ekranın geri kalanı: `modules/user-role-management.
 | İptal süresi geçmiş | "Randevuya {n} saatten az kaldığı için iptal edilemiyor." |
 | Ders saati gelmeden tamamlandı işaretlenmek istenir | "Randevu saati henüz gelmedi." |
 | Randevu bu arada başka bir duruma geçmiş (ör. üye iptal etmiş) | "Bu randevunun durumu değişti." |
+| Salon yöneticisi, zaten o antrenörün etkin öğrencisi olan üyeyi atamak ister | "Bu üye zaten bu antrenörün öğrencisi." |
+| Atanmak istenen kullanıcı salonun üyesi değil ya da antrenör başka salonda | "Yalnızca kendi salonunuzdaki bir üyeyi öğrenci olarak atayabilirsiniz." |
+| Sonlandırılmak istenen ilişki zaten sonlanmış | "Bu öğrenci ilişkisi zaten sonlanmış." |
 | Aynı randevuya ikinci değerlendirme | "Bu randevuyu zaten değerlendirdiniz." |
 
 ## 10. Diğer modüllerle ilişkiler

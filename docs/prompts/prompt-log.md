@@ -886,3 +886,19 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Üyenin iptali tek toplu yazmadır: randevu `cancelled` olur, kilit silinir, antrenöre bildirim gider; neden isteğe bağlıdır (BR-APT-09). İptal süresi iki yerde denetlenir: ekran, süre geçmişse düğme yerine "İptal süresi doldu" notunu gösterir; repository de yazmadan önce denetler; aynı koşul Security Rules'tadır (BR-APT-10). Süre salon ayarından okunur. Randevu satırı antrenörün ekranındakiyle aynı bileşendir. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/08-trainer-appointment.md`: AC-8.13'ün doğrulama türü "birim testi, widget testi, elle" oldu. |
+
+### G-064 — Öğrenciler (P-8.7)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-8.7 (`docs/prompts/08-trainer-appointment.md`) |
+| **Verilen komut** | Küme 08'in son zorunlu promptu (P-8.8 ikinci önceliklidir; uygulanmadı). |
+| **Çıktı** | `lib/repositories/trainer_client_repository.dart` (`watchTrainerClients`, `watchGymTrainerClients`, `watchLink`, `assignClient`, `endRelationship`); `appointment_repository.dart` içine `watchAppointmentsBetween`; `slot_utils.dart` içine `TrainerFilters.clients`; `lib/providers/appointment/client_providers.dart`; `lib/screens/trainer/clients_screen.dart` (S25), `client_detail_screen.dart` (S26 çerçevesi ve Randevular sekmesi); `lib/screens/gym/trainers_screen.dart` içine öğrenciler, "Öğrenci ata" ve "İlişkiyi sonlandır" (S36). Testler: `test/unit/appointment/trainer_client_repository_test.dart`, `test/widget/appointment/clients_test.dart`; `firestore-tests/tests/05-app-flows.test.js` içine küme 08'in yedi olumlu senaryosu. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 10 test, AC-8.15). `cd firestore-tests && npm test`: 77 kural testinin tamamı geçti; AC-8.16'daki RT-10 – RT-15 ve RT-18 küme 02'de yazılmış testlerdedir, küme 08'in gerçek yazma ve sorguları da yedi yeni testle emülatörde doğrulandı. Bu testlerden biri, aynı saate ikinci randevu talebinin kurallarca reddedildiğini; bir diğeri, kilit yokken kimlikle okumanın reddedildiğini (uygulamanın neden sorguyla aradığını) gösterir. |
+| **Dokümanla çelişki ve çözümü** | Modül dokümanı S26'nın üst bölümünde öğrencinin telefonunu gösteriyordu; ama `docs/06`'ya göre antrenörün üyelerin `users` kaydını okuma yetkisi (`user.read_gym`) yok ve telefon yalnızca o kayıtta duruyor. İki yol vardı: okuma yetkisini genişletmek ya da telefonu ekrandan çıkarmak. `users` kaydında e-posta, doğum tarihi ve boy gibi alanlar da bulunduğu için yetki genişletilmedi; telefon ekrandan çıkarıldı ve doküman buna göre düzeltildi. Karar öğrenciye raporlandı; istenirse ayrı bir promptla, yalnızca telefonu açan dar bir çözüm yazılabilir. |
+| **Yapılmayan** | BR-APT-13 üyenin de ilişkiyi sonlandırabileceğini söyler ve kurallar buna izin verir; ama hiçbir ekran ve prompt bu işlemi tanımlamıyor. Ekran eklenmedi (dokümanda olmayan ekran eklenmez); öğrenciye bildirildi. S26'nın Program, Takviye ve Ölçümler sekmeleri kendi kümelerinde (09 – 11) yazılacak; şimdilik yer tutucu gösterir. |
+| **Tasarım notları** | İlişki kaydı silinmez; durumu `ended` olur. Security Rules, antrenörün bir üyenin programına, takviye planına ve ölçümlerine erişimini bu kaydın durumuna bakarak verir; ilişki sonlanınca erişim kendiliğinden kapanır (BR-APT-13). İlişki, kimliğiyle değil sorguyla aranır; kayıt yokken kimlikle okumayı kural reddeder. |
+| **Sonuç** | Küme 08'in yedi zorunlu promptu tamamlandı. |
+| **Doküman değişikliği** | `docs/modules/trainer-appointment.md`: S26'dan telefon çıkarıldı; Bölüm 9'a üç hata durumu eklendi. `docs/prompts/08-trainer-appointment.md`: P-8.7 metni (telefon), AC-8.15 ve AC-8.16. `docs/prompts/README.md` Bölüm 5: küme 08 satırı gerçek dosya adlarıyla güncellendi. |
