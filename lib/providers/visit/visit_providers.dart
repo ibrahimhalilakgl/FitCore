@@ -1,4 +1,4 @@
-// P-7.2 – Giriş-çıkış kayıtları
+// P-7.2, P-7.3 – Giriş-çıkış kayıtları
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/gym_visit.dart';
@@ -22,3 +22,19 @@ final memberRecentVisitsProvider = StreamProvider.autoDispose
           .watch(gymVisitRepositoryProvider)
           .watchRecentMemberVisits(gymId: gymId, memberId: memberId);
     });
+
+// P-7.3
+/// Oturumdaki üyenin giriş-çıkış geçmişi, yeniden eskiye; en fazla verilen
+/// sayıda kayıt. Ekran "daha fazla" istendikçe sayıyı büyütür.
+final myVisitsProvider = StreamProvider.autoDispose.family<List<GymVisit>, int>(
+  (ref, limit) {
+    final (isKnown, userId) = ref.watch(
+      currentUserProvider.select((user) => (user.hasValue, user.value?.id)),
+    );
+    if (!isKnown) return _pending();
+    if (userId == null) return Stream.value(const []);
+    return ref
+        .watch(gymVisitRepositoryProvider)
+        .watchOwnVisits(memberId: userId, limit: limit);
+  },
+);

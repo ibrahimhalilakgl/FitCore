@@ -90,6 +90,7 @@ Ekran açıldığında reconcileOccupancy çalıştırılır.
 - **AC-7.11** Doluluk, giriş ve çıkıştan sonra ekranlarda yenileme gerektirmeden değişir (TC-VIS-12). — elle
 - **AC-7.12** Kamera izni reddedilince açıklama ve elle giriş bağlantısı görünür; uygulama çökmez (TC-VIS-14). — elle
 - **AC-7.13** Kural testleri: RT-06, RT-09; üyenin kendi adına giriş kaydı oluşturması; çıkışta `memberId` alanının değiştirilmesi — hepsi reddedilir (TC-VIS-15). — kural testi
+- **AC-7.14** S15'te QR kodun içeriği oturumdaki üyenin kimliğini taşır; geçerli üyelik yokken uyarı bandı, geçmiş boşken boş durum görünür; geçmiş yeniden eskiye listelenir ve çıkışı olmayan kayıtta "İçeride" yazar. — widget testi
 
 Emülatörde kamera yoksa QR senaryoları elle girişle doğrulanır ve bu, raporda belirtilir.
 

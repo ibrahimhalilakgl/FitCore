@@ -769,3 +769,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Otomatik testle doğrulanamayan** | Kuralların girişi reddetmesi hâlinde mesajın çevrilmesi: çeviri işlevi (`checkInDenied`) test edildi, ama sahte veritabanı kural uygulamadığı için reddin kendisi Flutter testinde üretilemiyor. Reddin gerçekleştiği, emülatördeki RT-09 kural testiyle doğrulanır. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/check-in.md` Bölüm 9: iki hata durumu ve mesajı eklendi ("Üyeliği geçerli değil.", "Bu üyenin çıkışı zaten yapılmış."). |
+
+### G-056 — QR kodum ve giriş geçmişi (P-7.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-7.3 (`docs/prompts/07-check-in.md`) |
+| **Verilen komut** | Küme 07, sıradaki prompt. |
+| **Çıktı** | `lib/screens/member/qr_screen.dart` (S15: ad, QR kod, üyelik durumu ve uyarı bandı, sayfalı giriş geçmişi); `visit_providers.dart` içine `myVisitsProvider`. `test/widget/visit/qr_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 3 test, AC-7.14). |
+| **Tasarım notları** | QR kod yalnızca `yenifit:member:{uid}` metnini taşır; ad, e-posta gibi kişisel bilgi içermez (BR-VIS-01). Kod koyu temada da okunabilsin diye her zaman beyaz zemin üzerine siyah çizilir. Uyarı bandı "geçerli üyelik" tanımına bakar (BR-MBR-07): dondurulmuş ya da henüz başlamamış üyelikte de görünür, çünkü o üye girişte reddedilecektir. Geçmiş 20'şer kayıt okunur; "Daha fazla göster" sınırı büyütür. |
+| **Karşılaşılan sorun** | Bir test ilk çalıştırmada düştü: "Daha fazla göster" düğmesi test ekranının görünen alanının altında kaldığı için dokunuş ıskalıyordu; test, dokunmadan önce düğmeyi görünür yapacak biçimde düzeltildi. Ayrıca ilk yazdığım QR denetimi içeriği doğrulamıyordu (yalnızca bileşenin varlığına bakıyordu); kodun hangi içerikle çizildiğini doğrulayan denetimle değiştirildi. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/07-check-in.md`: S15 için AC-7.14 eklendi (kümede bu ekranı doğrulayan kriter yoktu). |
