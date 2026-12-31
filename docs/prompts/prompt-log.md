@@ -872,3 +872,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Her işlem randevunun güncel kaydını okuyup durum şemasına (`allowedTransitions`) göre karar verir; üye bu arada iptal ettiyse antrenör "Bu randevunun durumu değişti." mesajını görür. Onay tek toplu yazmadır: randevu, öğrenci ilişkisi (yoksa oluşturulur, sonlanmışsa yeniden etkinleşir) ve bildirim (BR-APT-07). Ret ve iptalde kilit kaydı silinir, saat yeniden boşalır; tamamlandı ve gelmedide kilit durur (BR-APT-08, BR-APT-09, BR-APT-11). Ekranda yalnızca o anda yapılabilecek işlemlerin düğmeleri gösterilir. Öğrenci ilişkisi kimliğiyle değil sorguyla aranır; kayıt yokken kimlikle okumayı kural reddeder. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/trainer-appointment.md` Bölüm 9: "Bu randevunun durumu değişti." hatası. `docs/prompts/08-trainer-appointment.md`: AC-8.14'ün doğrulama türü "birim testi, widget testi, elle" oldu. |
+
+### G-063 — Üyenin randevuları (P-8.6)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-8.6 (`docs/prompts/08-trainer-appointment.md`) |
+| **Verilen komut** | Küme 08, sıradaki prompt. |
+| **Çıktı** | `appointment_repository.dart` içine `watchMemberAppointments`, `cancelByMember`; `slot_utils.dart` içine `memberAgenda`; `lib/providers/appointment/member_appointments_providers.dart`; `lib/screens/member/appointments_screen.dart` (S18). Testler: `test/unit/appointment/member_cancel_test.dart`, `test/widget/appointment/member_appointments_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 8 test: AC-8.11, AC-8.13). |
+| **Tasarım notları** | Üyenin iptali tek toplu yazmadır: randevu `cancelled` olur, kilit silinir, antrenöre bildirim gider; neden isteğe bağlıdır (BR-APT-09). İptal süresi iki yerde denetlenir: ekran, süre geçmişse düğme yerine "İptal süresi doldu" notunu gösterir; repository de yazmadan önce denetler; aynı koşul Security Rules'tadır (BR-APT-10). Süre salon ayarından okunur. Randevu satırı antrenörün ekranındakiyle aynı bileşendir. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/08-trainer-appointment.md`: AC-8.13'ün doğrulama türü "birim testi, widget testi, elle" oldu. |

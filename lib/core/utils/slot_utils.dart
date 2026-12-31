@@ -1,4 +1,4 @@
-// P-8.1 – P-8.5 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
+// P-8.1 – P-8.6 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
 // Firebase'den bağımsız saf işlevler
 import '../../models/appointment.dart';
 import '../../models/enums.dart';
@@ -20,6 +20,9 @@ typedef TrainerAgenda = ({
   List<Appointment> awaitingOutcome,
   List<Appointment> past,
 });
+
+/// Üyenin randevularının S18'deki sekmeleri.
+typedef MemberAgenda = ({List<Appointment> upcoming, List<Appointment> past});
 
 /// Randevunun durumunu değiştirebilen taraflar.
 enum AppointmentActor { member, trainer, gymManager }
@@ -211,6 +214,25 @@ abstract final class SlotUtils {
       upcoming: upcoming..sort(byStart),
       awaitingOutcome: awaiting..sort(byStart),
       past: past..sort((a, b) => byStart(b, a)),
+    );
+  }
+
+  // P-8.6
+  /// Üyenin randevularını S18'in sekmelerine ayırır: yaklaşan (bekleyen ya da
+  /// onaylı, gelecekteki; en yakını üstte) ve geçmiş (diğerleri; yeniden
+  /// eskiye).
+  static MemberAgenda memberAgenda(
+    Iterable<Appointment> appointments,
+    DateTime now,
+  ) {
+    final upcoming = <Appointment>[];
+    final past = <Appointment>[];
+    for (final appointment in appointments) {
+      (isOpen(appointment, now) ? upcoming : past).add(appointment);
+    }
+    return (
+      upcoming: upcoming..sort((a, b) => a.startAt.compareTo(b.startAt)),
+      past: past..sort((a, b) => b.startAt.compareTo(a.startAt)),
     );
   }
 

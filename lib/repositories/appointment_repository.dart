@@ -1,4 +1,4 @@
-// P-8.3 – P-8.5 – `appointments` ve `appointment_slots` koleksiyonlarının veri
+// P-8.3 – P-8.6 – `appointments` ve `appointment_slots` koleksiyonlarının veri
 // erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -555,6 +555,60 @@ class AppointmentRepository {
         await batch.commit();
       }
       return expired.length;
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-8.6
+  static String cancelWindowMessage(int cancelHours) =>
+      'Randevuya $cancelHours saatten az kaldığı için iptal edilemiyor.';
+
+  /// Üyenin bütün randevuları, yeniden eskiye; canlı dinlenir. Sorgu yalnızca
+  /// üyenin kimliğiyle yapılır; Security Rules ona başkasının randevusunu
+  /// okutmaz.
+  Stream<List<Appointment>> watchMemberAppointments(String memberId) {
+    return _appointments
+        .where('memberId', isEqualTo: memberId)
+        .orderBy('startAt', descending: true)
+        .snapshots()
+        .map(_fromSnapshot)
+        .handleError((Object error) => throw mapFailure(error));
+  }
+
+  /// Üye randevusunu iptal eder; neden isteğe bağlıdır. Tek toplu yazmadır:
+  /// randevu `cancelled` olur, kilit silinir, antrenöre bildirim gider.
+  /// Randevunun başlangıcına salonun iptal süresinden az zaman kaldıysa iptal
+  /// edilemez; aynı koşulu Security Rules da uygular.
+  // BR-APT-09, BR-APT-10
+  Future<void> cancelByMember({
+    required AppUser actor,
+    required String appointmentId,
+    required int cancelHours,
+    required DateTime now,
+    String? reason,
+  }) async {
+    final text = reason?.trim() ?? '';
+    final reasonError = AppointmentValidators.note(text);
+    if (reasonError != null) throw ValidationFailure(reasonError);
+    try {
+      final appointment = await _currentFor(
+        appointmentId,
+        AppointmentActor.member,
+        AppointmentStatus.cancelled,
+      );
+      if (!SlotUtils.canMemberCancel(appointment, cancelHours, now)) {
+        throw ValidationFailure(cancelWindowMessage(cancelHours));
+      }
+      final batch = _firestore.batch();
+      _addCancellationToBatch(
+        batch,
+        actor: actor,
+        appointment: appointment,
+        notifyUserId: appointment.trainerId,
+        reason: text,
+      );
+      await batch.commit();
     } catch (error) {
       throw mapFailure(error);
     }
