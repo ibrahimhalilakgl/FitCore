@@ -754,3 +754,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Kararı veren işlev saftır: üyeyi, görevlinin salonunu, üyelikleri ve açık kaydı alır; "giriş", "çıkış" ya da "ret" döndürür, veritabanına dokunmaz. Sonuç üç türden biridir (sealed class); ekran hangisi olduğunu atlamadan ele almak zorundadır. Açık kaydı olan üyede üyelik aranmaz; içerideki üye üyeliği bitse de çıkış yapabilir (BR-VIS-03). Doluluk oranı kesirli sayı hatası olmasın diye tam sayılarla karşılaştırılır. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/05` Bölüm 10: kalış süresinin biçimi eklendi ("1 sa 25 dk", "45 dk"). |
+
+### G-055 — Giriş-çıkış deposu (P-7.2)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-7.2 (`docs/prompts/07-check-in.md`) |
+| **Verilen komut** | Küme 07, sıradaki prompt. |
+| **Çıktı** | `lib/repositories/gym_visit_repository.dart` (`checkIn`, `checkOut`, `watchOpenVisits`, `watchVisitsSince`, `fetchOpenVisit`, `watchOwnVisits`, `watchRecentMemberVisits`, `countOpenVisits`, `reconcileOccupancy`); `lib/providers/visit/visit_providers.dart`; `lib/screens/gym/visit_tile.dart` (kayıt satırı); `member_detail_screen.dart` içine "Son girişler" bölümü. Testler: `test/unit/visit/gym_visit_repository_test.dart`, `test/widget/visit/member_recent_visits_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 9 test, AC-7.7). |
+| **Tasarım notları** | Giriş, kayıt ile doluluk sayacının artırılmasını tek toplu yazmada yapar; çıkış da aynı biçimde azaltır (BR-VIS-05). Sayaç istemcide hesaplanmaz, sunucuya "bir artır" komutu gönderilir (`FieldValue.increment`); iki cihaz aynı anda giriş yapsa da sayı doğru kalır. Çıkışta sayaç sıfırsa azaltılmaz. Giriş kaydında `checkOutAt` açıkça null yazılır; "içeridekiler" sorgusu bu alanı null olan kayıtları arar. Salon kaydında yalnızca `currentOccupancy` yazılır; kural, giriş-çıkış yetkisiyle başka alanın değişmesine izin vermez. Üye detayındaki son girişler salonla sınırlı sorgulanır, sıralama istemcide yapılır; böylece yeni dizin gerekmedi. |
+| **Otomatik testle doğrulanamayan** | Kuralların girişi reddetmesi hâlinde mesajın çevrilmesi: çeviri işlevi (`checkInDenied`) test edildi, ama sahte veritabanı kural uygulamadığı için reddin kendisi Flutter testinde üretilemiyor. Reddin gerçekleştiği, emülatördeki RT-09 kural testiyle doğrulanır. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/check-in.md` Bölüm 9: iki hata durumu ve mesajı eklendi ("Üyeliği geçerli değil.", "Bu üyenin çıkışı zaten yapılmış."). |

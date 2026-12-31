@@ -114,6 +114,8 @@ Bu modülde serbest metin girişi yoktur. Elle arama alanı en az 2 karakter gir
 | Geçerli üyelik yok | BR-VIS-04'teki nedenlerden biri |
 | Kamera izni reddedildi | "QR okutmak için kamera izni gerekiyor. İzin veremiyorsanız elle giriş yapabilirsiniz." |
 | Salon askıda | "Salonunuz askıda olduğu için giriş kaydı yapılamıyor." |
+| Uygulama girişe izin verdi ama Security Rules reddetti (üyelik bu arada geçersiz olmuş) | "Üyeliği geçerli değil." |
+| Çıkışı zaten yapılmış kayıt için yeniden çıkış | "Bu üyenin çıkışı zaten yapılmış." |
 | Bağlantı yok | "İnternet bağlantısı kurulamadı…"; kayıt oluşturulmaz, işlem yeniden denenir |
 
 ## 10. Diğer modüllerle ilişkiler

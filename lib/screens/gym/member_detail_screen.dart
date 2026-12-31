@@ -1,4 +1,4 @@
-// P-6.5, P-6.6 – S33 Üye detayı ekranı
+// P-6.5, P-6.6, P-7.2 – S33 Üye detayı ekranı
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,11 +12,13 @@ import '../../core/utils/date_utils.dart';
 import '../../core/utils/membership_utils.dart';
 import '../../models/app_user.dart';
 import '../../models/enums.dart';
+import '../../models/gym_visit.dart';
 import '../../models/membership.dart';
 import '../../providers/membership/members_providers.dart';
 import '../../providers/membership/membership_actions_controller.dart';
 import '../../providers/membership/payment_providers.dart';
 import '../../providers/user/trainers_controller.dart';
+import '../../providers/visit/visit_providers.dart';
 import '../../providers/user/user_providers.dart';
 import '../../widgets/app_feedback.dart';
 import '../../widgets/async_value_view.dart';
@@ -29,6 +31,7 @@ import '../../widgets/section_header.dart';
 import '../../widgets/status_chip.dart';
 import '../../widgets/user_avatar.dart';
 import 'member_payments_section.dart';
+import 'visit_tile.dart';
 import 'members_screen.dart';
 
 /// Üyelik kaydının durum etiketi. Durumu hâlâ `active` olup bitişi geçmiş
@@ -114,7 +117,14 @@ class MemberDetailScreen extends ConsumerWidget {
                         child: MemberPaymentsSection(member: user),
                       ),
                     ),
-                    // "Son girişler" bölümü P-7.2'de bağlanacak.
+                    // P-7.2: son girişler yalnızca visit.manage yetkisiyle görünür.
+                    PermissionGate(
+                      permission: Permissions.visitManage,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: Spacing.xl),
+                        child: _RecentVisitsSection(memberId: user.id),
+                      ),
+                    ),
                     if (user.role == UserRole.member)
                       PermissionGate(
                         permission: Permissions.trainerAssign,
@@ -479,6 +489,42 @@ class _MakeTrainerButton extends ConsumerWidget {
       icon: Icons.fitness_center,
       isLoading: ref.watch(trainersControllerProvider).isLoading,
       onPressed: () => _assign(context, ref),
+    );
+  }
+}
+
+// P-7.2
+/// Üyenin son 10 giriş-çıkış kaydı.
+class _RecentVisitsSection extends ConsumerWidget {
+  const _RecentVisitsSection({required this.memberId});
+
+  final String memberId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader(title: 'Son girişler'),
+        AsyncValueView<List<GymVisit>>(
+          value: ref.watch(memberRecentVisitsProvider(memberId)),
+          onRetry: () => ref.invalidate(memberRecentVisitsProvider(memberId)),
+          isEmpty: (items) => items.isEmpty,
+          empty: Padding(
+            padding: const EdgeInsets.symmetric(vertical: Spacing.sm),
+            child: Text(
+              'Giriş kaydı yok.',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          builder: (items) => Column(
+            children: [for (final visit in items) VisitTile(visit: visit)],
+          ),
+        ),
+      ],
     );
   }
 }
