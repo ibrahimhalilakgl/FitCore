@@ -827,3 +827,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Antrenör kendi profilinde yalnızca dört tanıtım alanını yazar; salonunu ya da etkinliğini değiştiremez, Security Rules da buna izin vermez. Profil bölümü rol karşılaştırmasıyla değil `trainer_profile.manage_own` yetkisiyle gösterilir. Müsaitlik aralığı kaydedilmeden önce saf bir işlevle doğrulanır: bitiş başlangıçtan sonra olmalı, aralık en az bir ders süresi kadar uzun olmalı, aynı gündeki başka aralıkla çakışmamalı (BR-APT-01). Aralık silinince alınmış randevular etkilenmez; yalnızca yeni boş saat üretilmez. Müsaitlik sorgusu salonla da sınırlanır ve sıralama istemcide yapılır; kural, sorgunun salonu belirtmesini ister. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/08-trainer-appointment.md`: AC-8.17 eklendi (kümede antrenör profilini ve S23'ü doğrulayan kriter yoktu). |
+
+### G-060 — Antrenör listesi ve detayı (P-8.3)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-8.3 (`docs/prompts/08-trainer-appointment.md`) |
+| **Verilen komut** | Küme 08, sıradaki prompt. |
+| **Çıktı** | `lib/repositories/appointment_repository.dart` (`watchTakenSlotKeys`); `slot_utils.dart` içine `TrainerFilters`; `date_utils.dart` içine `dayChip`, `dayTime`; `lib/providers/appointment/trainer_browse_providers.dart`; `lib/screens/member/trainers_screen.dart` (S16), `trainer_detail_screen.dart` (S17: profil, 14 günlük gün seçici, boş saatler). Testler: `test/unit/appointment/trainer_browse_test.dart`, `test/widget/appointment/trainer_browse_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 8 test: AC-8.2, AC-8.12, AC-8.18). |
+| **Tasarım notları** | Üyeler antrenörün `users` kaydını okuyamaz; ad ve tanıtım bilgileri `trainer_profiles` kaydından gelir. Boş saatler ekranda hesaplanır: antrenörün müsaitliği ve salonun ders süresiyle dilimler üretilir, o günün kilit kayıtları çıkarılır. Dolu saatler canlı dinlenir; başka bir üye saati alınca düğme kendiliğinden kaybolur. Müsaitlik ve dolu saatler gelmeden saat gösterilmez; dolu bir saat boş görünmemelidir. Arama ve uzmanlık süzgeci istemcide uygulanır (salonun antrenör listesi küçüktür). Saat düğmeleri bu promptta yalnızca gösterilir; randevu isteme P-8.4'te bağlanacak. |
+| **Dizin değişikliği** | `appointment_slots` dizini `trainerId, startAt` iken `gymId, trainerId, startAt` oldu. Eski dizin hiçbir sorguda kullanılamıyordu: Security Rules sorgunun salonu da belirtmesini ister, salon eklenince de eski dizin yetmez. Toplam dizin sayısı 33 olarak kaldı. Yeni dizin gerçek projeye henüz yüklenmedi; yüklenene kadar S17'de saatler gerçek cihazda görünmez. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/04` Bölüm 7: yukarıdaki dizin. `docs/05` Bölüm 10: gün seçici ve gün-saat biçimleri. `docs/prompts/08-trainer-appointment.md`: AC-8.18 eklendi; AC-8.12'nin doğrulama türü "widget testi, elle" oldu. |

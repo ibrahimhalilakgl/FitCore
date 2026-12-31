@@ -321,6 +321,10 @@
       "queryScope": "COLLECTION",
       "fields": [
         {
+          "fieldPath": "gymId",
+          "order": "ASCENDING"
+        },
+        {
           "fieldPath": "trainerId",
           "order": "ASCENDING"
         },

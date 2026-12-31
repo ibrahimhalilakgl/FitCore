@@ -1,10 +1,12 @@
-// P-8.1, P-8.2 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
+// P-8.1 – P-8.3 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
 // Firebase'den bağımsız saf işlevler
 import '../../models/appointment.dart';
 import '../../models/enums.dart';
 import '../../models/gym.dart';
 import '../../models/trainer_availability.dart';
+import '../../models/trainer_profile.dart';
 import '../constants/app_strings.dart';
+import 'formatters.dart';
 import 'gym_rules.dart';
 import 'validators.dart';
 
@@ -236,4 +238,24 @@ abstract final class AppointmentValidators {
   /// Haftanın gününün adı: 1 → "Pazartesi" … 7 → "Pazar".
   static String weekdayLabel(int weekday) =>
       GymHours.dayLabels[DayHours.weekdays[(weekday - 1) % 7]]!;
+}
+
+// P-8.3
+/// Antrenör listesinin süzgeçleri.
+abstract final class TrainerFilters {
+  /// Antrenörleri ada göre (önek değil, içinde geçen metin) ve uzmanlığa göre
+  /// süzer; sıra korunur. [specialty] null ise uzmanlığa bakılmaz.
+  static List<TrainerProfile> apply(
+    Iterable<TrainerProfile> trainers, {
+    String search = '',
+    Specialty? specialty,
+  }) {
+    final key = Formatters.searchKey(search);
+    return [
+      for (final trainer in trainers)
+        if ((key.isEmpty || trainer.fullNameLower.contains(key)) &&
+            (specialty == null || trainer.specialties.contains(specialty)))
+          trainer,
+    ];
+  }
 }

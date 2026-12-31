@@ -600,7 +600,7 @@ Tek alanlı dizinleri Firestore kendisi oluşturur. Aşağıdaki bileşik dizinl
 | `appointments` | `memberId`, `startAt` ↓ | Üyenin randevuları |
 | `appointments` | `gymId`, `startAt` | Salonun randevuları ve randevu raporu |
 | `appointments` | `gymId`, `trainerId`, `startAt` | Antrenörün yaklaşan randevuları (antrenörlükten çıkarma denetimi) |
-| `appointment_slots` | `trainerId`, `startAt` | Bir günün dolu saatleri |
+| `appointment_slots` | `gymId`, `trainerId`, `startAt` | Bir antrenörün bir gündeki dolu saatleri (sorgu salonu da belirtir; Security Rules bunu ister) |
 | `trainer_reviews` | `trainerId`, `createdAt` ↓ | Antrenörün yorumları |
 | `exercises` | `gymId`, `isActive`, `muscleGroup`, `nameLower` | Katalog, kas grubuna göre |
 | `workout_programs` | `memberId`, `status`, `startDate` ↓ | Üyenin programları |

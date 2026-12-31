@@ -1,4 +1,4 @@
-// P-1.3 – Tarih ve saat biçimleri (docs/05, Bölüm 10)
+// P-1.3, P-8.3 – Tarih ve saat biçimleri (docs/05, Bölüm 10)
 import 'package:intl/intl.dart';
 
 /// Biçimler cihazın diline göre değil her zaman tr_TR'ye göre üretilir.
@@ -13,6 +13,15 @@ abstract final class AppDateUtils {
   /// 09.12.2026
   static String shortDate(DateTime value) =>
       DateFormat('dd.MM.yyyy', locale).format(value);
+
+  // P-8.3
+  /// Çar 20 (gün seçici)
+  static String dayChip(DateTime value) =>
+      DateFormat('EEE d', locale).format(value);
+
+  /// 20 Ocak Çar, 10:00
+  static String dayTime(DateTime value) =>
+      DateFormat('d MMMM EEE, HH:mm', locale).format(value);
 
   /// 14:30
   static String time(DateTime value) =>
