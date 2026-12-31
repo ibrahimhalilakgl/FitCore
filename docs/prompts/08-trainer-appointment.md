@@ -146,6 +146,7 @@ S36 Antrenör yönetimi ekranındaki antrenör ayrıntısına öğrencileri, "Ö
 - **AC-8.14** Antrenör saati geçmiş randevuyu "Tamamlandı" ya da "Gelmedi" olarak işaretler; saati gelmemiş randevuda bu düğmeler görünmez (TC-APT-14). — elle
 - **AC-8.15** İlişki sonlandırılınca üye S25'ten kalkar (TC-APT-16). — elle
 - **AC-8.16** Kural testleri RT-10, RT-11, RT-12, RT-13, RT-14, RT-15, RT-18 geçer (TC-APT-17). — kural testi
+- **AC-8.17** Antrenör S05'te tanıtım yazısını, uzmanlık alanlarını (en fazla 5), deneyim yılını ve yeni öğrenci kabulünü kaydeder; S23'te müsaitlik aralığı ekler, düzenler ve siler; bir ders süresinden kısa ya da bitişi başlangıcından önce olan aralık kaydedilmez (FR-APT-01, FR-APT-02, TC-APT-05). — birim testi, widget testi
 
 ## Kapsam Dışı
 

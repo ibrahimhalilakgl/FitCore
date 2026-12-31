@@ -1,4 +1,4 @@
-// P-4.4 – Antrenör profilleri: listeleme, atama ve antrenörlükten çıkarma
+// P-4.4, P-8.2 – Antrenör profilleri: listeleme, atama ve antrenörlükten çıkarma
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,6 +6,7 @@ import '../core/constants/collections.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
 import '../core/utils/formatters.dart';
+import '../core/utils/slot_utils.dart';
 import '../models/app_user.dart';
 import '../models/enums.dart';
 import '../models/trainer_client.dart';
@@ -41,6 +42,48 @@ class TrainerProfileRepository {
       _firestore.collection(Collections.trainerProfiles);
   CollectionReference<Map<String, dynamic>> get _users =>
       _firestore.collection(Collections.users);
+
+  // P-8.2
+  /// Bir antrenörün profilini canlı dinler; kayıt yoksa null yayar.
+  Stream<TrainerProfile?> watchProfile(String trainerId) {
+    return _profiles
+        .doc(trainerId)
+        .snapshots()
+        .map((snapshot) {
+          final data = snapshot.data();
+          return data == null
+              ? null
+              : TrainerProfile.fromMap(snapshot.id, data);
+        })
+        .handleError((Object error) => throw mapFailure(error));
+  }
+
+  /// Antrenörün kendi tanıtım alanlarını günceller. Yalnızca bu dört alan
+  /// yazılır; Security Rules antrenörün salonunu ya da etkinliğini
+  /// değiştirmesine izin vermez.
+  // FR-APT-01
+  Future<void> updateOwnProfile({
+    required String trainerId,
+    required List<Specialty> specialties,
+    required int experienceYears,
+    required bool isAcceptingClients,
+    String? bio,
+  }) async {
+    final specialtyError = AppointmentValidators.specialties(specialties);
+    if (specialtyError != null) throw ValidationFailure(specialtyError);
+    final text = bio?.trim() ?? '';
+    try {
+      await _profiles.doc(trainerId).update({
+        'bio': text.isEmpty ? FieldValue.delete() : text,
+        'specialties': [for (final item in specialties) item.value],
+        'experienceYears': experienceYears,
+        'isAcceptingClients': isAcceptingClients,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
 
   /// Salonun etkin antrenörlerini ada göre sıralı, canlı dinler.
   Stream<List<TrainerProfile>> watchGymTrainers(String gymId) {

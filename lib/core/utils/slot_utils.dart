@@ -1,9 +1,12 @@
-// P-8.1 – Randevu saat hesapları: arayüzden ve Firebase'den bağımsız saf
-// işlevler
+// P-8.1, P-8.2 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
+// Firebase'den bağımsız saf işlevler
 import '../../models/appointment.dart';
 import '../../models/enums.dart';
+import '../../models/gym.dart';
 import '../../models/trainer_availability.dart';
+import '../constants/app_strings.dart';
 import 'gym_rules.dart';
+import 'validators.dart';
 
 /// Üretilen bir randevu dilimi: başlangıç, bitiş ve kilit anahtarı.
 typedef TimeSlot = ({DateTime startAt, DateTime endAt, String slotKey});
@@ -174,4 +177,63 @@ abstract final class SlotUtils {
             appointment.status == AppointmentStatus.approved) &&
         appointment.startAt.isAfter(now);
   }
+}
+
+// P-8.2
+/// Antrenör profili, müsaitlik ve randevu formlarının doğrulayıcıları
+/// (docs/modules/trainer-appointment.md, Bölüm 6).
+abstract final class AppointmentValidators {
+  /// Bir antrenörün seçebileceği en fazla uzmanlık alanı.
+  static const int maxSpecialties = 5;
+
+  static const String specialtiesMessage =
+      'En fazla 5 uzmanlık alanı seçebilirsiniz.';
+  static const String endBeforeStartMessage =
+      'Bitiş, başlangıçtan sonra olmalıdır.';
+  static const String overlapMessage =
+      'Bu aralık, aynı gündeki başka bir aralıkla çakışıyor.';
+
+  static String tooShortMessage(int sessionMinutes) =>
+      'Aralık en az $sessionMinutes dakika olmalıdır.';
+
+  static String? bio(String? value) => Validators.maxLength(value, 500);
+
+  /// Deneyim yılı: 0–50, tam sayı.
+  static String? experienceYears(String? value) {
+    final error = Validators.numberRange(value, 0, 50);
+    if (error != null) return error;
+    return int.tryParse(value!.trim()) == null
+        ? AppStrings.validationNumberRange('0', '50')
+        : null;
+  }
+
+  static String? specialties(Iterable<Specialty> selected) =>
+      selected.length > maxSpecialties ? specialtiesMessage : null;
+
+  static String? note(String? value) => Validators.maxLength(value, 200);
+
+  /// Müsaitlik aralığında hata varsa mesajını, yoksa null döndürür: bitiş
+  /// başlangıçtan sonra olmalı, aralık en az bir ders süresi kadar uzun
+  /// olmalı ve aynı gündeki başka bir aralıkla çakışmamalıdır.
+  // BR-APT-01
+  static String? availability({
+    required TrainerAvailability candidate,
+    required Iterable<TrainerAvailability> others,
+    required int sessionMinutes,
+  }) {
+    final start = GymSettingsRules.minutesOf(candidate.startTime);
+    final end = GymSettingsRules.minutesOf(candidate.endTime);
+    if (start == null || end == null || end <= start) {
+      return endBeforeStartMessage;
+    }
+    if (end - start < sessionMinutes) return tooShortMessage(sessionMinutes);
+    if (SlotUtils.overlapsAvailability(candidate, others)) {
+      return overlapMessage;
+    }
+    return null;
+  }
+
+  /// Haftanın gününün adı: 1 → "Pazartesi" … 7 → "Pazar".
+  static String weekdayLabel(int weekday) =>
+      GymHours.dayLabels[DayHours.weekdays[(weekday - 1) % 7]]!;
 }

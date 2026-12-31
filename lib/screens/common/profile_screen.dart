@@ -1,8 +1,9 @@
-// P-4.1 – S05 Profil ekranı
+// P-4.1, P-8.2 – S05 Profil ekranı
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_strings.dart';
+import '../../core/constants/permissions.dart';
 import '../../core/router/route_names.dart';
 import '../../core/theme/spacing.dart';
 import '../../core/utils/validators.dart';
@@ -16,8 +17,10 @@ import '../../widgets/app_feedback.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/permission_gate.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/user_avatar.dart';
+import 'trainer_profile_section.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -267,6 +270,14 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
                 label: AppStrings.save,
                 onPressed: _isDirty ? _save : null,
                 isLoading: isSaving,
+              ),
+              // P-8.2: antrenörün üyelere görünen tanıtım bilgileri.
+              PermissionGate(
+                permission: Permissions.trainerProfileManageOwn,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: Spacing.xl),
+                  child: TrainerProfileSection(trainerId: _user.id),
+                ),
               ),
             ],
           ),

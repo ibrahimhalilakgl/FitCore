@@ -1,0 +1,111 @@
+// P-8.2 – Antrenör ve randevu testlerinin ortak verisi
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:yenifit/core/constants/permissions.dart';
+import 'package:yenifit/models/app_user.dart';
+import 'package:yenifit/models/enums.dart';
+
+import '../membership/membership_test_data.dart';
+
+export '../membership/membership_test_data.dart';
+
+const AppUser trainer = AppUser(
+  id: 't1',
+  email: 't1@ornek.com',
+  fullName: 'Deniz Antrenör',
+  fullNameLower: 'deniz antrenör',
+  role: UserRole.trainer,
+  gymId: 'g1',
+  isActive: true,
+);
+
+const AppUser memberAli = AppUser(
+  id: 'u1',
+  email: 'u1@ornek.com',
+  fullName: 'Ali Kaya',
+  fullNameLower: 'ali kaya',
+  role: UserRole.member,
+  gymId: 'g1',
+  isActive: true,
+);
+
+/// Salonu, antrenör ve üye rollerini, bir antrenörü ve profilini yazar.
+Future<void> seedTrainerGym(
+  FirebaseFirestore firestore, {
+  bool isAcceptingClients = true,
+  int sessionMinutes = 60,
+  int cancelHours = 12,
+}) async {
+  await seedGym(firestore);
+  await firestore.collection('gyms').doc('g1').update({
+    'settings.sessionDurationMinutes': sessionMinutes,
+    'settings.appointmentCancelHours': cancelHours,
+  });
+  await firestore.collection('roles').doc('trainer').set({
+    'name': 'Antrenör',
+    'description': 'Antrenör',
+    'permissions': Permissions.trainer,
+    'isSystem': false,
+    'sortOrder': 3,
+  });
+  await firestore.collection('roles').doc('member').set({
+    'name': 'Üye',
+    'description': 'Üye',
+    'permissions': Permissions.member,
+    'isSystem': false,
+    'sortOrder': 4,
+  });
+  await firestore.collection('users').doc(trainer.id).set(trainer.toMap());
+  await firestore.collection('users').doc(memberAli.id).set(memberAli.toMap());
+  await seedTrainerProfile(
+    firestore,
+    trainer.id,
+    trainer.fullName,
+    isAcceptingClients: isAcceptingClients,
+  );
+}
+
+Future<void> seedTrainerProfile(
+  FirebaseFirestore firestore,
+  String id,
+  String name, {
+  bool isAcceptingClients = true,
+  bool isActive = true,
+  List<String> specialties = const ['strength'],
+  String gymId = 'g1',
+  String? bio,
+}) {
+  return firestore.collection('trainer_profiles').doc(id).set({
+    'gymId': gymId,
+    'userId': id,
+    'fullName': name,
+    'fullNameLower': name.toLowerCase(),
+    'bio': ?bio,
+    'specialties': specialties,
+    'experienceYears': 4,
+    'isAcceptingClients': isAcceptingClients,
+    'isActive': isActive,
+  });
+}
+
+/// Bir müsaitlik aralığı yazar ve kimliğini döndürür.
+Future<String> seedAvailability(
+  FirebaseFirestore firestore, {
+  required int weekday,
+  required String start,
+  required String end,
+  String trainerId = 't1',
+  String gymId = 'g1',
+  bool isActive = true,
+  String? id,
+}) async {
+  final doc = firestore.collection('trainer_availability').doc(id);
+  await doc.set({
+    'gymId': gymId,
+    'trainerId': trainerId,
+    'weekday': weekday,
+    'startTime': start,
+    'endTime': end,
+    'isActive': isActive,
+  });
+  return doc.id;
+}

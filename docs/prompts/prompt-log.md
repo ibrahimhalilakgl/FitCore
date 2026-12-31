@@ -813,3 +813,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Boş saatler veritabanında saklanmaz; antrenörün haftalık müsaitliğinden ve salonun ders süresinden her seferinde hesaplanır, dolu saatler (kilit kayıtları) çıkarılır. Saat anahtarı başlangıcın UTC karşılığından üretilir; böylece aynı an, telefonun saat dilimi ne olursa olsun aynı kilit kimliğine denk gelir (BR-APT-05). Durum geçişleri tek bir işlevde toplanır (`allowedTransitions`); ekranlar yalnızca bu işlevin izin verdiği düğmeleri gösterecek. İptal süresinde sınır değeri, Security Rules'taki koşulla aynıdır: süre kesinlikle fazla olmalı. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-059 — Antrenör profili ve müsaitlik (P-8.2)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-8.2 (`docs/prompts/08-trainer-appointment.md`) |
+| **Verilen komut** | Küme 08, sıradaki prompt. |
+| **Çıktı** | `trainer_profile_repository.dart` içine `watchProfile`, `updateOwnProfile`; `lib/repositories/trainer_availability_repository.dart`; `lib/providers/appointment/availability_providers.dart`; `slot_utils.dart` içine `AppointmentValidators`; `lib/screens/common/trainer_profile_section.dart` (S05'in antrenör bölümü; `profile_screen.dart` bağladı); `lib/screens/trainer/availability_screen.dart` (S23). Testler: `test/unit/appointment/availability_test.dart`, `appointment_test_data.dart` (ortak veri), `test/widget/appointment/availability_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 11 test: AC-8.4, AC-8.17). |
+| **Tasarım notları** | Antrenör kendi profilinde yalnızca dört tanıtım alanını yazar; salonunu ya da etkinliğini değiştiremez, Security Rules da buna izin vermez. Profil bölümü rol karşılaştırmasıyla değil `trainer_profile.manage_own` yetkisiyle gösterilir. Müsaitlik aralığı kaydedilmeden önce saf bir işlevle doğrulanır: bitiş başlangıçtan sonra olmalı, aralık en az bir ders süresi kadar uzun olmalı, aynı gündeki başka aralıkla çakışmamalı (BR-APT-01). Aralık silinince alınmış randevular etkilenmez; yalnızca yeni boş saat üretilmez. Müsaitlik sorgusu salonla da sınırlanır ve sıralama istemcide yapılır; kural, sorgunun salonu belirtmesini ister. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/prompts/08-trainer-appointment.md`: AC-8.17 eklendi (kümede antrenör profilini ve S23'ü doğrulayan kriter yoktu). |
