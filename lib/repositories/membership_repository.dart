@@ -1,4 +1,4 @@
-// P-6.3 – P-6.5, P-6.7 – `memberships` koleksiyonunun veri erişimi
+// P-6.3 – P-6.5, P-6.7, P-7.4 – `memberships` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -88,6 +88,25 @@ class MembershipRepository {
                 ..sort((a, b) => b.startDate.compareTo(a.startDate)),
         )
         .handleError((Object error) => throw mapFailure(error));
+  }
+
+  // P-7.4
+  /// Bir üyenin bu salondaki üyeliklerini bir kez okur; girişte geçerli üyelik
+  /// aranırken kullanılır.
+  Future<List<Membership>> fetchMemberMemberships({
+    required String gymId,
+    required String memberId,
+  }) async {
+    try {
+      return _fromSnapshot(
+        await _memberships
+            .where('gymId', isEqualTo: gymId)
+            .where('memberId', isEqualTo: memberId)
+            .get(),
+      );
+    } catch (error) {
+      throw mapFailure(error);
+    }
   }
 
   // P-6.7

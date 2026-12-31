@@ -784,3 +784,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Bir test ilk çalıştırmada düştü: "Daha fazla göster" düğmesi test ekranının görünen alanının altında kaldığı için dokunuş ıskalıyordu; test, dokunmadan önce düğmeyi görünür yapacak biçimde düzeltildi. Ayrıca ilk yazdığım QR denetimi içeriği doğrulamıyordu (yalnızca bileşenin varlığına bakıyordu); kodun hangi içerikle çizildiğini doğrulayan denetimle değiştirildi. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/07-check-in.md`: S15 için AC-7.14 eklendi (kümede bu ekranı doğrulayan kriter yoktu). |
+
+### G-057 — Giriş-çıkış ekranı (P-7.4)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-7.4 (`docs/prompts/07-check-in.md`) |
+| **Verilen komut** | Küme 07'nin son zorunlu promptu (P-7.5 ikinci önceliklidir; uygulanmadı). |
+| **Çıktı** | `lib/providers/visit/check_in_controller.dart` (işlem denetleyicisi, içeridekiler ve bugün akışları, sayaç eşitleme); `lib/screens/gym/check_in_screen.dart` (S35: doluluk kartı, dört sekme, sonuç kartı); `lib/screens/gym/qr_scanner_view.dart` (kamera görünümü); `visit_utils.dart` içine `ScanDebouncer`; `user_repository.dart` içine `fetchUser`; `membership_repository.dart` içine `fetchMemberMemberships`. Testler: `test/unit/visit/scan_debouncer_test.dart`, `test/widget/visit/check_in_screen_test.dart`; `firestore-tests/tests/05-app-flows.test.js` içine küme 07'nin üç olumlu senaryosu. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 11 test: AC-7.3 – AC-7.6, AC-7.8 – AC-7.10, AC-7.12). `cd firestore-tests && npm test`: 70 kural testinin tamamı geçti; AC-7.13'teki senaryolar (RT-06, RT-09, üyenin kendi adına giriş açması, çıkışta `memberId` değiştirme) küme 02'de yazılmış testlerdedir, giriş-çıkışın gerçek yazma ve sorguları da üç yeni testle emülatörde doğrulandı. |
+| **Gerçek kamerayla denenmeyen** | Ekran testleri kamera yerine sahte bir okuyucu kullanır: testte "kod okundu" olayı düğmeyle üretilir. `mobile_scanner` paketinin gerçek kamerayla okuması, kamera izni penceresi ve sanal cihazdaki kamera davranışı otomatik testle doğrulanmadı; AC-7.11 ve AC-7.12'nin gerçek cihaz kısmı öğrenciye bırakıldı. Sanal cihazda kamera yoksa QR senaryoları "Elle" sekmesiyle denenir. |
+| **Tasarım notları** | QR ve elle işlem aynı akıştan geçer: üye bulunur, üyelikleri ve açık kaydı okunur, karar saf işlevle verilir (`evaluateVisit`), sonra repository yazar; fark yalnızca kayda yazılan yöntemdir (BR-VIS-08). Aynı kod 5 saniye içinde yeniden okunursa yok sayılır (BR-VIS-07). Kamera bileşeni yalnızca "QR Okut" sekmesi görünürken ağaçtadır; sekmeden çıkınca kamera kapanır. Başka salonun üyesi Security Rules gereği okunamaz; uygulama bunu "Bu kullanıcı salonunuzun üyesi değil." olarak gösterir ve adını göstermez. Kamera görünümü bir provider üzerinden alınır; bu sayede test gerçek kameraya ihtiyaç duymaz. |
+| **Sonuç** | Küme 07'nin dört zorunlu promptu tamamlandı. |
+| **Doküman değişikliği** | `docs/modules/check-in.md` Bölüm 9: kameranın izin dışı bir nedenle açılamaması durumu. `docs/prompts/07-check-in.md`: AC-7.3 – AC-7.6, AC-7.8 – AC-7.10 ve AC-7.12'nin doğrulama türleri genişletildi; AC-7.13'e olumlu senaryolar eklendi. `docs/prompts/README.md` Bölüm 5: küme 07 satırı gerçek dosya adlarıyla güncellendi. |

@@ -1,4 +1,4 @@
-// P-7.1 – Giriş-çıkış: QR içeriği, giriş değerlendirmesi ve doluluk etiketi
+// P-7.1, P-7.4 – Giriş-çıkış: QR içeriği, giriş değerlendirmesi ve doluluk etiketi
 import '../../models/app_user.dart';
 import '../../models/enums.dart';
 import '../../models/gym_visit.dart';
@@ -138,5 +138,34 @@ abstract final class VisitUtils {
     final hours = minutes ~/ 60;
     final rest = minutes % 60;
     return hours == 0 ? '$rest dk' : '$hours sa $rest dk';
+  }
+}
+
+// P-7.4
+/// Aynı QR kodun kısa süre içinde yeniden okunmasını ayıklar. Kamera, kodu
+/// kadrajda kaldığı sürece saniyede birçok kez okur; ikinci okuma işlenirse
+/// giriş yapan üye hemen çıkış yapmış olurdu.
+// BR-VIS-07
+class ScanDebouncer {
+  ScanDebouncer({this.window = const Duration(seconds: 5)});
+
+  /// Aynı kodun yok sayılacağı süre.
+  final Duration window;
+
+  String? _lastCode;
+  DateTime? _lastAt;
+
+  /// [code] şimdi işlenmeli mi. Aynı kod [window] içinde yeniden gelirse false
+  /// döner; farklı kod her zaman işlenir.
+  bool shouldProcess(String code, DateTime now) {
+    final lastAt = _lastAt;
+    if (_lastCode == code &&
+        lastAt != null &&
+        now.difference(lastAt) < window) {
+      return false;
+    }
+    _lastCode = code;
+    _lastAt = now;
+    return true;
   }
 }

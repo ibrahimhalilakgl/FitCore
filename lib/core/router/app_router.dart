@@ -21,6 +21,7 @@ import '../../screens/common/role_menu_screen.dart';
 import '../../screens/common/role_navigation.dart';
 import '../../screens/common/role_shell.dart';
 import '../../screens/common/settings_screen.dart';
+import '../../screens/gym/check_in_screen.dart';
 import '../../screens/gym/gym_settings_screen.dart';
 import '../../screens/gym/gym_shell.dart';
 import '../../screens/gym/member_detail_screen.dart';
@@ -171,6 +172,8 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.gymPackages) return const PackagesScreen();
   // P-6.3
   if (route == Routes.gymMembers) return const MembersScreen();
+  // P-7.4
+  if (route == Routes.gymCheckIn) return const CheckInScreen();
   // P-6.5
   if (route == Routes.gymMemberDetail) {
     return MemberDetailScreen(memberId: state.pathParameters['memberId'] ?? '');

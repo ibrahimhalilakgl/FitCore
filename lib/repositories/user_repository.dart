@@ -1,4 +1,5 @@
-// P-3.1, P-4.1 – P-4.3, P-5.3, P-6.3 – `users` koleksiyonunun veri erişimi
+// P-3.1, P-4.1 – P-4.3, P-5.3, P-6.3, P-7.4 – `users` koleksiyonunun veri
+// erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -305,6 +306,19 @@ class UserRepository {
           ],
         )
         .handleError((Object error) => throw mapFailure(error));
+  }
+
+  // P-7.4
+  /// Kullanıcının kaydını bir kez okur; kayıt yoksa null döner. QR okutulunca
+  /// üyeyi bulmak için kullanılır.
+  Future<AppUser?> fetchUser(String uid) async {
+    try {
+      final snapshot = await _users.doc(uid).get();
+      final data = snapshot.data();
+      return data == null ? null : AppUser.fromMap(snapshot.id, data);
+    } catch (error) {
+      throw mapFailure(error);
+    }
   }
 
   /// Kullanıcının kaydını canlı dinler; kayıt yoksa null yayar. Rol, salon ya

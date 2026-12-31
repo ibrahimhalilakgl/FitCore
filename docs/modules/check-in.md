@@ -113,6 +113,7 @@ Bu modülde serbest metin girişi yoktur. Elle arama alanı en az 2 karakter gir
 | Başka salonun üyesi ya da salonsuz kullanıcı | "Bu kullanıcı salonunuzun üyesi değil." |
 | Geçerli üyelik yok | BR-VIS-04'teki nedenlerden biri |
 | Kamera izni reddedildi | "QR okutmak için kamera izni gerekiyor. İzin veremiyorsanız elle giriş yapabilirsiniz." |
+| Kamera başka bir nedenle açılamadı (ör. cihazda kamera yok) | "Kamera kullanılamıyor. Elle giriş yapabilirsiniz." |
 | Salon askıda | "Salonunuz askıda olduğu için giriş kaydı yapılamıyor." |
 | Uygulama girişe izin verdi ama Security Rules reddetti (üyelik bu arada geçersiz olmuş) | "Üyeliği geçerli değil." |
 | Çıkışı zaten yapılmış kayıt için yeniden çıkış | "Bu üyenin çıkışı zaten yapılmış." |

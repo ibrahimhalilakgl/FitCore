@@ -79,17 +79,17 @@ Ekran açıldığında reconcileOccupancy çalıştırılır.
 
 - **AC-7.1** QR içeriği geçerli biçimde `uid` döndürür; farklı biçim `null` döndürür (BR-VIS-01, TC-VIS-01). — birim testi
 - **AC-7.2** Doluluk etiketi sınır değerlerde doğrudur: %59 sakin, %60 normal, %85 normal, %86 yoğun (BR-VIS-12, TC-VIS-02). — birim testi
-- **AC-7.3** Geçerli üyeliği olan ve içeride olmayan üye için sonuç giriştir (TC-VIS-03). — birim testi
-- **AC-7.4** Açık kaydı olan üye için sonuç çıkıştır (TC-VIS-04). — birim testi
-- **AC-7.5** Süresi dolmuş, dondurulmuş, henüz başlamamış üyelikte ve hiç üyelik yokken ret, doğru nedenle döner (TC-VIS-05, TC-VIS-06). — birim testi
-- **AC-7.6** Başka salonun üyesi için sonuç "Bu kullanıcı salonunuzun üyesi değil." retidir (TC-VIS-07). — birim testi
+- **AC-7.3** Geçerli üyeliği olan ve içeride olmayan üye için sonuç giriştir (TC-VIS-03). — birim testi, widget testi
+- **AC-7.4** Açık kaydı olan üye için sonuç çıkıştır (TC-VIS-04). — birim testi, widget testi
+- **AC-7.5** Süresi dolmuş, dondurulmuş, henüz başlamamış üyelikte ve hiç üyelik yokken ret, doğru nedenle döner (TC-VIS-05, TC-VIS-06). — birim testi, widget testi
+- **AC-7.6** Başka salonun üyesi için sonuç "Bu kullanıcı salonunuzun üyesi değil." retidir (TC-VIS-07). — birim testi, widget testi
 - **AC-7.7** Giriş ve çıkış, sayaç değişikliğiyle aynı toplu yazmada yapılır (BR-VIS-05). — birim testi
-- **AC-7.8** Giriş ve çıkıştan sonra `gyms.currentOccupancy`, açık kayıt sayısına eşittir. — elle
-- **AC-7.9** Aynı kod 5 saniye içinde iki kez okununca tek işlem yapılır (TC-VIS-09). — birim testi
-- **AC-7.10** Elle giriş ve çıkış QR ile aynı sonucu verir; kayıtta `method: manual` yazar (TC-VIS-10). — elle
+- **AC-7.8** Giriş ve çıkıştan sonra `gyms.currentOccupancy`, açık kayıt sayısına eşittir. — widget testi, elle
+- **AC-7.9** Aynı kod 5 saniye içinde iki kez okununca tek işlem yapılır (TC-VIS-09). — birim testi, widget testi
+- **AC-7.10** Elle giriş ve çıkış QR ile aynı sonucu verir; kayıtta `method: manual` yazar (TC-VIS-10). — widget testi, elle
 - **AC-7.11** Doluluk, giriş ve çıkıştan sonra ekranlarda yenileme gerektirmeden değişir (TC-VIS-12). — elle
-- **AC-7.12** Kamera izni reddedilince açıklama ve elle giriş bağlantısı görünür; uygulama çökmez (TC-VIS-14). — elle
-- **AC-7.13** Kural testleri: RT-06, RT-09; üyenin kendi adına giriş kaydı oluşturması; çıkışta `memberId` alanının değiştirilmesi — hepsi reddedilir (TC-VIS-15). — kural testi
+- **AC-7.12** Kamera izni reddedilince açıklama ve elle giriş bağlantısı görünür; uygulama çökmez (TC-VIS-14). — widget testi (açıklama ve bağlantı), elle (gerçek izin penceresi)
+- **AC-7.13** Kural testleri: RT-06, RT-09; üyenin kendi adına giriş kaydı oluşturması; çıkışta `memberId` alanının değiştirilmesi — hepsi reddedilir (TC-VIS-15). Ayrıca uygulamanın giriş ve çıkışta yaptığı toplu yazmalar ile giriş-çıkış ekranlarının sorguları emülatörde kurallardan geçer (olumlu senaryolar, `firestore-tests/tests/05-app-flows.test.js`). — kural testi
 - **AC-7.14** S15'te QR kodun içeriği oturumdaki üyenin kimliğini taşır; geçerli üyelik yokken uyarı bandı, geçmiş boşken boş durum görünür; geçmiş yeniden eskiye listelenir ve çıkışı olmayan kayıtta "İçeride" yazar. — widget testi
 
 Emülatörde kamera yoksa QR senaryoları elle girişle doğrulanır ve bu, raporda belirtilir.

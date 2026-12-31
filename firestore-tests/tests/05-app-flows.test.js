@@ -1,12 +1,12 @@
-// P-2.10 – Kural testleri: uygulamanın küme 05 ve 06'da yaptığı yazma ve sorgular
-// (olumlu senaryolar; AC-5.14, AC-6.18)
+// P-2.10 – Kural testleri: uygulamanın küme 05, 06 ve 07'de yaptığı yazma ve
+// sorgular (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
 // emülatöre gönderir; böylece uygulamanın yaptığı iş ile kuralların izin
 // verdiği iş arasındaki bir uyumsuzluk burada yakalanır.
 const { after, before, beforeEach, test } = require('node:test');
-const { addDoc, collection, deleteField, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, updateDoc, where, writeBatch } = require('firebase/firestore');
+const { addDoc, collection, deleteField, doc, getCountFromServer, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp, updateDoc, where, writeBatch } = require('firebase/firestore');
 const h = require('../helpers/setup');
 
 let env;
@@ -214,4 +214,65 @@ test('Platform yöneticisi: salonları listeler, askıya alır, yeniden açar ve
   reopen.update(doc(db, 'gyms', 'gymS'), { status: 'active', updatedAt: serverTimestamp() });
   addAuditLog(db, reopen, 'admin', 'super_admin', 'gym.reactivated', 'gyms', 'gymS');
   await h.assertSucceeds(reopen.commit());
+});
+
+// ---- Küme 07: giriş-çıkış
+
+test('Salon yöneticisi: giriş ve çıkış toplu yazmaları (kayıt ve doluluk sayacı) kabul edilir', async () => {
+  const db = h.as(env, 'ownerA');
+  const visit = doc(collection(db, 'gym_visits'));
+
+  const checkIn = writeBatch(db);
+  checkIn.set(visit, {
+    gymId: 'gymA', memberId: 'memberA2', memberName: 'Üye A İki', membershipId: 'mA2',
+    checkInAt: h.fromNow(0), method: 'manual', autoClosed: false, createdBy: 'ownerA',
+    checkOutAt: null, ...stamps(),
+  });
+  // Salon kaydında yalnızca sayaç yazılır.
+  checkIn.update(doc(db, 'gyms', 'gymA'), { currentOccupancy: increment(1) });
+  await h.assertSucceeds(checkIn.commit());
+
+  const checkOut = writeBatch(db);
+  checkOut.update(visit, { checkOutAt: h.fromNow(0), updatedAt: serverTimestamp() });
+  checkOut.update(doc(db, 'gyms', 'gymA'), { currentOccupancy: increment(-1) });
+  await h.assertSucceeds(checkOut.commit());
+
+  // Sayacın gerçek sayıya eşitlenmesi
+  await h.assertSucceeds(updateDoc(doc(db, 'gyms', 'gymA'), { currentOccupancy: 1 }));
+});
+
+test('Salon yöneticisi: giriş-çıkış ekranının okumaları ve sorguları kabul edilir; başka salonun üyesini okuyamaz', async () => {
+  const db = h.as(env, 'ownerA');
+  // Okutulan üyenin bulunması
+  await h.assertSucceeds(getDoc(doc(db, 'users', 'memberA')));
+  // Başka salonun üyesi okunamaz; uygulama bunu "salonunuzun üyesi değil" olarak gösterir.
+  await h.assertFails(getDoc(doc(db, 'users', 'memberB')));
+  // Üyenin açık kaydı
+  await h.assertSucceeds(getDocs(query(
+    collection(db, 'gym_visits'),
+    where('gymId', '==', 'gymA'), where('memberId', '==', 'memberA'), where('checkOutAt', '==', null),
+  )));
+  // İçeridekiler
+  await h.assertSucceeds(getDocs(query(
+    collection(db, 'gym_visits'),
+    where('gymId', '==', 'gymA'), where('checkOutAt', '==', null), orderBy('checkInAt', 'desc'),
+  )));
+  // Bugün
+  await h.assertSucceeds(getDocs(query(
+    collection(db, 'gym_visits'),
+    where('gymId', '==', 'gymA'), where('checkInAt', '>=', h.fromNow(-12 * h.HOUR)), orderBy('checkInAt', 'desc'),
+  )));
+  // Üye detayındaki son girişler
+  await h.assertSucceeds(getDocs(query(collection(db, 'gym_visits'), where('gymId', '==', 'gymA'), where('memberId', '==', 'memberA'))));
+  // Açık kayıt sayısı (sayım sorgusu)
+  await h.assertSucceeds(getCountFromServer(query(
+    collection(db, 'gym_visits'),
+    where('gymId', '==', 'gymA'), where('checkOutAt', '==', null),
+  )));
+});
+
+test('Üye: giriş geçmişini sıralı ve sınırlı sorgular; başkasının geçmişini sorgulayamaz', async () => {
+  const db = h.as(env, 'memberA');
+  await h.assertSucceeds(getDocs(query(collection(db, 'gym_visits'), where('memberId', '==', 'memberA'), orderBy('checkInAt', 'desc'), limit(20))));
+  await h.assertFails(getDocs(query(collection(db, 'gym_visits'), where('memberId', '==', 'memberA2'), orderBy('checkInAt', 'desc'), limit(20))));
 });
