@@ -1,4 +1,4 @@
-// P-8.3, P-8.4 – `appointments` ve `appointment_slots` koleksiyonlarının veri
+// P-8.3 – P-8.5 – `appointments` ve `appointment_slots` koleksiyonlarının veri
 // erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +14,7 @@ import '../models/appointment.dart';
 import '../models/appointment_slot.dart';
 import '../models/enums.dart';
 import '../models/membership.dart';
+import '../models/trainer_client.dart';
 import '../models/trainer_profile.dart';
 import '../services/firebase_providers.dart';
 import 'notification_repository.dart';
@@ -249,6 +250,311 @@ class AppointmentRepository {
         rethrow;
       }
       return document.id;
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-8.5
+  static const String statusChangedMessage = 'Bu randevunun durumu değişti.';
+  static const String notYetStartedMessage = 'Randevu saati henüz gelmedi.';
+  static const String expiredRequestNote = 'Süresi içinde yanıtlanmadı';
+
+  /// Bir toplu yazmaya konan en fazla işlem sayısı (Firestore sınırı 500).
+  static const int maxBatchWrites = 450;
+
+  /// Antrenörün bütün randevuları, başlangıca göre sıralı; canlı dinlenir.
+  Stream<List<Appointment>> watchTrainerAppointments(String trainerId) {
+    return _appointments
+        .where('trainerId', isEqualTo: trainerId)
+        .orderBy('startAt')
+        .snapshots()
+        .map(_fromSnapshot)
+        .handleError((Object error) => throw mapFailure(error));
+  }
+
+  /// Randevunun güncel kaydını okur ve [actor] tarafının onu [target] durumuna
+  /// geçirip geçiremeyeceğini denetler (docs/04, Bölüm 5). Karar ekrandaki
+  /// kopyaya göre değil bu kayda göre verilir.
+  Future<Appointment> _currentFor(
+    String appointmentId,
+    AppointmentActor actor,
+    AppointmentStatus target,
+  ) async {
+    final snapshot = await _appointments.doc(appointmentId).get();
+    final data = snapshot.data();
+    if (data == null) throw const NotFoundFailure();
+    final appointment = Appointment.fromMap(snapshot.id, data);
+    if (!SlotUtils.allowedTransitions(
+      appointment.status,
+      actor,
+    ).contains(target)) {
+      throw const ValidationFailure(statusChangedMessage);
+    }
+    return appointment;
+  }
+
+  DocumentReference<Map<String, dynamic>> _lockOf(Appointment appointment) =>
+      _slots.doc(
+        AppointmentSlot.buildId(appointment.trainerId, appointment.slotKey),
+      );
+
+  /// Talebi onaylar. Tek toplu yazmadır: randevu `approved` olur; antrenör ile
+  /// üye arasında öğrenci ilişkisi yoksa oluşturulur, sonlanmışsa yeniden
+  /// etkinleştirilir; üyeye bildirim gider.
+  // BR-APT-07
+  Future<void> approve({
+    required AppUser actor,
+    required String appointmentId,
+    required DateTime now,
+    String? responseNote,
+  }) async {
+    try {
+      final appointment = await _currentFor(
+        appointmentId,
+        AppointmentActor.trainer,
+        AppointmentStatus.approved,
+      );
+      final note = responseNote?.trim() ?? '';
+      final linkId = TrainerClient.buildId(
+        appointment.trainerId,
+        appointment.memberId,
+      );
+      final links = _firestore.collection(Collections.trainerClients);
+      // İlişki kimliğiyle değil sorguyla aranır: kayıt yokken kimlikle okumayı
+      // Security Rules reddeder.
+      final existing = await links
+          .where('trainerId', isEqualTo: appointment.trainerId)
+          .where('memberId', isEqualTo: appointment.memberId)
+          .get();
+      final batch = _firestore.batch();
+      batch.update(_appointments.doc(appointment.id), {
+        'status': AppointmentStatus.approved.value,
+        if (note.isNotEmpty) 'responseNote': note,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      if (existing.docs.isEmpty) {
+        final link = TrainerClient(
+          id: linkId,
+          gymId: appointment.gymId,
+          trainerId: appointment.trainerId,
+          trainerName: appointment.trainerName,
+          memberId: appointment.memberId,
+          memberName: appointment.memberName,
+          status: ClientStatus.active,
+          source: ClientSource.appointment,
+          sourceAppointmentId: appointment.id,
+          startedAt: now,
+          createdBy: actor.id,
+        );
+        batch.set(links.doc(linkId), {
+          ...link.toMap(),
+          'createdAt': FieldValue.serverTimestamp(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      } else if (existing.docs.first.data()['status'] !=
+          ClientStatus.active.value) {
+        batch.update(existing.docs.first.reference, {
+          'status': ClientStatus.active.value,
+          'startedAt': Timestamp.fromDate(now),
+          'endedAt': FieldValue.delete(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+      _notifications.addToBatch(
+        batch,
+        userId: appointment.memberId,
+        gymId: appointment.gymId,
+        type: NotificationType.appointmentApproved,
+        title: 'Randevunuz onaylandı',
+        body:
+            '${appointment.trainerName} ile '
+            '${AppDateUtils.dayTime(appointment.startAt)} randevunuz onaylandı.',
+        relatedType: Collections.appointments,
+        relatedId: appointment.id,
+        createdBy: actor.id,
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Talebi reddeder. Tek toplu yazmadır: randevu `rejected` olur, kilit
+  /// silinir (saat yeniden boşalır), üyeye bildirim gider.
+  // BR-APT-08
+  Future<void> reject({
+    required AppUser actor,
+    required String appointmentId,
+    String? responseNote,
+  }) async {
+    try {
+      final appointment = await _currentFor(
+        appointmentId,
+        AppointmentActor.trainer,
+        AppointmentStatus.rejected,
+      );
+      final batch = _firestore.batch();
+      _addRejectionToBatch(batch, actor, appointment, responseNote);
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  void _addRejectionToBatch(
+    WriteBatch batch,
+    AppUser actor,
+    Appointment appointment,
+    String? responseNote,
+  ) {
+    final note = responseNote?.trim() ?? '';
+    batch.update(_appointments.doc(appointment.id), {
+      'status': AppointmentStatus.rejected.value,
+      if (note.isNotEmpty) 'responseNote': note,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    batch.delete(_lockOf(appointment));
+    _notifications.addToBatch(
+      batch,
+      userId: appointment.memberId,
+      gymId: appointment.gymId,
+      type: NotificationType.appointmentRejected,
+      title: 'Randevu talebiniz reddedildi',
+      body:
+          '${appointment.trainerName}, '
+          '${AppDateUtils.dayTime(appointment.startAt)} talebinizi reddetti.',
+      relatedType: Collections.appointments,
+      relatedId: appointment.id,
+      createdBy: actor.id,
+    );
+  }
+
+  /// Antrenör onaylı randevuyu iptal eder; neden zorunludur. Tek toplu
+  /// yazmadır: randevu `cancelled` olur, kilit silinir, üyeye bildirim gider.
+  // BR-APT-09
+  Future<void> cancelByTrainer({
+    required AppUser actor,
+    required String appointmentId,
+    required String reason,
+  }) async {
+    final text = reason.trim();
+    final reasonError = MembershipValidators.cancelReason(text);
+    if (reasonError != null) throw ValidationFailure(reasonError);
+    try {
+      final appointment = await _currentFor(
+        appointmentId,
+        AppointmentActor.trainer,
+        AppointmentStatus.cancelled,
+      );
+      final batch = _firestore.batch();
+      _addCancellationToBatch(
+        batch,
+        actor: actor,
+        appointment: appointment,
+        notifyUserId: appointment.memberId,
+        reason: text,
+      );
+      await batch.commit();
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// İptalin üç kaydı: randevu, kilidin silinmesi ve karşı tarafa bildirim.
+  void _addCancellationToBatch(
+    WriteBatch batch, {
+    required AppUser actor,
+    required Appointment appointment,
+    required String notifyUserId,
+    required String reason,
+  }) {
+    batch.update(_appointments.doc(appointment.id), {
+      'status': AppointmentStatus.cancelled.value,
+      'cancelledBy': actor.id,
+      if (reason.isNotEmpty) 'cancelReason': reason,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    batch.delete(_lockOf(appointment));
+    final when = AppDateUtils.dayTime(appointment.startAt);
+    _notifications.addToBatch(
+      batch,
+      userId: notifyUserId,
+      gymId: appointment.gymId,
+      type: NotificationType.appointmentCancelled,
+      title: 'Randevu iptal edildi',
+      body: reason.isEmpty
+          ? '$when randevusu iptal edildi.'
+          : '$when randevusu iptal edildi. Neden: $reason',
+      relatedType: Collections.appointments,
+      relatedId: appointment.id,
+      createdBy: actor.id,
+    );
+  }
+
+  /// Randevuyu "Tamamlandı" olarak işaretler.
+  Future<void> markCompleted({
+    required String appointmentId,
+    required DateTime now,
+  }) => _markOutcome(appointmentId, AppointmentStatus.completed, now);
+
+  /// Randevuyu "Gelmedi" olarak işaretler.
+  Future<void> markNoShow({
+    required String appointmentId,
+    required DateTime now,
+  }) => _markOutcome(appointmentId, AppointmentStatus.noShow, now);
+
+  /// Yalnızca başlangıç saati geçtikten sonra işaretlenebilir; kilit kaydı
+  /// silinmez (o saat artık geçmiştir).
+  // BR-APT-11
+  Future<void> _markOutcome(
+    String appointmentId,
+    AppointmentStatus outcome,
+    DateTime now,
+  ) async {
+    try {
+      final appointment = await _currentFor(
+        appointmentId,
+        AppointmentActor.trainer,
+        outcome,
+      );
+      if (!SlotUtils.canMarkOutcome(appointment, now)) {
+        throw const ValidationFailure(notYetStartedMessage);
+      }
+      await _appointments.doc(appointment.id).update({
+        'status': outcome.value,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  /// Başlangıç saati geçmiş bekleyen talepleri "Süresi içinde yanıtlanmadı"
+  /// notuyla reddeder; kaç talebin reddedildiğini döndürür.
+  // BR-APT-12
+  Future<int> rejectExpiredRequests({
+    required AppUser actor,
+    required DateTime now,
+  }) async {
+    try {
+      final expired = _fromSnapshot(
+        await _appointments
+            .where('trainerId', isEqualTo: actor.id)
+            .where('status', isEqualTo: AppointmentStatus.pending.value)
+            .where('startAt', isLessThan: Timestamp.fromDate(now))
+            .get(),
+      );
+      // Her ret üç işlem yazar: randevu, kilit ve bildirim.
+      const perBatch = maxBatchWrites ~/ 3;
+      for (var start = 0; start < expired.length; start += perBatch) {
+        final batch = _firestore.batch();
+        for (final appointment in expired.skip(start).take(perBatch)) {
+          _addRejectionToBatch(batch, actor, appointment, expiredRequestNote);
+        }
+        await batch.commit();
+      }
+      return expired.length;
     } catch (error) {
       throw mapFailure(error);
     }

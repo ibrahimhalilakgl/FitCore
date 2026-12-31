@@ -1,4 +1,4 @@
-// P-8.1 – P-8.3 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
+// P-8.1 – P-8.5 – Randevu saat hesapları ve doğrulayıcıları: arayüzden ve
 // Firebase'den bağımsız saf işlevler
 import '../../models/appointment.dart';
 import '../../models/enums.dart';
@@ -12,6 +12,14 @@ import 'validators.dart';
 
 /// Üretilen bir randevu dilimi: başlangıç, bitiş ve kilit anahtarı.
 typedef TimeSlot = ({DateTime startAt, DateTime endAt, String slotKey});
+
+/// Antrenörün randevularının S24'teki bölümleri.
+typedef TrainerAgenda = ({
+  List<Appointment> requests,
+  List<Appointment> upcoming,
+  List<Appointment> awaitingOutcome,
+  List<Appointment> past,
+});
 
 /// Randevunun durumunu değiştirebilen taraflar.
 enum AppointmentActor { member, trainer, gymManager }
@@ -170,6 +178,40 @@ abstract final class SlotUtils {
       // Diğer durumlar son durumdur; hiçbir taraf değiştiremez.
       _ => const {},
     };
+  }
+
+  // P-8.5
+  /// Antrenörün randevularını S24'ün bölümlerine ayırır: talepler (bekleyen,
+  /// gelecekteki), yaklaşan (onaylı, gelecekteki), işaretlenmeyi bekleyen
+  /// (onaylı, saati geçmiş) ve geçmiş (diğerleri, yeniden eskiye).
+  static TrainerAgenda trainerAgenda(
+    Iterable<Appointment> appointments,
+    DateTime now,
+  ) {
+    final requests = <Appointment>[];
+    final upcoming = <Appointment>[];
+    final awaiting = <Appointment>[];
+    final past = <Appointment>[];
+    for (final appointment in appointments) {
+      final isFuture = appointment.startAt.isAfter(now);
+      switch (appointment.status) {
+        case AppointmentStatus.pending when isFuture:
+          requests.add(appointment);
+        case AppointmentStatus.approved when isFuture:
+          upcoming.add(appointment);
+        case AppointmentStatus.approved:
+          awaiting.add(appointment);
+        default:
+          past.add(appointment);
+      }
+    }
+    int byStart(Appointment a, Appointment b) => a.startAt.compareTo(b.startAt);
+    return (
+      requests: requests..sort(byStart),
+      upcoming: upcoming..sort(byStart),
+      awaitingOutcome: awaiting..sort(byStart),
+      past: past..sort((a, b) => byStart(b, a)),
+    );
   }
 
   /// Randevu "açık" mı: bekliyor ya da onaylı ve başlangıcı gelecekte.

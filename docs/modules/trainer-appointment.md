@@ -179,6 +179,7 @@ Antrenör ayrıntısında (ekranın geri kalanı: `modules/user-role-management.
 | Antrenör başka bir salonda ya da antrenörlükten çıkarılmış | "Bu antrenörden randevu alınamıyor." |
 | İptal süresi geçmiş | "Randevuya {n} saatten az kaldığı için iptal edilemiyor." |
 | Ders saati gelmeden tamamlandı işaretlenmek istenir | "Randevu saati henüz gelmedi." |
+| Randevu bu arada başka bir duruma geçmiş (ör. üye iptal etmiş) | "Bu randevunun durumu değişti." |
 | Aynı randevuya ikinci değerlendirme | "Bu randevuyu zaten değerlendirdiniz." |
 
 ## 10. Diğer modüllerle ilişkiler

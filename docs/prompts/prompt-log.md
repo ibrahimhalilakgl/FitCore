@@ -858,3 +858,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Bir ekran testi yerleşim hatasıyla düştü: S17'nin başlığında "Yeni öğrenci almıyor" etiketi adla aynı satırdaydı ve dar ekranda taşıyordu. Etiket adın altına alındı (uygulama kodu düzeltildi). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/trainer-appointment.md` Bölüm 9: üç hata durumu ve mesajı (geçmiş ya da aralık dışı saat, kapalı PT modülü, başka salonun ya da çıkarılmış antrenör). |
+
+### G-062 — Antrenörün randevuları (P-8.5)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-8.5 (`docs/prompts/08-trainer-appointment.md`) |
+| **Verilen komut** | Küme 08, sıradaki prompt. |
+| **Çıktı** | `appointment_repository.dart` içine `watchTrainerAppointments`, `approve`, `reject`, `cancelByTrainer`, `markCompleted`, `markNoShow`, `rejectExpiredRequests`; `slot_utils.dart` içine `trainerAgenda`; `lib/providers/appointment/trainer_appointments_providers.dart`; `lib/screens/common/appointment_tile.dart` (ortak randevu satırı); `lib/screens/trainer/appointments_screen.dart` (S24). Testler: `test/unit/appointment/trainer_actions_test.dart`, `test/widget/appointment/trainer_appointments_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 13 test: AC-8.10, AC-8.11, AC-8.14). |
+| **Tasarım notları** | Her işlem randevunun güncel kaydını okuyup durum şemasına (`allowedTransitions`) göre karar verir; üye bu arada iptal ettiyse antrenör "Bu randevunun durumu değişti." mesajını görür. Onay tek toplu yazmadır: randevu, öğrenci ilişkisi (yoksa oluşturulur, sonlanmışsa yeniden etkinleşir) ve bildirim (BR-APT-07). Ret ve iptalde kilit kaydı silinir, saat yeniden boşalır; tamamlandı ve gelmedide kilit durur (BR-APT-08, BR-APT-09, BR-APT-11). Ekranda yalnızca o anda yapılabilecek işlemlerin düğmeleri gösterilir. Öğrenci ilişkisi kimliğiyle değil sorguyla aranır; kayıt yokken kimlikle okumayı kural reddeder. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/trainer-appointment.md` Bölüm 9: "Bu randevunun durumu değişti." hatası. `docs/prompts/08-trainer-appointment.md`: AC-8.14'ün doğrulama türü "birim testi, widget testi, elle" oldu. |

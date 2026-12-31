@@ -37,6 +37,7 @@ import '../../screens/member/qr_screen.dart';
 import '../../screens/member/trainer_detail_screen.dart';
 import '../../screens/member/trainers_screen.dart';
 import '../../screens/member/member_shell.dart';
+import '../../screens/trainer/appointments_screen.dart';
 import '../../screens/trainer/availability_screen.dart';
 import '../../screens/trainer/trainer_shell.dart';
 import 'route_guard.dart';
@@ -171,6 +172,10 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.adminApplications) return const GymApplicationsScreen();
   // P-8.2
   if (route == Routes.trainerAvailability) return const AvailabilityScreen();
+  // P-8.5
+  if (route == Routes.trainerAppointments) {
+    return const TrainerAppointmentsScreen();
+  }
   // P-5.4
   if (route == Routes.gymSettings) return const GymSettingsScreen();
   // P-6.2

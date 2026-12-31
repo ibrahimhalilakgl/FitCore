@@ -109,3 +109,54 @@ Future<String> seedAvailability(
   });
   return doc.id;
 }
+
+// P-8.5
+/// Bir randevu ve (istenirse) saatinin kilit kaydını yazar; randevunun
+/// kimliğini döndürür.
+Future<String> seedAppointment(
+  FirebaseFirestore firestore, {
+  required DateTime start,
+  String status = 'pending',
+  String memberId = 'u1',
+  String memberName = 'Ali Kaya',
+  String trainerId = 't1',
+  String trainerName = 'Deniz Antrenör',
+  String gymId = 'g1',
+  String? memberNote,
+  bool withLock = true,
+  String? id,
+}) async {
+  final utc = start.toUtc();
+  String two(int value) => value.toString().padLeft(2, '0');
+  final slotKey =
+      '${utc.year}${two(utc.month)}${two(utc.day)}${two(utc.hour)}'
+      '${two(utc.minute)}';
+  final doc = firestore.collection('appointments').doc(id);
+  await doc.set({
+    'gymId': gymId,
+    'trainerId': trainerId,
+    'trainerName': trainerName,
+    'memberId': memberId,
+    'memberName': memberName,
+    'membershipId': 'm1',
+    'startAt': Timestamp.fromDate(start),
+    'endAt': Timestamp.fromDate(start.add(const Duration(hours: 1))),
+    'slotKey': slotKey,
+    'status': status,
+    'memberNote': ?memberNote,
+  });
+  if (withLock) {
+    await firestore
+        .collection('appointment_slots')
+        .doc('${trainerId}_$slotKey')
+        .set({
+          'gymId': gymId,
+          'trainerId': trainerId,
+          'memberId': memberId,
+          'appointmentId': doc.id,
+          'slotKey': slotKey,
+          'startAt': Timestamp.fromDate(start),
+        });
+  }
+  return doc.id;
+}
