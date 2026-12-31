@@ -740,3 +740,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Doğrulama** | `firebase firestore:indexes --project yenifit-4b11b` çıktısı `firestore.indexes.json` ile karşılaştırıldı: projede 33 dizin var, dosyadakilerle birebir aynı, eksik ya da fazla yok. Yükleme anında iki yeni dizin "oluşturuluyor" durumundaydı; diğer 31'i hazırdı. Yüklenen kurallar, emülatörde 67 testi geçen dosyanın aynısıdır. |
 | **Dokunulmayanlar** | Aynı hesaptaki diğer Firebase projelerine (`ilanguard`, `ilka-cf89a`) hiçbir şey yüklenmedi; komutta proje açıkça belirtildi. |
 | **Sonuç** | Gerçek proje, depodaki kurallar ve dizinlerle aynı durumda. |
+
+### G-054 — QR ve giriş değerlendirme mantığı (P-7.1)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-7.1 (`docs/prompts/07-check-in.md`) |
+| **Verilen komut** | "bugünü de hallet kankam" — plandaki bugünkü iş küme 07 ve 08; küme 07'nin ilk promptu. |
+| **Çıktı** | `lib/core/utils/visit_utils.dart` (`VisitUtils`: `buildQrContent`, `parseQrContent`, `evaluateVisit`, `rejectionReason`, `occupancyLevel`, `stayText`; `VisitDecision` ve üç alt türü; `OccupancyLevel`). `test/unit/visit/visit_utils_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 8 test: AC-7.1 – AC-7.6). |
+| **Tasarım notları** | Kararı veren işlev saftır: üyeyi, görevlinin salonunu, üyelikleri ve açık kaydı alır; "giriş", "çıkış" ya da "ret" döndürür, veritabanına dokunmaz. Sonuç üç türden biridir (sealed class); ekran hangisi olduğunu atlamadan ele almak zorundadır. Açık kaydı olan üyede üyelik aranmaz; içerideki üye üyeliği bitse de çıkış yapabilir (BR-VIS-03). Doluluk oranı kesirli sayı hatası olmasın diye tam sayılarla karşılaştırılır. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/05` Bölüm 10: kalış süresinin biçimi eklendi ("1 sa 25 dk", "45 dk"). |

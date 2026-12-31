@@ -261,6 +261,7 @@ Ekleme ve düzenleme formlarının bir kısmı ayrı ekran değil, ilgili ekran�
 | Kalan süre | Gün sayısı | "12 gün kaldı", "Bugün bitiyor", "3 gün önce bitti" |
 | Bildirim zamanı | Göreli: 1 dakikadan yeni "Az önce"; 1 saatten yeni dakika; aynı gün içinde saat; önceki gün "Dün"; daha eski gün ve ay (yıl farklıysa yıl da) | "Az önce", "5 dk önce", "3 sa önce", "Dün", "3 Aralık", "3 Aralık 2025" |
 | Doluluk | Kişi / kapasite | 34 / 100 |
+| Süre | Saat ve dakika; bir saatten kısaysa yalnızca dakika | "1 sa 25 dk", "45 dk" |
 
 ## 11. Erişilebilirlik
 
