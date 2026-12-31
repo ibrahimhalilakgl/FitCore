@@ -799,3 +799,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | QR ve elle işlem aynı akıştan geçer: üye bulunur, üyelikleri ve açık kaydı okunur, karar saf işlevle verilir (`evaluateVisit`), sonra repository yazar; fark yalnızca kayda yazılan yöntemdir (BR-VIS-08). Aynı kod 5 saniye içinde yeniden okunursa yok sayılır (BR-VIS-07). Kamera bileşeni yalnızca "QR Okut" sekmesi görünürken ağaçtadır; sekmeden çıkınca kamera kapanır. Başka salonun üyesi Security Rules gereği okunamaz; uygulama bunu "Bu kullanıcı salonunuzun üyesi değil." olarak gösterir ve adını göstermez. Kamera görünümü bir provider üzerinden alınır; bu sayede test gerçek kameraya ihtiyaç duymaz. |
 | **Sonuç** | Küme 07'nin dört zorunlu promptu tamamlandı. |
 | **Doküman değişikliği** | `docs/modules/check-in.md` Bölüm 9: kameranın izin dışı bir nedenle açılamaması durumu. `docs/prompts/07-check-in.md`: AC-7.3 – AC-7.6, AC-7.8 – AC-7.10 ve AC-7.12'nin doğrulama türleri genişletildi; AC-7.13'e olumlu senaryolar eklendi. `docs/prompts/README.md` Bölüm 5: küme 07 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-058 — Randevu saat hesapları (P-8.1)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-8.1 (`docs/prompts/08-trainer-appointment.md`) |
+| **Verilen komut** | "bugünü de hallet kankam" — küme 08'in ilk promptu. |
+| **Çıktı** | `lib/core/utils/slot_utils.dart` (`SlotUtils`: `generateSlots`, `slotKeyFor`, `isWithinBookingWindow`, `overlapsAvailability`, `canMemberCancel`, `canMarkOutcome`, `allowedTransitions`, `isOpen`; `TimeSlot`, `AppointmentActor`). `test/unit/appointment/slot_utils_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 12 test: AC-8.1 – AC-8.6). |
+| **Tasarım notları** | Boş saatler veritabanında saklanmaz; antrenörün haftalık müsaitliğinden ve salonun ders süresinden her seferinde hesaplanır, dolu saatler (kilit kayıtları) çıkarılır. Saat anahtarı başlangıcın UTC karşılığından üretilir; böylece aynı an, telefonun saat dilimi ne olursa olsun aynı kilit kimliğine denk gelir (BR-APT-05). Durum geçişleri tek bir işlevde toplanır (`allowedTransitions`); ekranlar yalnızca bu işlevin izin verdiği düğmeleri gösterecek. İptal süresinde sınır değeri, Security Rules'taki koşulla aynıdır: süre kesinlikle fazla olmalı. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |
