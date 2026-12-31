@@ -902,3 +902,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | İlişki kaydı silinmez; durumu `ended` olur. Security Rules, antrenörün bir üyenin programına, takviye planına ve ölçümlerine erişimini bu kaydın durumuna bakarak verir; ilişki sonlanınca erişim kendiliğinden kapanır (BR-APT-13). İlişki, kimliğiyle değil sorguyla aranır; kayıt yokken kimlikle okumayı kural reddeder. |
 | **Sonuç** | Küme 08'in yedi zorunlu promptu tamamlandı. |
 | **Doküman değişikliği** | `docs/modules/trainer-appointment.md`: S26'dan telefon çıkarıldı; Bölüm 9'a üç hata durumu eklendi. `docs/prompts/08-trainer-appointment.md`: P-8.7 metni (telefon), AC-8.15 ve AC-8.16. `docs/prompts/README.md` Bölüm 5: küme 08 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-065 — Değişen dizinin yüklenmesi
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Yükleme |
+| **Prompt** | P-2.9 çıktısı (`firestore.indexes.json`); değişiklik P-8.3'te yapılmıştı (G-060) |
+| **Verilen komut** | Yapay zekâ, değişen dizini yüklemeyi ve sanal cihaza güncel uygulamayı kurmayı sordu; öğrencinin yanıtı: "firebase yüklemen yeterli". |
+| **Yapılan** | `firebase deploy --only firestore:indexes --project yenifit-4b11b` çalıştırıldı. Yalnızca dizinler yüklendi; `firestore.rules` 30 Aralık'taki yüklemeden beri değişmediği için kurallar yeniden yüklenmedi. Sanal cihaz açılmadı, uygulama kurulmadı (öğrenci istemedi). |
+| **Doğrulama** | `firebase firestore:indexes` çıktısı dosyayla karşılaştırıldı: dosyadaki 33 dizinin tamamı projede var. Yeni `appointment_slots: gymId, trainerId, startAt` dizini yükleme anında "oluşturuluyor" durumundaydı. |
+| **Projede kalan eski dizin** | Projede dosyada olmayan bir dizin duruyor: `appointment_slots: trainerId, startAt` (P-8.3'te yerine yenisi yazılan dizin). Firebase, dosyada olmayan dizini yalnızca `--force` ile siler; bu bayrak kullanılmadı, çünkü silme istenmedi. Eski dizin zararsızdır; hiçbir sorgu onu kullanmaz. |
+| **Dokunulmayanlar** | Aynı hesaptaki diğer Firebase projelerine (`ilanguard`, `ilka-cf89a`) hiçbir şey yüklenmedi. |
+| **Sonuç** | Küme 08'in dolu saat sorgusu gerçek projede çalışabilir durumda (dizin oluşturulması bitince). |
