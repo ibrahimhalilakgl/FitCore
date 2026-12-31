@@ -842,3 +842,19 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Dizin değişikliği** | `appointment_slots` dizini `trainerId, startAt` iken `gymId, trainerId, startAt` oldu. Eski dizin hiçbir sorguda kullanılamıyordu: Security Rules sorgunun salonu da belirtmesini ister, salon eklenince de eski dizin yetmez. Toplam dizin sayısı 33 olarak kaldı. Yeni dizin gerçek projeye henüz yüklenmedi; yüklenene kadar S17'de saatler gerçek cihazda görünmez. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/04` Bölüm 7: yukarıdaki dizin. `docs/05` Bölüm 10: gün seçici ve gün-saat biçimleri. `docs/prompts/08-trainer-appointment.md`: AC-8.18 eklendi; AC-8.12'nin doğrulama türü "widget testi, elle" oldu. |
+
+### G-061 — Randevu talebi ve çift randevu kilidi (P-8.4)
+
+| | |
+|---|---|
+| **Tarih** | 2026-12-31 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-8.4 (`docs/prompts/08-trainer-appointment.md`) |
+| **Verilen komut** | Küme 08, sıradaki prompt. |
+| **Çıktı** | `appointment_repository.dart` içine `requestAppointment`; `lib/providers/appointment/appointment_request_controller.dart`; `trainer_detail_screen.dart` içine onay alt sayfası (`BookingConfirmSheet`). Testler: `test/unit/appointment/appointment_request_test.dart`, `test/widget/appointment/booking_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 8 test: AC-8.7, AC-8.8). |
+| **Tasarım notları** | Talep tek toplu yazmadır: randevu (`pending`), saatin kilit kaydı ve antrenöre bildirim (BR-APT-06). Kilidin kimliği `{trainerId}_{slotKey}`'dir ve kural kilidin güncellenmesine izin vermez; bu yüzden aynı saate ikinci talep gelirse toplu yazmanın tamamı reddedilir (K-10). Uygulama yalnızca ekrandaki boş saat listesine güvenmez: yazmadan önce kilidi sorgular, yazma kurallarca reddedilirse kilidi yeniden sorgulayıp "Bu saat az önce doldu…" mesajını verir. Kilit, kimliğiyle değil sorguyla aranır; kilit yokken kimlikle okumayı kural reddeder. Talepten önce BR-APT-03 ve BR-APT-04 denetlenir. |
+| **Otomatik testle doğrulanamayan** | İki üyenin aynı anda istemesi (AC-8.9) gerçek kurallar gerektirir; sahte veritabanı ikinci yazmayı reddetmez. Flutter testi, kilit varken ikinci talebin reddedildiğini doğrular; aynı andaki yarışı küme 02'deki RT kural testi (kilidin üzerine yazılamaması) ve öğrencinin iki cihazla yapacağı deneme doğrular. |
+| **Karşılaşılan sorun** | Bir ekran testi yerleşim hatasıyla düştü: S17'nin başlığında "Yeni öğrenci almıyor" etiketi adla aynı satırdaydı ve dar ekranda taşıyordu. Etiket adın altına alındı (uygulama kodu düzeltildi). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/trainer-appointment.md` Bölüm 9: üç hata durumu ve mesajı (geçmiş ya da aralık dışı saat, kapalı PT modülü, başka salonun ya da çıkarılmış antrenör). |

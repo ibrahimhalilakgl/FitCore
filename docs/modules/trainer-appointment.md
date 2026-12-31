@@ -174,6 +174,9 @@ Antrenör ayrıntısında (ekranın geri kalanı: `modules/user-role-management.
 | Antrenör yeni öğrenci almıyor | "Bu antrenör şu anda yeni öğrenci kabul etmiyor." |
 | Üyenin aynı saatte başka randevusu var | "Bu saatte başka bir randevunuz var." |
 | Açık randevu sınırı dolmuş | "En fazla 5 açık randevunuz olabilir." |
+| Seçilen saat bu arada geçmiş ya da 14 günlük aralığın dışında | "Bu saat için randevu istenemiyor. Lütfen başka bir saat seçin." |
+| Salonun PT randevu modülü kapalı | "Bu salonda PT randevusu alınamıyor." |
+| Antrenör başka bir salonda ya da antrenörlükten çıkarılmış | "Bu antrenörden randevu alınamıyor." |
 | İptal süresi geçmiş | "Randevuya {n} saatten az kaldığı için iptal edilemiyor." |
 | Ders saati gelmeden tamamlandı işaretlenmek istenir | "Randevu saati henüz gelmedi." |
 | Aynı randevuya ikinci değerlendirme | "Bu randevuyu zaten değerlendirdiniz." |
