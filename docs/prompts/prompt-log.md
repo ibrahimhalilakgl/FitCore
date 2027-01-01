@@ -1006,3 +1006,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Takviye silinmez, pasifleştirilir (BR-SUP-01). Düzenleme yetkisi egzersizlerle aynı işlevle belirlenir (BR-SUP-02). "Örnek kataloğu yükle" artık tek işlemle iki kataloğu da yükler: ortak egzersiz ve takviye kataloglarından boş olanı doldurur; ikisi de doluysa "Ortak katalog zaten yüklü." der. Düğme her sekmede, o sekmenin ortak kataloğu boşken görünür. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/03` Bölüm 3: `core/utils` listesine `supplement_utils.dart`. `docs/modules/supplement.md` Bölüm 9: iki hata durumu (10'dan fazla kalem, arşivlenmiş planın değiştirilmesi). |
+
+### G-072 — Takviye planı verisi ve kuralları (P-10.2)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-10.2 (`docs/prompts/10-supplement.md`) |
+| **Verilen komut** | Küme 10, sıradaki prompt. |
+| **Çıktı** | `supplement_utils.dart` içine `hasDuplicateItem`, `itemsError`, `groupByTiming`, `sortPlans` ve plan doğrulayıcıları; `lib/repositories/supplement_plan_repository.dart` (`watchMemberPlans`, `watchActivePlan`, `watchPlan`, `createPlan`, `updatePlan`, `archive`). Test: `test/unit/supplement/supplement_plan_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 9 test: AC-10.1 – AC-10.4). |
+| **Tasarım notları** | Kalemler ayrı koleksiyon değildir; planın `items` dizisinde tutulur ve planla birlikte tek kayıt olarak yazılır (bir planda en fazla 10 kalem vardır ve kalemler tek başına sorgulanmaz). Kalem takviyenin adını kopyalar; takviye sonradan pasifleştirilse de plan etkilenmez. Uyarı metni kopyalanmaz; üye ekranında katalogdaki güncel uyarı gösterilecek (BR-SUP-07). Programdan farkı: taslak durumu yoktur; plan `active` olarak oluşur. Oluşturma tek toplu yazmadır: üyenin mevcut etkin planı arşivlenir, yeni plan yazılır, üyeye bildirim gider (BR-SUP-05). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok (hata mesajları G-071'de eklenmişti). |
