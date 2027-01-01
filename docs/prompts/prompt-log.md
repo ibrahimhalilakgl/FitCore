@@ -1035,3 +1035,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | (1) Denetleyiciye yazılan `update` işlevi, Riverpod'un `AsyncNotifier` sınıfındaki aynı adlı işlevle çakıştı; derleme hatası verdi, işlev `saveChanges` olarak adlandırıldı. (2) Bir ekran testi iki kez düştü: "Whey Protein" metni hem plandaki kalemde hem seçicide, "Kreatin" metni hem kategori çipinde hem takviye satırında geçtiği için test hangi bileşene dokunacağını ayırt edemiyordu; test, katalog satırına türüyle dokunacak biçimde düzeltildi. Uygulama kodunda hata yoktu. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok. |
+
+### G-074 — Üyenin takviye planı (P-10.4)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-10.4 (`docs/prompts/10-supplement.md`) |
+| **Verilen komut** | Küme 10'un son zorunlu promptu (P-10.5 ikinci önceliklidir; uygulanmadı). |
+| **Çıktı** | `supplement_plan_providers.dart` içine `myActivePlanProvider`; `lib/screens/member/supplement_plan_screen.dart` (S20: hekim uyarısı bandı, plan başlığı, zamana göre gruplanmış kalemler, katalogdaki güncel uyarı metni). Test: `test/widget/supplement/member_supplement_plan_test.dart`; `firestore-tests/tests/05-app-flows.test.js` içine küme 10'un üç olumlu senaryosu. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 4 test: AC-10.7 – AC-10.10). `cd firestore-tests && npm test`: 84 kural testinin tamamı geçti. AC-10.11'deki senaryolar (RT-16, RT-19, salon yöneticisinin plan okuması) küme 02'de yazılmış testlerdedir; küme 10'un gerçek yazma ve sorguları ile üyenin plan yazamaması üç yeni testle emülatörde doğrulandı. |
+| **Tasarım notları** | Uyarı metni kaleme kopyalanmaz; üye ekranı katalogdan güncel uyarıyı okur (BR-SUP-07). Katalog okunamazsa plan yine gösterilir, uyarısız. Kalemler kullanım zamanına göre saf bir işlevle gruplanır; boş grup üretilmez. Plan canlı dinlenir: antrenör dozu değiştirdiğinde ya da planı arşivlediğinde ekran kendiliğinden değişir. Hekim uyarısı bandı ve kalem kartı antrenörün düzenleyicisindekiyle aynı bileşenlerdir. |
+| **Sonuç** | Küme 10'un dört zorunlu promptu tamamlandı. |
+| **Doküman değişikliği** | `docs/prompts/10-supplement.md`: AC-10.7, AC-10.8 ve AC-10.10'un doğrulama türleri "widget testi, elle" oldu; AC-10.11'e olumlu senaryolar eklendi. `docs/prompts/README.md` Bölüm 5: küme 10 satırı gerçek dosya adlarıyla güncellendi. |

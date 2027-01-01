@@ -78,11 +78,11 @@ anahtarı yazıldıktan sonra uygulanır.
 - **AC-10.4** Plan oluşturma toplu yazması eski etkin planı `archived`, yenisini `active` yapar ve bildirim ekler (BR-SUP-05, TC-SUP-05). — birim testi
 - **AC-10.5** Kalemsiz plan kaydedilemez: "Plana en az bir takviye ekleyin." (TC-SUP-06). — widget testi
 - **AC-10.6** Antrenörün eklediği salona özel takviye yalnızca o salonda görünür (TC-SUP-03). — elle
-- **AC-10.7** Antrenör üç kalemli plan hazırlayınca üye bildirim alır ve S20'de kalemleri zamana göre gruplanmış görür (TC-SUP-04). — elle
-- **AC-10.8** Antrenör etkin planda bir dozu değiştirince üyenin ekranı güncellenir (TC-SUP-07). — elle
+- **AC-10.7** Antrenör üç kalemli plan hazırlayınca üye bildirim alır ve S20'de kalemleri zamana göre gruplanmış görür (TC-SUP-04). — widget testi, elle
+- **AC-10.8** Antrenör etkin planda bir dozu değiştirince üyenin ekranı güncellenir (TC-SUP-07). — widget testi, elle
 - **AC-10.9** Hekim uyarısı S20 ve S28'de her zaman görünür (BR-SUP-08, TC-SUP-08). — widget testi
-- **AC-10.10** Uyarı metni olan takviye plandaysa üye S20'de o kalemin altında uyarıyı görür (TC-SUP-09). — elle
-- **AC-10.11** Kural testleri: RT-16, RT-19; üyenin plan yazması; salon yöneticisinin plan okuması — hepsi reddedilir (TC-SUP-10). — kural testi
+- **AC-10.10** Uyarı metni olan takviye plandaysa üye S20'de o kalemin altında uyarıyı görür (TC-SUP-09). — widget testi, elle
+- **AC-10.11** Kural testleri: RT-16, RT-19; üyenin plan yazması; salon yöneticisinin plan okuması — hepsi reddedilir (TC-SUP-10). Ayrıca uygulamanın takviye kataloğu ve planı işlemlerinde yaptığı toplu yazmalar ve sorgular emülatörde kurallardan geçer (olumlu senaryolar, `firestore-tests/tests/05-app-flows.test.js`). — kural testi
 
 ## Kapsam Dışı
 

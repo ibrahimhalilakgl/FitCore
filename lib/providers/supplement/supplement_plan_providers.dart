@@ -1,4 +1,4 @@
-// P-10.3 – Takviye planı: listeleme ve düzenleme
+// P-10.3, P-10.4 – Takviye planı: listeleme, düzenleme ve üyenin planı
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/supplement_plan.dart';
 import '../../repositories/supplement_plan_repository.dart';
 import '../user/actor_mixin.dart';
+import '../user/user_providers.dart';
 
 /// Antrenörün gördüğü: öğrencinin planları (etkin üstte, sonra arşivlenenler).
 final memberPlansProvider = StreamProvider.autoDispose
@@ -21,6 +22,17 @@ final supplementPlanProvider = StreamProvider.autoDispose
       (ref, planId) =>
           ref.watch(supplementPlanRepositoryProvider).watchPlan(planId),
     );
+
+// P-10.4
+/// Oturumdaki üyenin etkin takviye planı; yoksa null. Canlı dinlenir.
+final myActivePlanProvider = StreamProvider.autoDispose<SupplementPlan?>((ref) {
+  final (isKnown, userId) = ref.watch(
+    currentUserProvider.select((user) => (user.hasValue, user.value?.id)),
+  );
+  if (!isKnown) return Stream<SupplementPlan?>.multi((_) {});
+  if (userId == null) return Stream.value(null);
+  return ref.watch(supplementPlanRepositoryProvider).watchActivePlan(userId);
+});
 
 final supplementPlanControllerProvider =
     AsyncNotifierProvider<SupplementPlanController, void>(

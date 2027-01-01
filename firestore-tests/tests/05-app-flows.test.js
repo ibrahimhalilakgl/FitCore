@@ -1,5 +1,5 @@
-// P-2.10 – Kural testleri: uygulamanın küme 05 – 09'da yaptığı yazma ve sorgular
-// (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13)
+// P-2.10 – Kural testleri: uygulamanın küme 05 – 10'da yaptığı yazma ve sorgular
+// (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13, AC-10.11)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
@@ -592,4 +592,89 @@ test('Üye: etkin programını ve satırlarını sorgular; taslakları sorgulaya
   await h.assertFails(updateDoc(doc(db, 'workout_programs', 'progA'), { title: 'Değişti', updatedAt: serverTimestamp() }));
   await h.assertFails(addDoc(collection(db, 'program_exercises'), newRow('progA')));
   await h.assertFails(updateDoc(doc(db, 'program_exercises', 'peA'), { sets: 10 }));
+});
+
+// ---- Küme 10: takviye kataloğu ve planı
+
+const newSupplement = (gymId, createdBy, overrides = {}) => ({
+  gymId, name: 'Salon Karışımı', nameLower: 'salon karışımı', category: 'amino_acid',
+  defaultDosage: 'Günde 10 g', isActive: true, createdBy, ...stamps(), ...overrides,
+});
+
+const planItems = [
+  { supplementId: 'supGlobal', supplementName: 'Kreatin', dosage: 'Günde 5 g', timing: 'morning' },
+  { supplementId: 'supGlobal', supplementName: 'Kreatin', dosage: 'Günde 5 g', timing: 'post_workout', note: 'Bol suyla' },
+];
+
+test('Takviye kataloğu: tek sorguyla okunur; antrenör salona özel takviye ekler ve günceller; platform yöneticisi örnek kataloğu yükler', async () => {
+  const db = h.as(env, 'trainerA');
+  await h.assertSucceeds(getDocs(query(collection(db, 'supplements'), where('gymId', 'in', ['global', 'gymA']))));
+  await h.assertFails(getDocs(query(collection(db, 'supplements'), where('gymId', 'in', ['global', 'gymB']))));
+  const created = await h.assertSucceeds(addDoc(collection(db, 'supplements'), newSupplement('gymA', 'trainerA', { description: 'Açıklama', warnings: 'Uyarı' })));
+  await h.assertSucceeds(updateDoc(created, {
+    name: 'Yeni Karışım', nameLower: 'yeni karışım', category: 'other', defaultDosage: 'Günde 5 g', isActive: false,
+    description: deleteField(), warnings: deleteField(), updatedAt: serverTimestamp(),
+  }));
+  await h.assertFails(addDoc(collection(db, 'supplements'), newSupplement('global', 'trainerA')));
+  await h.assertFails(updateDoc(doc(db, 'supplements', 'supGlobal'), { isActive: false, updatedAt: serverTimestamp() }));
+
+  const admin = h.as(env, 'admin');
+  await h.assertSucceeds(getDocs(query(collection(admin, 'supplements'), where('gymId', '==', 'global'), limit(1))));
+  const batch = writeBatch(admin);
+  for (const name of ['Whey Protein', 'Omega 3']) {
+    batch.set(doc(collection(admin, 'supplements')), newSupplement('global', 'admin', { name, nameLower: name.toLowerCase() }));
+  }
+  await h.assertSucceeds(batch.commit());
+});
+
+test('Antrenör: takviye planı oluşturur (eski plan arşivlenir, üyeye bildirim gider), günceller ve arşivler', async () => {
+  const db = h.as(env, 'trainerA');
+  // S26 Takviye sekmesi ve oluşturma öncesi sorgular
+  await h.assertSucceeds(getDocs(query(collection(db, 'supplement_plans'), where('memberId', '==', 'memberA'))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_clients'), where('trainerId', '==', 'trainerA'), where('memberId', '==', 'memberA'))));
+  const active = await h.assertSucceeds(getDocs(query(collection(db, 'supplement_plans'), where('memberId', '==', 'memberA'), where('status', '==', 'active'))));
+
+  const plan = doc(collection(db, 'supplement_plans'));
+  const create = writeBatch(db);
+  for (const snapshot of active.docs) {
+    create.update(snapshot.ref, { status: 'archived', updatedAt: serverTimestamp() });
+  }
+  create.set(plan, {
+    gymId: 'gymA', trainerId: 'trainerA', trainerName: 'Antrenör A', memberId: 'memberA', memberName: 'Üye A',
+    title: 'Kas Kazanım Planı', items: planItems, generalNote: 'Bol su için', startDate: h.fromNow(0), status: 'active', ...stamps(),
+  });
+  create.set(doc(collection(db, 'notifications')), {
+    userId: 'memberA', gymId: 'gymA', type: 'supplement_plan_assigned', title: 'Başlık', body: 'Metin',
+    relatedType: 'supplement_plans', relatedId: plan.id, isRead: false, createdBy: 'trainerA', createdAt: serverTimestamp(),
+  });
+  await h.assertSucceeds(create.commit());
+
+  await h.assertSucceeds(getDoc(plan));
+  await h.assertSucceeds(updateDoc(plan, {
+    title: 'Güncel Plan', items: [planItems[0]], startDate: h.fromNow(0),
+    endDate: deleteField(), generalNote: deleteField(), updatedAt: serverTimestamp(),
+  }));
+  await h.assertSucceeds(updateDoc(plan, { status: 'archived', updatedAt: serverTimestamp() }));
+  // Öğrencisi olmayan üye için plan yazılamaz.
+  await h.assertFails(setDoc(doc(collection(db, 'supplement_plans')), {
+    gymId: 'gymA', trainerId: 'trainerA', trainerName: 'Antrenör A', memberId: 'memberA2', memberName: 'Üye A İki',
+    title: 'Yabancı', items: planItems, startDate: h.fromNow(0), status: 'active', ...stamps(),
+  }));
+});
+
+test('Üye: etkin takviye planını ve kataloğu okur; plan yazamaz', async () => {
+  const db = h.as(env, 'memberA');
+  // S20: etkin plan ve uyarı metinleri için katalog
+  await h.assertSucceeds(getDocs(query(collection(db, 'supplement_plans'), where('memberId', '==', 'memberA'), where('status', '==', 'active'))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'supplements'), where('gymId', 'in', ['global', 'gymA']))));
+  // Başkasının planını sorgulayamaz; plan yazamaz.
+  await h.assertFails(getDocs(query(collection(db, 'supplement_plans'), where('memberId', '==', 'memberA2'), where('status', '==', 'active'))));
+  await h.assertFails(setDoc(doc(collection(db, 'supplement_plans')), {
+    gymId: 'gymA', trainerId: 'trainerA', trainerName: 'Antrenör A', memberId: 'memberA', memberName: 'Üye A',
+    title: 'Kendi Planım', items: planItems, startDate: h.fromNow(0), status: 'active', ...stamps(),
+  }));
+  const own = await getDocs(query(collection(db, 'supplement_plans'), where('memberId', '==', 'memberA'), where('status', '==', 'active')));
+  for (const snapshot of own.docs) {
+    await h.assertFails(updateDoc(snapshot.ref, { title: 'Değişti', updatedAt: serverTimestamp() }));
+  }
 });
