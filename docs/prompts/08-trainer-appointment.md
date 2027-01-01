@@ -108,7 +108,7 @@ endRelationship (BR-APT-13).
 S25 Öğrencilerim ekranını yaz: satırda avatar, ad, ilişkinin başlangıç tarihi.
 Boş durum: "Henüz öğrenciniz yok" — "Bir üyenin randevusunu onayladığınızda o üye öğrenciniz
 olur."
-S26 Öğrenci detayı ekranının çerçevesini yaz: üstte ad ve başlangıç tarihi; menüde
+S26 Öğrenci detayı ekranının çerçevesini yaz: üstte ad, telefon, başlangıç tarihi; menüde
 "Öğrenci ilişkisini sonlandır"; sekmeler Program, Takviye, Ölçümler ve Randevular. Bu
 promptta yalnızca Randevular sekmesi yazılır; diğer üçü P-9.3, P-10.3 ve P-11.3'te
 yazılacak, şimdilik yer tutucu içerik gösterir.

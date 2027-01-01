@@ -95,6 +95,9 @@ void main() {
   testWidgets('AC-8.15 öğrenci detayı açılır; ilişki sonlandırılınca üye '
       'öğrenciler listesinden kalkar', (tester) async {
     await seedClientLink(firestore, memberId: 'u1', memberName: 'Ali Kaya');
+    await firestore.collection('users').doc('u1').update({
+      'phone': '5321234567',
+    });
     await seedAppointment(
       firestore,
       id: 'r1',
@@ -112,8 +115,9 @@ void main() {
     await tester.tap(find.text('Ali Kaya'));
     await tester.pumpAndSettle();
 
-    // Üst bölüm ve dört sekme
+    // Üst bölüm (ad, telefon, başlangıç tarihi) ve dört sekme
     expect(find.text('5 Ocak 2027 tarihinden beri öğrenciniz'), findsOneWidget);
+    expect(find.text('5321234567'), findsOneWidget);
     for (final label in ['Program', 'Takviye', 'Ölçümler', 'Randevular']) {
       expect(find.widgetWithText(Tab, label), findsOneWidget, reason: label);
     }

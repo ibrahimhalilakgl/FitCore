@@ -8,6 +8,15 @@ import '../membership/membership_test_data.dart';
 
 export '../membership/membership_test_data.dart';
 
+/// Antrenör rolünün varsayılan yetkileri (`assets/seed/roles.json` ile aynı).
+/// `Permissions.trainer` yalnızca antrenör bölümündeki sekiz yetki kodunu
+/// içerir; rolün varsayılan kümesi değildir.
+const List<String> trainerRolePermissions = [
+  Permissions.userReadGym,
+  Permissions.catalogManageGym,
+  ...Permissions.trainer,
+];
+
 const AppUser trainer = AppUser(
   id: 't1',
   email: 't1@ornek.com',
@@ -43,7 +52,9 @@ Future<void> seedTrainerGym(
   await firestore.collection('roles').doc('trainer').set({
     'name': 'Antrenör',
     'description': 'Antrenör',
-    'permissions': Permissions.trainer,
+    // Antrenörün varsayılan yetkileri (docs/06, Bölüm 4.2): antrenör
+    // bölümündeki sekiz yetkiye ek olarak user.read_gym ve catalog.manage_gym.
+    'permissions': trainerRolePermissions,
     'isSystem': false,
     'sortOrder': 3,
   });

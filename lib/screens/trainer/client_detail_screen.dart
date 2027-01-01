@@ -11,6 +11,7 @@ import '../../models/appointment.dart';
 import '../../models/enums.dart';
 import '../../models/trainer_client.dart';
 import '../../providers/appointment/client_providers.dart';
+import '../../providers/membership/members_providers.dart';
 import '../../providers/user/user_providers.dart';
 import '../../widgets/app_feedback.dart';
 import '../../widgets/async_value_view.dart';
@@ -131,16 +132,23 @@ class ClientDetailScreen extends ConsumerWidget {
   }
 }
 
-/// Üst bölüm: öğrencinin adı ve ilişkinin başlangıç tarihi. Telefon
-/// gösterilmez: antrenör üyelerin `users` kaydını okuyamaz.
-class _ClientHeader extends StatelessWidget {
+/// Üst bölüm: öğrencinin adı, telefonu ve ilişkinin başlangıç tarihi. Ad ve
+/// tarih ilişki kaydından, telefon üyenin `users` kaydından gelir; telefon
+/// yalnızca `user.read_gym` yetkisi olan kullanıcıya gösterilir.
+class _ClientHeader extends ConsumerWidget {
   const _ClientHeader({required this.link});
 
   final TrainerClient link;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final canReadUser = ref
+        .watch(permissionsProvider)
+        .contains(Permissions.userReadGym);
+    final phone = canReadUser
+        ? ref.watch(gymMemberProvider(link.memberId)).value?.phone
+        : null;
     return Padding(
       padding: const EdgeInsets.all(Spacing.screen),
       child: Row(
@@ -152,6 +160,8 @@ class _ClientHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(link.memberName, style: theme.textTheme.titleLarge),
+                if (phone != null)
+                  Text(phone, style: theme.textTheme.bodyMedium),
                 Text(
                   '${AppDateUtils.date(link.startedAt)} tarihinden beri '
                   'öğrenciniz',

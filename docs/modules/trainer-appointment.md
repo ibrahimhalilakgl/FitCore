@@ -92,7 +92,7 @@ Antrenörün profil ekranında ek bölüm: tanıtım yazısı, uzmanlık alanlar
 
 ### S26 – Öğrenci detayı
 
-- Üst bölüm: öğrencinin adı ve ilişkinin başlangıç tarihi; menüde "Öğrenci ilişkisini sonlandır". (Telefon gösterilmez: antrenör üyelerin `users` kaydını okuyamaz, `06` Bölüm 6.2; ad `trainer_clients` kaydından gelir.)
+- Üst bölüm: öğrencinin adı, telefonu, ilişkinin başlangıç tarihi; menüde "Öğrenci ilişkisini sonlandır". (Ad ve başlangıç tarihi `trainer_clients` kaydından, telefon üyenin `users` kaydından gelir; telefonu görmek `user.read_gym` yetkisi ister ve bu yetki antrenörün varsayılan yetkileri arasındadır, `06` Bölüm 4.2. Üye telefon girmediyse satır gösterilmez.)
 - Sekmeler: Program (`modules/workout.md`), Takviye (`modules/supplement.md`), Ölçümler (`modules/measurement.md`), Randevular (bu öğrenciyle geçmiş ve yaklaşan randevular).
 
 ### S36 – Antrenör yönetimi, öğrenci ve randevu bölümü

@@ -398,6 +398,9 @@ test('Antrenör: randevular ekranının sorguları ve onay toplu yazması (iliş
   addAppointmentNotification(db, approve, 'memberA2', 'appointment_approved', 'trainerA', 'apptNew');
   await h.assertSucceeds(approve.commit());
 
+  // S26 üst bölümü: antrenör (user.read_gym) kendi salonundaki üyenin kaydını okur, başka salonunkini okuyamaz.
+  await h.assertSucceeds(getDoc(doc(db, 'users', 'memberA2')));
+  await h.assertFails(getDoc(doc(db, 'users', 'memberB')));
   // S25, S26
   await h.assertSucceeds(getDocs(query(
     collection(db, 'trainer_clients'),
