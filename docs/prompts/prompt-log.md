@@ -932,3 +932,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Etkilenen başka yer** | Yok. Karar yalnızca S26'yı etkilemişti. Bu hata 31 Aralık'taki raporda öğrenciye de yanlış aktarılmıştı; 1 Ocak'ta düzeltildiği bildirildi. |
 | **Sonuç** | Düzeltildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/trainer-appointment.md` (S26), `docs/prompts/08-trainer-appointment.md` (P-8.7), `docs/prompts/prompt-log.md` (G-064'e düzeltme notu). |
+
+### G-067 — Egzersiz kataloğu (P-9.1)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-9.1 (`docs/prompts/09-workout.md`) |
+| **Verilen komut** | "Bugünü de Hallet" — plandaki bugünkü iş küme 09, 10 ve 11; küme 09'un ilk promptu. |
+| **Çıktı** | `lib/core/utils/workout_utils.dart` (`CatalogRules`, `WorkoutUtils.canEdit`, `filterExercises`, `WorkoutValidators`); `lib/repositories/exercise_repository.dart` (`watchCatalog`, `addExercise`, `updateExercise`, `seedSampleCatalog`); `lib/providers/workout/catalog_providers.dart`; `lib/screens/common/catalog_screen.dart` (S09, iki sekme) ve `catalog_exercises_tab.dart` (Egzersizler sekmesi, ayrıntı ve form alt sayfaları). Testler: `test/unit/workout/catalog_test.dart`, `test/widget/workout/catalog_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 12 test: AC-9.3, AC-9.8, AC-9.12). |
+| **Tek sorgu mu, iki sorgu mu** | Prompt, ortak ve salona özel kayıtlar tek sorguyla okunamıyorsa iki sorgunun birleştirilmesini istiyordu. Emülatörde denendi: `gymId in ["global", salon]` sorgusu kurallardan geçiyor; listeye başka bir salon eklenince kural reddediyor. Bu yüzden **tek sorgu** kullanıldı. Arama, kas grubu süzgeci ve sıralama istemcide yapılır (katalog küçüktür). |
+| **Tasarım notları** | Egzersiz silinmez, pasifleştirilir (BR-WRK-02); repository'de silme işlevi yoktur. Düzenleme yetkisi saf bir işlevle belirlenir (`canEdit`): ortak kaydı yalnızca `catalog.manage_global`, salona özel kaydı o salonda `catalog.manage_gym` yetkisi olan düzenler (BR-WRK-03); aynı koşul Security Rules'tadır. Yeni kayıt, kullanıcının salonu ve yetkisine göre kendi salonuna ya da ortak kataloğa eklenir. Örnek katalog `assets/seed/exercises.json` dosyasından tek toplu yazmayla yüklenir; ortak katalog doluysa yüklenmez. "Takviyeler" sekmesi P-10.1'de yazılacak. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/03` Bölüm 3: `core/utils` listesine `workout_utils.dart` eklendi. `docs/modules/workout.md` Bölüm 9: iki hata durumu ve mesajı. |

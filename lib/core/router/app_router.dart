@@ -15,6 +15,7 @@ import '../../screens/auth/forgot_password_screen.dart';
 import '../../screens/auth/login_screen.dart';
 import '../../screens/auth/register_screen.dart';
 import '../../screens/auth/splash_screen.dart';
+import '../../screens/common/catalog_screen.dart';
 import '../../screens/common/placeholder_screen.dart';
 import '../../screens/common/profile_screen.dart';
 import '../../screens/common/role_menu_screen.dart';
@@ -163,6 +164,8 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.settings) return const SettingsScreen();
   // P-4.1
   if (route == Routes.profile) return const ProfileScreen();
+  // P-9.1
+  if (route == Routes.catalog) return const CatalogScreen();
   // P-4.2
   if (route == Routes.adminUsers) return const UsersScreen();
   // P-4.3

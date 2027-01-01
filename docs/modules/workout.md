@@ -129,6 +129,8 @@ FR-WRK-01 – FR-WRK-09 (`02`, Bölüm 3.7).
 |---|---|
 | Boş günü olan program yayınlanmak istenir | "Yayınlamadan önce her güne en az bir egzersiz ekleyin." |
 | Katalogda etkin egzersiz yok | "Katalogda egzersiz yok. Önce katalogdan egzersiz ekleyin." |
+| Ortak katalog doluyken örnek katalog yeniden yüklenmek istenir | "Ortak katalog zaten yüklü." |
+| Kullanıcının egzersiz ekleyebileceği bir katalog yok (ortak katalog yetkisi ve salonu yok) | "Egzersiz ekleyebileceğiniz bir katalog yok." |
 | Öğrenci ilişkisi bu arada sonlanmış | "Bu üye artık öğrenciniz değil." |
 | Arşivlenmiş program düzenlenmek istenir | Düzenleme düğmeleri gösterilmez |
 
