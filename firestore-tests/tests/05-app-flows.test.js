@@ -1,5 +1,6 @@
-// P-2.10 – Kural testleri: uygulamanın küme 05 – 10'da yaptığı yazma ve sorgular
-// (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13, AC-10.11)
+// P-2.10 – Kural testleri: uygulamanın küme 05 – 11'de yaptığı yazma ve sorgular
+// (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13, AC-10.11,
+// AC-11.10, AC-11.11)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
@@ -677,4 +678,69 @@ test('Üye: etkin takviye planını ve kataloğu okur; plan yazamaz', async () =
   for (const snapshot of own.docs) {
     await h.assertFails(updateDoc(snapshot.ref, { title: 'Değişti', updatedAt: serverTimestamp() }));
   }
+});
+
+// ---- Küme 11: vücut ölçümü
+
+const measurementsOf = (db, memberId) =>
+  query(collection(db, 'body_measurements'), where('memberId', '==', memberId), orderBy('measuredAt', 'desc'));
+
+const newMeasurement = (memberId, recordedBy, recordedByRole, overrides = {}) => ({
+  memberId, measuredAt: h.fromNow(0), weightKg: 78.5, recordedBy, recordedByRole, ...stamps(), ...overrides,
+});
+
+// Düzenlemede boşaltılan isteğe bağlı değerler kayıttan silinir.
+const clearedOptionals = () => ({
+  bodyFatPercent: deleteField(), muscleMassKg: deleteField(), chestCm: deleteField(), hipCm: deleteField(),
+  armCm: deleteField(), thighCm: deleteField(), note: deleteField(),
+});
+
+test('Üye: ölçümlerini sorgular; ölçüm ekler, günceller ve siler; antrenörün girdiği ölçümü değiştiremez', async () => {
+  const db = h.as(env, 'memberA');
+  // S21: ölçümler yeniden eskiye
+  const own = await h.assertSucceeds(getDocs(measurementsOf(db, 'memberA')));
+  const created = await h.assertSucceeds(addDoc(collection(db, 'body_measurements'),
+    newMeasurement('memberA', 'memberA', 'member', { bodyFatPercent: 21.5, waistCm: 88, note: 'Sabah' })));
+  await h.assertSucceeds(updateDoc(created, {
+    measuredAt: h.fromNow(0), weightKg: 78.1, waistCm: 87.5, ...clearedOptionals(), updatedAt: serverTimestamp(),
+  }));
+  await h.assertSucceeds(deleteDoc(created));
+  // Antrenörün girdiği kayıt üyenin listesinde görünür ama değiştirilemez.
+  if (!own.docs.some((snapshot) => snapshot.id === 'measByTrainer')) throw new Error('antrenörün ölçümü listede yok');
+  await h.assertFails(updateDoc(doc(db, 'body_measurements', 'measByTrainer'), { weightKg: 70, updatedAt: serverTimestamp() }));
+  await h.assertFails(deleteDoc(doc(db, 'body_measurements', 'measByTrainer')));
+  // Başka üyenin ölçümleri sorgulanamaz.
+  await h.assertFails(getDocs(measurementsOf(db, 'memberA2')));
+});
+
+test('Antrenör: öğrencisinin ölçümlerini sorgular ve antrenör adına ölçüm ekler; ilişki sonlanınca erişemez, üye görmeye devam eder', async () => {
+  const db = h.as(env, 'trainerA');
+  // S26 Ölçümler sekmesi ve ekleme öncesi ilişki sorgusu
+  await h.assertSucceeds(getDocs(measurementsOf(db, 'memberA')));
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_clients'), where('trainerId', '==', 'trainerA'), where('memberId', '==', 'memberA'))));
+  const created = await h.assertSucceeds(addDoc(collection(db, 'body_measurements'), newMeasurement('memberA', 'trainerA', 'trainer')));
+  await h.assertSucceeds(updateDoc(created, {
+    measuredAt: h.fromNow(0), weightKg: 78, waistCm: deleteField(), ...clearedOptionals(), updatedAt: serverTimestamp(),
+  }));
+  // Üyenin girdiğini değiştiremez; öğrencisi olmayan üyeye ölçüm ekleyemez.
+  await h.assertFails(updateDoc(doc(db, 'body_measurements', 'measA'), { weightKg: 70, updatedAt: serverTimestamp() }));
+  await h.assertFails(addDoc(collection(db, 'body_measurements'), newMeasurement('memberA2', 'trainerA', 'trainer')));
+  await h.assertFails(getDocs(measurementsOf(db, 'memberA2')));
+
+  // İlişki sonlanır: antrenörün erişimi biter (kendi girdiği kayıt dahil).
+  await h.assertSucceeds(updateDoc(doc(db, 'trainer_clients', 'trainerA_memberA'), { status: 'ended', endedAt: h.fromNow(0), updatedAt: serverTimestamp() }));
+  await h.assertFails(getDocs(measurementsOf(db, 'memberA')));
+  await h.assertFails(addDoc(collection(db, 'body_measurements'), newMeasurement('memberA', 'trainerA', 'trainer')));
+  await h.assertFails(updateDoc(created, { weightKg: 77, updatedAt: serverTimestamp() }));
+  await h.assertFails(deleteDoc(created));
+
+  // Kayıtlar üyede kalır; antrenörün girdiği de listededir.
+  const member = h.as(env, 'memberA');
+  const remaining = await h.assertSucceeds(getDocs(measurementsOf(member, 'memberA')));
+  if (!remaining.docs.some((snapshot) => snapshot.id === created.id)) throw new Error('antrenörün eklediği ölçüm üyede kalmadı');
+});
+
+test('Salon yöneticisi ve platform yöneticisi üyelerin ölçümlerini sorgulayamaz', async () => {
+  await h.assertFails(getDocs(measurementsOf(h.as(env, 'ownerA'), 'memberA')));
+  await h.assertFails(getDocs(measurementsOf(h.as(env, 'admin'), 'memberA')));
 });

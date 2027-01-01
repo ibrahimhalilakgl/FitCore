@@ -71,8 +71,8 @@ yorumlanmaz (BR-MSR-07). Testini yaz.
 - **AC-11.7** İkinci ölçümden sonra grafik çizilir; metrik değiştirilince grafik değişir (TC-MSR-05). — widget testi, elle
 - **AC-11.8** Tek ölçüm varken grafik yerine bilgi metni görünür (TC-MSR-09). — widget testi
 - **AC-11.9** Antrenörün eklediği ölçümü üye "Antrenörünüz" olarak görür ve düzenleyemez (TC-MSR-07). — widget testi, elle
-- **AC-11.10** Öğrenci ilişkisi sonlanınca antrenör üyenin ölçümlerine erişemez; üye kayıtlarını görmeye devam eder (TC-MSR-10). — elle
-- **AC-11.11** Kural testleri: RT-16, RT-17; başka üye adına ölçüm ekleme; başkasının girdiği ölçümü güncelleme — hepsi reddedilir (TC-MSR-11). — kural testi
+- **AC-11.10** Öğrenci ilişkisi sonlanınca antrenör üyenin ölçümlerine erişemez; üye kayıtlarını görmeye devam eder (TC-MSR-10). — widget testi, kural testi, elle
+- **AC-11.11** Kural testleri: RT-16, RT-17; başka üye adına ölçüm ekleme; başkasının girdiği ölçümü güncelleme — hepsi reddedilir (TC-MSR-11). Ayrıca uygulamanın ölçüm işlemlerinde yaptığı yazmalar ve sorgular emülatörde kurallardan geçer (olumlu senaryolar, `firestore-tests/tests/05-app-flows.test.js`). — kural testi
 
 ## Kapsam Dışı
 

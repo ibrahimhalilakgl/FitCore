@@ -1,5 +1,5 @@
-// P-8.7, P-9.3, P-10.3 – S26 Öğrenci detayı ekranı (çerçeve; Program, Takviye
-// ve Randevular sekmeleri)
+// P-8.7, P-9.3, P-10.3, P-11.3 – S26 Öğrenci detayı ekranı (çerçeve; Program,
+// Takviye, Ölçümler ve Randevular sekmeleri)
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,6 +18,7 @@ import '../../widgets/app_feedback.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/measurement_view.dart';
 import '../../widgets/user_avatar.dart';
 import '../common/appointment_tile.dart';
 import 'client_programs_tab.dart';
@@ -25,6 +26,8 @@ import 'client_supplement_plans_tab.dart';
 
 class ClientDetailScreen extends ConsumerWidget {
   const ClientDetailScreen({super.key, required this.memberId});
+
+  static const String endedMessage = 'Bu üye artık öğrenciniz değil.';
 
   final String memberId;
 
@@ -100,9 +103,12 @@ class ClientDetailScreen extends ConsumerWidget {
             // İlişkisi olmayan ya da sonlanmış üyenin ayrıntısı gösterilmez.
             isEmpty: (item) =>
                 item == null || item.status != ClientStatus.active,
-            empty: const EmptyState(
+            // P-11.3: ilişki sonlandıysa bunu söyleyen metin gösterilir.
+            empty: EmptyState(
               icon: Icons.person_off_outlined,
-              title: 'Bu üye öğrenciniz değil',
+              title: link.value == null
+                  ? 'Bu üye öğrenciniz değil'
+                  : endedMessage,
             ),
             builder: (item) => Column(
               children: [
@@ -115,13 +121,12 @@ class ClientDetailScreen extends ConsumerWidget {
                 Expanded(
                   child: TabBarView(
                     children: [
-                      // Bu üç sekmenin içeriği kendi modülünün promptunda
-                      // yazılacak (P-9.3, P-10.3, P-11.3).
                       // P-9.3
                       ClientProgramsTab(memberId: memberId),
                       // P-10.3
                       ClientSupplementPlansTab(memberId: memberId),
-                      const _PendingTab(label: 'Vücut ölçümleri'),
+                      // P-11.3: ölçüm ekleme antrenör adına kayıt oluşturur.
+                      MeasurementView(memberId: memberId),
                       _AppointmentsTab(memberId: memberId),
                     ],
                   ),
@@ -175,21 +180,6 @@ class _ClientHeader extends ConsumerWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// İçeriği sonraki kümelerde yazılacak sekmenin yer tutucusu.
-class _PendingTab extends StatelessWidget {
-  const _PendingTab({required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return EmptyState(
-      icon: Icons.hourglass_empty,
-      title: '$label bu sekmede gösterilecek',
     );
   }
 }
