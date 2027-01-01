@@ -1,4 +1,4 @@
-// P-9.3 – Antrenman programı: listeleme ve düzenleme
+// P-9.3, P-9.4 – Antrenman programı: listeleme, düzenleme ve üyenin programı
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +9,7 @@ import '../../models/program_exercise.dart';
 import '../../models/workout_program.dart';
 import '../../repositories/workout_program_repository.dart';
 import '../user/actor_mixin.dart';
+import '../user/user_providers.dart';
 
 /// Antrenörün gördüğü: öğrencinin programları (etkin, taslak, arşivlenmiş).
 final memberProgramsProvider = StreamProvider.autoDispose
@@ -24,6 +25,20 @@ final programProvider = StreamProvider.autoDispose
       (ref, programId) =>
           ref.watch(workoutProgramRepositoryProvider).watchProgram(programId),
     );
+
+// P-9.4
+/// Oturumdaki üyenin etkin programı; yoksa null. Canlı dinlenir: antrenör
+/// programı yayınladığında ya da arşivlediğinde ekran kendiliğinden değişir.
+final myActiveProgramProvider = StreamProvider.autoDispose<WorkoutProgram?>((
+  ref,
+) {
+  final (isKnown, userId) = ref.watch(
+    currentUserProvider.select((user) => (user.hasValue, user.value?.id)),
+  );
+  if (!isKnown) return Stream<WorkoutProgram?>.multi((_) {});
+  if (userId == null) return Stream.value(null);
+  return ref.watch(workoutProgramRepositoryProvider).watchActiveProgram(userId);
+});
 
 /// Bir programın satırlarını isteyen anahtar.
 typedef ProgramRowsRequest = ({String programId, String memberId});

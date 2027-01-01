@@ -100,11 +100,11 @@ antrenör için öğrencinin kayıtları (BR-WRK-11).
 - **AC-9.6** Platform yöneticisi örnek kataloğu yükleyince ortak egzersizler her salonda görünür (TC-WRK-03). — elle
 - **AC-9.7** Antrenörün eklediği salona özel egzersiz yalnızca o salonda görünür (TC-WRK-04). — elle
 - **AC-9.8** Antrenör ortak egzersizde düzenleme düğmesini görmez (TC-WRK-05). — widget testi
-- **AC-9.9** Taslak program üyeye görünmez; yayınlanınca üye bildirim alır ve S19'da görür (TC-WRK-06, TC-WRK-08). — elle
+- **AC-9.9** Taslak program üyeye görünmez; yayınlanınca üye bildirim alır ve S19'da görür (TC-WRK-06, TC-WRK-08). — widget testi, elle
 - **AC-9.10** Bir günü boş program yayınlanamaz; uyarı mesajı görünür (TC-WRK-07). — widget testi
-- **AC-9.11** Antrenör etkin programda bir satırı değiştirince üyenin ekranı yenileme gerektirmeden güncellenir (TC-WRK-10). — elle
+- **AC-9.11** Antrenör etkin programda bir satırı değiştirince üyenin ekranı yenileme gerektirmeden güncellenir (TC-WRK-10). — widget testi, elle
 - **AC-9.12** Katalogda arama ve kas grubu süzgeci yalnızca eşleşen egzersizleri gösterir (TC-WRK-12). — birim testi
-- **AC-9.13** Kural testleri: RT-16, RT-19; üyenin program yazması; salon yöneticisinin program okuması; üyenin taslak programı okuması — hepsi reddedilir (TC-WRK-13). — kural testi
+- **AC-9.13** Kural testleri: RT-16, RT-19; üyenin program yazması; salon yöneticisinin program okuması; üyenin taslak programı okuması — hepsi reddedilir (TC-WRK-13). Ayrıca uygulamanın katalog ve program işlemlerinde yaptığı toplu yazmalar ve sorgular emülatörde kurallardan geçer (olumlu senaryolar, `firestore-tests/tests/05-app-flows.test.js`). — kural testi
 - **AC-9.14** S27'de program "Kaydet" ile taslak olarak oluşur; güne egzersiz eklenir, satır taşınır; bütün günler dolunca yayınlanır ve alt çubuk "Arşivle" olur; arşivlenmiş programda düzenleme düğmeleri görünmez; ilişkisi sonlanmış üyede "Bu üye artık öğrenciniz değil." görünür. S26'nın Program sekmesi programları etkin, taslak, arşivlenmiş sırasıyla listeler (TC-WRK-06, TC-WRK-08). — widget testi
 
 ## Kapsam Dışı

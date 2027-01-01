@@ -1,5 +1,5 @@
-// P-2.10 – Kural testleri: uygulamanın küme 05 – 08'de yaptığı yazma ve sorgular
-// (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16)
+// P-2.10 – Kural testleri: uygulamanın küme 05 – 09'da yaptığı yazma ve sorgular
+// (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
@@ -477,4 +477,119 @@ test('Salon yöneticisi ve antrenör: öğrenci atama, yeniden etkinleştirme ve
   await h.assertSucceeds(updateDoc(doc(trainer, 'trainer_clients', 'trainerA_memberA'), { status: 'ended', endedAt: h.fromNow(0), updatedAt: serverTimestamp() }));
   // Başka antrenörün ilişkisine dokunamaz.
   await h.assertFails(updateDoc(doc(trainer, 'trainer_clients', 'trainerA2_memberA2'), { status: 'ended', endedAt: h.fromNow(0), updatedAt: serverTimestamp() }));
+});
+
+// ---- Küme 09: katalog ve antrenman programı
+
+const newExercise = (gymId, createdBy, overrides = {}) => ({
+  gymId, name: 'Atlas Hareketi', nameLower: 'atlas hareketi', muscleGroup: 'full_body', equipment: 'other',
+  difficulty: 'advanced', isActive: true, createdBy, ...stamps(), ...overrides,
+});
+
+const newRow = (programId, overrides = {}) => ({
+  programId, gymId: 'gymA', trainerId: 'trainerA', memberId: 'memberA', dayNumber: 1, dayTitle: 'Bacak',
+  orderIndex: 1, exerciseId: 'exGlobal', exerciseName: 'Squat', muscleGroup: 'legs', sets: 3, reps: '8-12',
+  restSeconds: 90, ...stamps(), ...overrides,
+});
+
+test('Katalog: ortak ve salon kayıtları tek sorguyla okunur; antrenör salona özel egzersiz ekler ve günceller', async () => {
+  const db = h.as(env, 'trainerA');
+  // S09: ortak kayıtlar ve kullanıcının salonu tek sorguda
+  await h.assertSucceeds(getDocs(query(collection(db, 'exercises'), where('gymId', 'in', ['global', 'gymA']))));
+  // Listeye başka bir salon eklenirse sorgu reddedilir.
+  await h.assertFails(getDocs(query(collection(db, 'exercises'), where('gymId', 'in', ['global', 'gymB']))));
+
+  const created = await h.assertSucceeds(addDoc(collection(db, 'exercises'), newExercise('gymA', 'trainerA', { description: 'Açıklama' })));
+  await h.assertSucceeds(updateDoc(created, {
+    name: 'Yeni Ad', nameLower: 'yeni ad', muscleGroup: 'legs', equipment: 'machine', difficulty: 'beginner',
+    isActive: false, description: deleteField(), videoUrl: deleteField(), updatedAt: serverTimestamp(),
+  }));
+  // Antrenör ortak kataloğa ekleyemez, ortak kaydı düzenleyemez.
+  await h.assertFails(addDoc(collection(db, 'exercises'), newExercise('global', 'trainerA')));
+  await h.assertFails(updateDoc(doc(db, 'exercises', 'exGlobal'), { isActive: false, updatedAt: serverTimestamp() }));
+});
+
+test('Platform yöneticisi: örnek kataloğu ortak kayıtlar olarak toplu yükler', async () => {
+  const db = h.as(env, 'admin');
+  // Salonu olmayan kullanıcı yalnızca ortak kataloğu sorgular.
+  await h.assertSucceeds(getDocs(query(collection(db, 'exercises'), where('gymId', 'in', ['global']))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'exercises'), where('gymId', '==', 'global'), limit(1))));
+  const batch = writeBatch(db);
+  for (const name of ['Bench Press', 'Deadlift', 'Plank']) {
+    batch.set(doc(collection(db, 'exercises')), newExercise('global', 'admin', { name, nameLower: name.toLowerCase() }));
+  }
+  await h.assertSucceeds(batch.commit());
+});
+
+test('Antrenör: program oluşturur, satırlarını yönetir, yayınlar ve arşivler', async () => {
+  const db = h.as(env, 'trainerA');
+  // S26 Program sekmesi ve ilişki denetimi
+  await h.assertSucceeds(getDocs(query(collection(db, 'workout_programs'), where('memberId', '==', 'memberA'))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_clients'), where('trainerId', '==', 'trainerA'), where('memberId', '==', 'memberA'))));
+
+  const program = doc(collection(db, 'workout_programs'));
+  await h.assertSucceeds(setDoc(program, {
+    gymId: 'gymA', trainerId: 'trainerA', trainerName: 'Antrenör A', memberId: 'memberA', memberName: 'Üye A',
+    title: 'Güç Programı', goal: 'strength', daysPerWeek: 2, startDate: h.fromNow(0), status: 'draft', ...stamps(),
+  }));
+  await h.assertSucceeds(getDoc(program));
+  // Satırlar: program ve üye birlikte belirtilir.
+  await h.assertSucceeds(getDocs(query(collection(db, 'program_exercises'), where('programId', '==', program.id), where('memberId', '==', 'memberA'))));
+  // Yalnızca programla sorgu reddedilir (kural üyeyi bilemez).
+  await h.assertFails(getDocs(query(collection(db, 'program_exercises'), where('programId', '==', program.id))));
+
+  const first = await h.assertSucceeds(addDoc(collection(db, 'program_exercises'), newRow(program.id, { orderIndex: 0 })));
+  const second = await h.assertSucceeds(addDoc(collection(db, 'program_exercises'), newRow(program.id, { orderIndex: 1, weightKg: 40, note: 'Not' })));
+  await h.assertSucceeds(updateDoc(second, {
+    sets: 5, reps: '5', restSeconds: 180, weightKg: deleteField(), note: deleteField(), updatedAt: serverTimestamp(),
+  }));
+
+  // Sıra değiştirme ve gün başlığı: tek toplu yazma
+  const swap = writeBatch(db);
+  swap.update(first, { orderIndex: 1, updatedAt: serverTimestamp() });
+  swap.update(second, { orderIndex: 0, updatedAt: serverTimestamp() });
+  await h.assertSucceeds(swap.commit());
+  const rename = writeBatch(db);
+  rename.update(first, { dayTitle: 'Alt Vücut', updatedAt: serverTimestamp() });
+  rename.update(second, { dayTitle: 'Alt Vücut', updatedAt: serverTimestamp() });
+  await h.assertSucceeds(rename.commit());
+
+  // Başlık düzenleme: gün sayısı azalınca kaldırılan günün satırı aynı toplu yazmada silinir.
+  const dayTwo = await h.assertSucceeds(addDoc(collection(db, 'program_exercises'), newRow(program.id, { dayNumber: 2, dayTitle: 'Üst Vücut', orderIndex: 0 })));
+  const header = writeBatch(db);
+  header.update(program, {
+    title: 'Güç Programı 2', goal: 'muscle_gain', daysPerWeek: 1, startDate: h.fromNow(0),
+    endDate: deleteField(), description: deleteField(), updatedAt: serverTimestamp(),
+  });
+  header.delete(dayTwo);
+  await h.assertSucceeds(header.commit());
+
+  // Yayınlama: üyenin mevcut etkin programı arşivlenir, yenisi etkin olur, üyeye bildirim gider.
+  await h.assertSucceeds(getDocs(query(collection(db, 'workout_programs'), where('memberId', '==', 'memberA'), where('status', '==', 'active'))));
+  const publish = writeBatch(db);
+  publish.update(doc(db, 'workout_programs', 'progA'), { status: 'archived', updatedAt: serverTimestamp() });
+  publish.update(program, { status: 'active', updatedAt: serverTimestamp() });
+  publish.set(doc(collection(db, 'notifications')), {
+    userId: 'memberA', gymId: 'gymA', type: 'program_assigned', title: 'Başlık', body: 'Metin',
+    relatedType: 'workout_programs', relatedId: program.id, isRead: false, createdBy: 'trainerA', createdAt: serverTimestamp(),
+  });
+  await h.assertSucceeds(publish.commit());
+
+  await h.assertSucceeds(deleteDoc(first));
+  await h.assertSucceeds(updateDoc(program, { status: 'archived', updatedAt: serverTimestamp() }));
+});
+
+test('Üye: etkin programını ve satırlarını sorgular; taslakları sorgulayamaz, program yazamaz', async () => {
+  const db = h.as(env, 'memberA');
+  // S19
+  await h.assertSucceeds(getDocs(query(collection(db, 'workout_programs'), where('memberId', '==', 'memberA'), where('status', '==', 'active'))));
+  await h.assertSucceeds(getDocs(query(collection(db, 'program_exercises'), where('programId', '==', 'progA'), where('memberId', '==', 'memberA'))));
+  // Durum süzgeci olmadan ya da taslaklar için sorgu reddedilir (BR-WRK-10).
+  await h.assertFails(getDocs(query(collection(db, 'workout_programs'), where('memberId', '==', 'memberA'))));
+  await h.assertFails(getDocs(query(collection(db, 'workout_programs'), where('memberId', '==', 'memberA'), where('status', '==', 'draft'))));
+  await h.assertFails(getDoc(doc(db, 'workout_programs', 'progDraft')));
+  // Üye program ve satır yazamaz.
+  await h.assertFails(updateDoc(doc(db, 'workout_programs', 'progA'), { title: 'Değişti', updatedAt: serverTimestamp() }));
+  await h.assertFails(addDoc(collection(db, 'program_exercises'), newRow('progA')));
+  await h.assertFails(updateDoc(doc(db, 'program_exercises', 'peA'), { sets: 10 }));
 });

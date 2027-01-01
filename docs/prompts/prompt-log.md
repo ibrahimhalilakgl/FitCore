@@ -976,3 +976,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Küme 08'in bir testi düştü: öğrenci detayı artık Program sekmesiyle açıldığı için test "Randevular" sekmesine geçmeliydi ve sekme çubuğu yatay kaydırıldığı için önce sekmeyi görünür yapmalıydı. Test güncellendi; uygulama kodunda hata yoktu. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/05` Bölüm 3: S27 ve S28'de yeni kayıt için rotada `new` kullanıldığı yazıldı. `docs/prompts/09-workout.md`: AC-9.14 eklendi (kümede S27'nin akışını doğrulayan kriter yoktu). |
+
+### G-070 — Üyenin programı (P-9.4)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-9.4 (`docs/prompts/09-workout.md`) |
+| **Verilen komut** | Küme 09'un son zorunlu promptu (P-9.5 ikinci önceliklidir; uygulanmadı). |
+| **Çıktı** | `program_providers.dart` içine `myActiveProgramProvider`; `lib/screens/member/program_screen.dart` (S19: program başlığı, gün seçici, egzersiz kartları). Test: `test/widget/workout/member_program_screen_test.dart`; `firestore-tests/tests/05-app-flows.test.js` içine küme 09'un dört olumlu senaryosu. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 3 test: AC-9.9, AC-9.11). `cd firestore-tests && npm test`: 81 kural testinin tamamı geçti. AC-9.13'teki senaryolar (RT-16, RT-19, salon yöneticisinin program okuması, üyenin taslağı okuması) küme 02'de yazılmış testlerdedir; küme 09'un gerçek yazma ve sorguları ile üyenin program yazamaması dört yeni testle emülatörde doğrulandı. |
+| **Tasarım notları** | Üye yalnızca etkin programını sorgular; sorgu durumu belirtmezse kural sorguyu reddeder, böylece taslak program üyeye hiçbir yoldan ulaşmaz (BR-WRK-10). Program ve satırlar canlı dinlenir: antrenör yayınladığında, bir satırı değiştirdiğinde ya da arşivlediğinde ekran yenileme gerektirmeden değişir. Egzersiz kartı antrenörün düzenleyicisindekiyle aynı bileşendir; üyede işlem düğmesi yoktur. Ekran Gün 1 ile açılır; "bugünün günü" hesabı antrenman kaydına (P-9.5, ikinci öncelik) bağlıdır. |
+| **Karşılaşılan sorun** | Bir ekran testi ilk çalıştırmada düştü: gün seçici yatay kaydırıldığı için test ikinci güne dokunamıyordu; test, dokunmadan önce çipi görünür yapacak biçimde düzeltildi. Ayrıca P-9.3'ün commit'inde yeniden deneme sırasında günlük kaydı iki kez eklenmişti; yinelenen kayıt ayrı bir commit'le kaldırıldı ve commit betiği aynı kaydı ikinci kez eklemeyecek biçimde düzeltildi. |
+| **Sonuç** | Küme 09'un dört zorunlu promptu tamamlandı. |
+| **Doküman değişikliği** | `docs/prompts/09-workout.md`: AC-9.9 ve AC-9.11'in doğrulama türleri "widget testi, elle" oldu; AC-9.13'e olumlu senaryolar eklendi. `docs/prompts/README.md` Bölüm 5: küme 09 satırı gerçek dosya adlarıyla güncellendi. |
