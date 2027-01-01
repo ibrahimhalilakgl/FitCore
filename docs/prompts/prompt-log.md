@@ -1020,3 +1020,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Kalemler ayrı koleksiyon değildir; planın `items` dizisinde tutulur ve planla birlikte tek kayıt olarak yazılır (bir planda en fazla 10 kalem vardır ve kalemler tek başına sorgulanmaz). Kalem takviyenin adını kopyalar; takviye sonradan pasifleştirilse de plan etkilenmez. Uyarı metni kopyalanmaz; üye ekranında katalogdaki güncel uyarı gösterilecek (BR-SUP-07). Programdan farkı: taslak durumu yoktur; plan `active` olarak oluşur. Oluşturma tek toplu yazmadır: üyenin mevcut etkin planı arşivlenir, yeni plan yazılır, üyeye bildirim gider (BR-SUP-05). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | Yok (hata mesajları G-071'de eklenmişti). |
+
+### G-073 — Takviye planı düzenleyici (P-10.3)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-10.3 (`docs/prompts/10-supplement.md`) |
+| **Verilen komut** | Küme 10, sıradaki prompt. |
+| **Çıktı** | `lib/providers/supplement/supplement_plan_providers.dart`; `lib/screens/trainer/client_supplement_plans_tab.dart` (S26'nın Takviye sekmesi; `client_detail_screen.dart` bağladı); `lib/screens/trainer/supplement_plan_editor_screen.dart` (S28: hekim uyarısı bandı, plan formu, kalem kartı, takviye seçici, kalem alt sayfası); `date_utils.dart` içine `range`. Test: `test/widget/supplement/supplement_plan_editor_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 5 test: AC-10.5, AC-10.9). |
+| **Tasarım notları** | Program düzenleyiciden farkı: kalemler anında kaydedilmez; formda tutulur ve "Kaydet" ile planla birlikte tek kayıt olarak yazılır (kalemler planın içindeki bir dizidir). Plan ilk kaydedilişte etkin olarak oluşur ve üyeye bildirim gider. Hekim uyarısı bandı ekranın üstünde sabittir; içerik altında kayar ve bant kapatılamaz (BR-SUP-08). Doz, antrenörün yazdığı metin olarak saklanır ve gösterilir; ekranda tıbbi tavsiye niteliğinde metin yoktur. Kalem seçici yalnızca etkin takviyeleri gösterir ve katalog sekmeleriyle aynı liste bileşenini kullanır. |
+| **Karşılaşılan sorun** | (1) Denetleyiciye yazılan `update` işlevi, Riverpod'un `AsyncNotifier` sınıfındaki aynı adlı işlevle çakıştı; derleme hatası verdi, işlev `saveChanges` olarak adlandırıldı. (2) Bir ekran testi iki kez düştü: "Whey Protein" metni hem plandaki kalemde hem seçicide, "Kreatin" metni hem kategori çipinde hem takviye satırında geçtiği için test hangi bileşene dokunacağını ayırt edemiyordu; test, katalog satırına türüyle dokunacak biçimde düzeltildi. Uygulama kodunda hata yoktu. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | Yok. |

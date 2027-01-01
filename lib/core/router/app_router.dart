@@ -45,6 +45,7 @@ import '../../screens/trainer/availability_screen.dart';
 import '../../screens/trainer/client_detail_screen.dart';
 import '../../screens/trainer/clients_screen.dart';
 import '../../screens/trainer/program_editor_screen.dart';
+import '../../screens/trainer/supplement_plan_editor_screen.dart';
 import '../../screens/trainer/trainer_shell.dart';
 import 'route_guard.dart';
 import 'route_names.dart';
@@ -180,6 +181,13 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.adminApplications) return const GymApplicationsScreen();
   // P-8.2
   if (route == Routes.trainerAvailability) return const AvailabilityScreen();
+  // P-10.3
+  if (route == Routes.supplementPlanEditor) {
+    return SupplementPlanEditorScreen(
+      memberId: state.pathParameters['memberId'] ?? '',
+      planId: state.pathParameters['planId'] ?? '',
+    );
+  }
   // P-9.3
   if (route == Routes.programEditor) {
     return ProgramEditorScreen(

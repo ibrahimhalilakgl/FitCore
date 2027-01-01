@@ -28,13 +28,8 @@ StatusTone programStatusTone(ProgramStatus status) {
 }
 
 /// "4 Ocak 2027 – 1 Mart 2027" ya da bitişi yoksa "4 Ocak 2027'den itibaren".
-String programDateRange(WorkoutProgram program) {
-  final start = AppDateUtils.date(program.startDate);
-  final end = program.endDate;
-  return end == null
-      ? 'Başlangıç: $start'
-      : '$start – ${AppDateUtils.date(end)}';
-}
+String programDateRange(WorkoutProgram program) =>
+    AppDateUtils.range(program.startDate, program.endDate);
 
 /// Öğrencinin programları: etkin olan üstte, sonra taslaklar ve
 /// arşivlenenler. "Yeni program" düzenleyiciyi boş açar.
