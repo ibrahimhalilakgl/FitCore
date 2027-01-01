@@ -1049,3 +1049,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Uyarı metni kaleme kopyalanmaz; üye ekranı katalogdan güncel uyarıyı okur (BR-SUP-07). Katalog okunamazsa plan yine gösterilir, uyarısız. Kalemler kullanım zamanına göre saf bir işlevle gruplanır; boş grup üretilmez. Plan canlı dinlenir: antrenör dozu değiştirdiğinde ya da planı arşivlediğinde ekran kendiliğinden değişir. Hekim uyarısı bandı ve kalem kartı antrenörün düzenleyicisindekiyle aynı bileşenlerdir. |
 | **Sonuç** | Küme 10'un dört zorunlu promptu tamamlandı. |
 | **Doküman değişikliği** | `docs/prompts/10-supplement.md`: AC-10.7, AC-10.8 ve AC-10.10'un doğrulama türleri "widget testi, elle" oldu; AC-10.11'e olumlu senaryolar eklendi. `docs/prompts/README.md` Bölüm 5: küme 10 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-075 — Ölçüm verisi ve hesapları (P-11.1)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-11.1 (`docs/prompts/11-measurement.md`) |
+| **Verilen komut** | "Bugünü de Hallet" (1 Ocak planı: küme 09, 10, 11). Küme 11'in ilk promptu. |
+| **Çıktı** | `lib/core/utils/measurement_utils.dart` (`MeasurementMetric`, `MeasurementUtils.chartPoints/canModify/recorderLabel/valuesOf/formatNumber`, `MeasurementValidators`); `lib/repositories/body_measurement_repository.dart` (canlı dinleme, ekleme, düzenleme, silme). Test: `test/unit/measurement/measurement_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 11 test: AC-11.1 – AC-11.3). |
+| **Tasarım notları** | Ölçüm salona değil üyeye aittir: kayıtta `gymId` yoktur, sorgu `memberId` ile yapılır. Girilmeyen isteğe bağlı değer kayda hiç yazılmaz; düzenlemede boşaltılan değer kayıttan silinir (BR-MSR-02). Grafiğin noktaları saf bir işlevle hesaplanır: eskiden yeniye sıralanır, seçilen türün değeri olmayan ölçüm atlanır. Kaydı kimin girdiği (`recordedBy`, `recordedByRole`) eklemede yazılır ve güncellemede gönderilmez; değiştirme yetkisi hem arayüzde (`canModify`) hem Security Rules'ta denetlenir. Antrenör ölçüm eklemeden önce öğrenci ilişkisi sorguyla aranır. Sorgunun dizini (`memberId`, `measuredAt` azalan) küme 02'de tanımlanmıştı; yeni dizin gerekmedi. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/03` Bölüm 3: `core/utils/` listesine `measurement_utils.dart` eklendi. `docs/05` Bölüm 10: ölçüm değerinin yazılış biçimi eklendi ("72,5 kg", "%18,5", "94 cm"). `docs/modules/measurement.md` Bölüm 4: antrenörün ekranında kaydı girenin nasıl yazılacağı netleştirildi ("Üye", "Antrenör"); prompt metninde geçen "Üye" etiketinin karşılığıdır. |

@@ -37,7 +37,7 @@ FR-MSR-01 – FR-MSR-07 (`02`, Bölüm 3.9).
 
 - **Özet kartı:** son ölçümün tarihi ve değerleri. Ö2: ilk ölçüme göre fark ("−3,2 kg").
 - **Grafik:** seçilen metriğin zaman içindeki değişimi; metrik seçici (Kilo, Yağ oranı, Kas kütlesi, Göğüs, Bel, Kalça, Kol, Bacak). En az iki ölçüm yoksa grafik yerine "Grafik için en az iki ölçüm gerekir." gösterilir.
-- **Geçmiş:** ölçümler yeniden eskiye; satırda tarih, kilo, girilen diğer değerler ve kaydı kimin girdiği ("Siz" ya da "Antrenörünüz").
+- **Geçmiş:** ölçümler yeniden eskiye; satırda tarih, kilo, girilen diğer değerler ve kaydı kimin girdiği ("Siz" ya da "Antrenörünüz"). Antrenörün ekranında (S26) üyenin girdiği kayıt "Üye", başka bir antrenörün girdiği kayıt "Antrenör" olarak gösterilir.
 - "Ölçüm ekle" ve düzenleme alt sayfada açılır. Düzenleme ve silme yalnızca kullanıcının kendi girdiği kayıtlarda görünür (BR-MSR-03).
 - Boş durum: "Henüz ölçüm yok" — "İlk ölçümünüzü ekleyerek gelişiminizi takip etmeye başlayın." — "Ölçüm ekle".
 

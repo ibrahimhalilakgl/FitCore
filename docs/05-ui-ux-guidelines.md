@@ -265,6 +265,7 @@ Ekleme ve düzenleme formlarının bir kısmı ayrı ekran değil, ilgili ekran�
 | Doluluk | Kişi / kapasite | 34 / 100 |
 | Süre | Saat ve dakika; bir saatten kısaysa yalnızca dakika | "1 sa 25 dk", "45 dk" |
 | Gün seçici | Kısa gün adı ve ayın günü | "Çar 20" |
+| Ölçüm değeri | Değer ve birim; ondalık virgül; yüzde işareti başta | "72,5 kg", "%18,5", "94 cm" |
 | Gün ve saat | Gün ay, kısa gün adı, saat | "20 Ocak Çar, 10:00" |
 
 ## 11. Erişilebilirlik
