@@ -187,6 +187,18 @@ void main() {
   });
 
   // P-11.2
+  test('AC-11.7 dikey eksenin aralığı yuvarlak seçilir ve yaklaşık dört çizgi '
+      'verir', () {
+    expect(MeasurementUtils.axisStep(81.6, 89.3), 2);
+    expect(MeasurementUtils.axisStep(71, 73), 0.5);
+    expect(MeasurementUtils.axisStep(20, 24.6), 2);
+    expect(MeasurementUtils.axisStep(10, 50), 10);
+    expect(MeasurementUtils.axisStep(50, 130), 20);
+    expect(MeasurementUtils.axisStep(60, 1060), 500);
+    expect(MeasurementUtils.axisStep(70, 70), 1);
+  });
+
+  // P-11.2
   test(
     'AC-11.4 ölçüm türünün doğrulayıcısı ve tarihe eklenen giriliş saati',
     () {
