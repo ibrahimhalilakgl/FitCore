@@ -67,10 +67,10 @@ yorumlanmaz (BR-MSR-07). Testini yaz.
 - **AC-11.3** `canModify` yalnızca kaydı giren kullanıcı için true döner (BR-MSR-03). — birim testi
 - **AC-11.4** Form kilo girilmeden, sınır dışı değerle ya da gelecekteki tarihle gönderilemez; alan altında hata görünür (TC-MSR-06). — widget testi
 - **AC-11.5** "72,5" ve "72.5" aynı değer olarak kaydedilir (TC-MSR-02). — widget testi
-- **AC-11.6** Üye yalnızca kiloyla ölçüm ekler; kayıt geçmişte "Siz" olarak görünür (TC-MSR-04). — elle
-- **AC-11.7** İkinci ölçümden sonra grafik çizilir; metrik değiştirilince grafik değişir (TC-MSR-05). — elle
+- **AC-11.6** Üye yalnızca kiloyla ölçüm ekler; kayıt geçmişte "Siz" olarak görünür (TC-MSR-04). — widget testi, elle
+- **AC-11.7** İkinci ölçümden sonra grafik çizilir; metrik değiştirilince grafik değişir (TC-MSR-05). — widget testi, elle
 - **AC-11.8** Tek ölçüm varken grafik yerine bilgi metni görünür (TC-MSR-09). — widget testi
-- **AC-11.9** Antrenörün eklediği ölçümü üye "Antrenörünüz" olarak görür ve düzenleyemez (TC-MSR-07). — elle
+- **AC-11.9** Antrenörün eklediği ölçümü üye "Antrenörünüz" olarak görür ve düzenleyemez (TC-MSR-07). — widget testi, elle
 - **AC-11.10** Öğrenci ilişkisi sonlanınca antrenör üyenin ölçümlerine erişemez; üye kayıtlarını görmeye devam eder (TC-MSR-10). — elle
 - **AC-11.11** Kural testleri: RT-16, RT-17; başka üye adına ölçüm ekleme; başkasının girdiği ölçümü güncelleme — hepsi reddedilir (TC-MSR-11). — kural testi
 
@@ -81,4 +81,4 @@ yorumlanmaz (BR-MSR-07). Testini yaz.
 
 ## Çıktılar
 
-`lib/repositories/body_measurement_repository.dart`, `lib/providers/measurement/*`, `lib/widgets/measurement_view.dart`, `lib/widgets/measurement_form_sheet.dart`, `lib/screens/member/measurements_screen.dart`, `lib/screens/trainer/client_detail_screen.dart` (Ölçümler sekmesi), `test/unit/measurement/*`, `test/widget/measurement/*`
+`lib/core/utils/measurement_utils.dart`, `lib/repositories/body_measurement_repository.dart`, `lib/providers/measurement/*`, `lib/widgets/measurement_view.dart`, `lib/widgets/measurement_form_sheet.dart`, `lib/screens/member/measurements_screen.dart`, `lib/screens/trainer/client_detail_screen.dart` (Ölçümler sekmesi), `test/unit/measurement/*`, `test/widget/measurement/*`

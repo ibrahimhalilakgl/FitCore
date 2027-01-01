@@ -1,4 +1,5 @@
-// P-11.1 – Ölçüm hesapları ve repository'si (AC-11.1 – AC-11.3)
+// P-11.1, P-11.2 – Ölçüm hesapları ve repository'si (AC-11.1 – AC-11.3,
+// AC-11.4, AC-11.7)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -171,6 +172,48 @@ void main() {
     expect(MeasurementValidators.date(DateTime(2027, 1, 20, 23), now), isNull);
     expect(MeasurementValidators.date(DateTime(2026, 6, 1), now), isNull);
   });
+
+  // P-11.2
+  test('AC-11.7 eksende ilk ve son ölçümün tarihi her zaman yazar; araya '
+      'sığdığı kadar etiket eşit aralıklarla girer', () {
+    expect(MeasurementUtils.labelIndexes(2, 3), {0, 1});
+    expect(MeasurementUtils.labelIndexes(3, 3), {0, 1, 2});
+    expect(MeasurementUtils.labelIndexes(8, 3), {0, 4, 7});
+    expect(MeasurementUtils.labelIndexes(9, 5), {0, 2, 4, 6, 8});
+    // Çok dar ekranda da ilk ve son tarih yazar.
+    expect(MeasurementUtils.labelIndexes(8, 0), {0, 7});
+    expect(MeasurementUtils.labelIndexes(1, 3), {0});
+    expect(MeasurementUtils.labelIndexes(0, 3), isEmpty);
+  });
+
+  // P-11.2
+  test(
+    'AC-11.4 ölçüm türünün doğrulayıcısı ve tarihe eklenen giriliş saati',
+    () {
+      expect(
+        MeasurementValidators.forMetric(MeasurementMetric.weight)(''),
+        'Bu alan zorunludur.',
+      );
+      for (final metric in MeasurementMetric.values.skip(1)) {
+        expect(
+          MeasurementValidators.forMetric(metric)(''),
+          isNull,
+          reason: metric.label,
+        );
+      }
+      expect(
+        MeasurementValidators.forMetric(MeasurementMetric.thigh)('300'),
+        'Değer 10 ile 250 arasında olmalıdır.',
+      );
+      expect(
+        MeasurementUtils.withTimeOf(
+          DateTime(2027, 1, 18),
+          DateTime(2027, 1, 20, 9, 30, 15),
+        ),
+        DateTime(2027, 1, 18, 9, 30, 15),
+      );
+    },
+  );
 
   group('repository', () {
     late FakeFirebaseFirestore firestore;

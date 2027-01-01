@@ -36,7 +36,7 @@ FR-MSR-01 – FR-MSR-07 (`02`, Bölüm 3.9).
 ### S21 – Ölçümlerim
 
 - **Özet kartı:** son ölçümün tarihi ve değerleri. Ö2: ilk ölçüme göre fark ("−3,2 kg").
-- **Grafik:** seçilen metriğin zaman içindeki değişimi; metrik seçici (Kilo, Yağ oranı, Kas kütlesi, Göğüs, Bel, Kalça, Kol, Bacak). En az iki ölçüm yoksa grafik yerine "Grafik için en az iki ölçüm gerekir." gösterilir.
+- **Grafik:** seçilen metriğin zaman içindeki değişimi; metrik seçici (Kilo, Yağ oranı, Kas kütlesi, Göğüs, Bel, Kalça, Kol, Bacak). En az iki ölçüm yoksa grafik yerine "Grafik için en az iki ölçüm gerekir." gösterilir; seçilen metriğin değeri ikiden az ölçümde girilmişse de aynı metin gösterilir. Her ölçüm bir noktadır; noktalar eskiden yeniye eşit aralıklarla dizilir. Yatay eksende ilk ve son ölçümün, yer varsa aradakilerin tarihi kısa tarih biçimiyle yazar; noktaya dokununca tarihi ve değeri görünür. Dikey eksende ekran boyutundan bağımsız olarak yaklaşık dört yuvarlak değer yazar.
 - **Geçmiş:** ölçümler yeniden eskiye; satırda tarih, kilo, girilen diğer değerler ve kaydı kimin girdiği ("Siz" ya da "Antrenörünüz"). Antrenörün ekranında (S26) üyenin girdiği kayıt "Üye", başka bir antrenörün girdiği kayıt "Antrenör" olarak gösterilir.
 - "Ölçüm ekle" ve düzenleme alt sayfada açılır. Düzenleme ve silme yalnızca kullanıcının kendi girdiği kayıtlarda görünür (BR-MSR-03).
 - Boş durum: "Henüz ölçüm yok" — "İlk ölçümünüzü ekleyerek gelişiminizi takip etmeye başlayın." — "Ölçüm ekle".
@@ -44,11 +44,15 @@ FR-MSR-01 – FR-MSR-07 (`02`, Bölüm 3.9).
 ### S26 – Öğrenci detayı, Ölçümler sekmesi
 
 - S21 ile aynı özet, grafik ve geçmiş; öğrencinin verisiyle.
+- Boş durum: "Henüz ölçüm yok" — "Öğrencinizin ilk ölçümünü ekleyerek gelişimini takip etmeye başlayın." — "Ölçüm ekle".
 - "Ölçüm ekle" antrenör adına kayıt oluşturur. Düzenleme ve silme yalnızca antrenörün kendi girdiği kayıtlarda görünür.
 
 ### Ölçüm formu (alt sayfa)
 
 Alanlar: ölçüm tarihi (varsayılan bugün), kilo (zorunlu), yağ oranı, kas kütlesi, göğüs, bel, kalça, kol, bacak, not.
+
+- Tarih seçicide bugünden sonraki günler seçilemez. Ölçüm tarihiyle birlikte kaydın girildiği saat de saklanır; böylece aynı güne ait ölçümler giriliş sırasıyla dizilir.
+- Başarı mesajları: "Ölçüm kaydedildi.", "Ölçüm silindi.". Silmeden önce onay istenir: "Ölçümü sil" — "{tarih} tarihli ölçüm kalıcı olarak silinecek."
 
 ## 5. İş kuralları
 
