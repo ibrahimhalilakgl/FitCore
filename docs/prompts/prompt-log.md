@@ -947,3 +947,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Egzersiz silinmez, pasifleştirilir (BR-WRK-02); repository'de silme işlevi yoktur. Düzenleme yetkisi saf bir işlevle belirlenir (`canEdit`): ortak kaydı yalnızca `catalog.manage_global`, salona özel kaydı o salonda `catalog.manage_gym` yetkisi olan düzenler (BR-WRK-03); aynı koşul Security Rules'tadır. Yeni kayıt, kullanıcının salonu ve yetkisine göre kendi salonuna ya da ortak kataloğa eklenir. Örnek katalog `assets/seed/exercises.json` dosyasından tek toplu yazmayla yüklenir; ortak katalog doluysa yüklenmez. "Takviyeler" sekmesi P-10.1'de yazılacak. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/03` Bölüm 3: `core/utils` listesine `workout_utils.dart` eklendi. `docs/modules/workout.md` Bölüm 9: iki hata durumu ve mesajı. |
+
+### G-068 — Program verisi ve kuralları (P-9.2)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-9.2 (`docs/prompts/09-workout.md`) |
+| **Verilen komut** | Küme 09, sıradaki prompt. |
+| **Çıktı** | `workout_utils.dart` içine `canPublish`, `todaysDayNumber`, `allowedTransitions`, `rowsOfDay`, `dayTitleOf`, `sortPrograms` ve program doğrulayıcıları; `lib/repositories/workout_program_repository.dart` (`watchMemberPrograms`, `watchActiveProgram`, `watchProgram`, `watchRows`, `createProgram`, `updateHeader`, `addRow`, `updateRow`, `deleteRow`, `renameDay`, `swapRows`, `publish`, `archive`). Testler: `test/unit/workout/program_rules_test.dart`, `workout_program_repository_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 17 test: AC-9.1, AC-9.2, AC-9.4, AC-9.5). |
+| **Tasarım notları** | Programın her satırı ayrı bir kayıttır ve salonu, antrenörü, üyeyi programdan; egzersizin adını ve kas grubunu katalogdan kopyalar. Böylece Security Rules ek okuma yapmadan karar verir ve egzersiz sonradan değişse de satır etkilenmez. Gün başlığı satırlarda tutulur; bir günün başlığı değişince o günün bütün satırları tek toplu yazmada güncellenir. Satır taşıma iki satırın sırasını tek toplu yazmada yer değiştirir (BR-WRK-09). Yayınlama tek toplu yazmadır: üyenin mevcut etkin programı arşivlenir, yeni program etkin olur, üyeye bildirim gider (BR-WRK-07). Her değişiklikten önce programın güncel kaydı okunur; arşivlenmiş program değiştirilemez (BR-WRK-05). Satır sorgusu üyeyi de belirtir ve sıralama istemcide yapılır; kural kararını satırdaki `memberId` alanına göre verir. Üyenin program sorgusu durumu `active` olarak belirtir; taslaklar sorguya hiç girmez (BR-WRK-10). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/workout.md` Bölüm 9: arşivlenmiş programın değiştirilmek istenmesi ve durumu değişmiş program için mesajlar. |
