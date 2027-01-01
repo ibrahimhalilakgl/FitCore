@@ -961,3 +961,33 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Programın her satırı ayrı bir kayıttır ve salonu, antrenörü, üyeyi programdan; egzersizin adını ve kas grubunu katalogdan kopyalar. Böylece Security Rules ek okuma yapmadan karar verir ve egzersiz sonradan değişse de satır etkilenmez. Gün başlığı satırlarda tutulur; bir günün başlığı değişince o günün bütün satırları tek toplu yazmada güncellenir. Satır taşıma iki satırın sırasını tek toplu yazmada yer değiştirir (BR-WRK-09). Yayınlama tek toplu yazmadır: üyenin mevcut etkin programı arşivlenir, yeni program etkin olur, üyeye bildirim gider (BR-WRK-07). Her değişiklikten önce programın güncel kaydı okunur; arşivlenmiş program değiştirilemez (BR-WRK-05). Satır sorgusu üyeyi de belirtir ve sıralama istemcide yapılır; kural kararını satırdaki `memberId` alanına göre verir. Üyenin program sorgusu durumu `active` olarak belirtir; taslaklar sorguya hiç girmez (BR-WRK-10). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/workout.md` Bölüm 9: arşivlenmiş programın değiştirilmek istenmesi ve durumu değişmiş program için mesajlar. |
+
+### G-069 — Program düzenleyici (P-9.3)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-9.3 (`docs/prompts/09-workout.md`) |
+| **Verilen komut** | Küme 09, sıradaki prompt. |
+| **Çıktı** | `lib/providers/workout/program_providers.dart` (program ve satır akışları, düzenleyici denetleyicisi); `lib/screens/trainer/client_programs_tab.dart` (S26'nın Program sekmesi; `client_detail_screen.dart` bağladı); `lib/screens/trainer/program_editor_screen.dart` (S27: başlık formu, günler, satırlar, katalog seçici, satır formu, alt çubuk); `AppConstants.newRecordId`. Test: `test/widget/workout/program_editor_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 5 test: AC-9.10, AC-9.14). |
+| **Tasarım notları** | Program ilk "Kaydet" ile taslak olarak oluşur; ekran yeni bir sayfaya geçmeden oluşan programla çalışmaya devam eder. Satır ekleme, düzenleme, taşıma ve silme anında kaydedilir; liste canlı dinlendiği için ekran kendiliğinden yenilenir. Gün başlığı satırlarda tutulduğu için, satırı olmayan günün başlığı ilk satır eklenene kadar ekranda bekler; başlıksız güne egzersiz eklenemez. Yayınlama düğmesi, koşul sağlanmıyorsa işlemi başlatmadan uyarıyı gösterir (BR-WRK-06); repository de aynı koşulu denetler. Arşivlenmiş programda düzenleme düğmeleri hiç çizilmez. İlişkisi sonlanmış üyede ekran programı göstermez (BR-WRK-13); Security Rules da okutmaz. Ekran "Öğrenci detayı" artık Program sekmesiyle açılır. |
+| **Karşılaşılan sorun** | Küme 08'in bir testi düştü: öğrenci detayı artık Program sekmesiyle açıldığı için test "Randevular" sekmesine geçmeliydi ve sekme çubuğu yatay kaydırıldığı için önce sekmeyi görünür yapmalıydı. Test güncellendi; uygulama kodunda hata yoktu. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/05` Bölüm 3: S27 ve S28'de yeni kayıt için rotada `new` kullanıldığı yazıldı. `docs/prompts/09-workout.md`: AC-9.14 eklendi (kümede S27'nin akışını doğrulayan kriter yoktu). |
+
+### G-069 — Program düzenleyici (P-9.3)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-9.3 (`docs/prompts/09-workout.md`) |
+| **Verilen komut** | Küme 09, sıradaki prompt. |
+| **Çıktı** | `lib/providers/workout/program_providers.dart` (program ve satır akışları, düzenleyici denetleyicisi); `lib/screens/trainer/client_programs_tab.dart` (S26'nın Program sekmesi; `client_detail_screen.dart` bağladı); `lib/screens/trainer/program_editor_screen.dart` (S27: başlık formu, günler, satırlar, katalog seçici, satır formu, alt çubuk); `AppConstants.newRecordId`. Test: `test/widget/workout/program_editor_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 5 test: AC-9.10, AC-9.14). |
+| **Tasarım notları** | Program ilk "Kaydet" ile taslak olarak oluşur; ekran yeni bir sayfaya geçmeden oluşan programla çalışmaya devam eder. Satır ekleme, düzenleme, taşıma ve silme anında kaydedilir; liste canlı dinlendiği için ekran kendiliğinden yenilenir. Gün başlığı satırlarda tutulduğu için, satırı olmayan günün başlığı ilk satır eklenene kadar ekranda bekler; başlıksız güne egzersiz eklenemez. Yayınlama düğmesi, koşul sağlanmıyorsa işlemi başlatmadan uyarıyı gösterir (BR-WRK-06); repository de aynı koşulu denetler. Arşivlenmiş programda düzenleme düğmeleri hiç çizilmez. İlişkisi sonlanmış üyede ekran programı göstermez (BR-WRK-13); Security Rules da okutmaz. Ekran "Öğrenci detayı" artık Program sekmesiyle açılır. |
+| **Karşılaşılan sorun** | Küme 08'in bir testi düştü: öğrenci detayı artık Program sekmesiyle açıldığı için test "Randevular" sekmesine geçmeliydi ve sekme çubuğu yatay kaydırıldığı için önce sekmeyi görünür yapmalıydı. Test güncellendi; uygulama kodunda hata yoktu. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/05` Bölüm 3: S27 ve S28'de yeni kayıt için rotada `new` kullanıldığı yazıldı. `docs/prompts/09-workout.md`: AC-9.14 eklendi (kümede S27'nin akışını doğrulayan kriter yoktu). |

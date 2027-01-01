@@ -1,9 +1,14 @@
-// P-1.2, P-3.6, P-5.2 – Uygulama genelinde kullanılan sabit değerler
+// P-1.2, P-3.6, P-5.2, P-9.3 – Uygulama genelinde kullanılan sabit değerler
 
 abstract final class AppConstants {
   /// Tüm salonların gördüğü ortak katalog ve duyuru kayıtlarındaki `gymId`
   /// değeri (docs/04, Bölüm 1).
   static const String globalGymId = 'global';
+
+  // P-9.3
+  /// Düzenleyici rotalarında yeni kayıt için kullanılan kimlik
+  /// (`/trainer/clients/u1/programs/new`; docs/05, Bölüm 3).
+  static const String newRecordId = 'new';
 
   // P-5.2
   /// Yeni salonun tema rengi; docs/05 Bölüm 2.1'deki varsayılan renk.

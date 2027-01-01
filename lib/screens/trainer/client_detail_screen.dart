@@ -1,4 +1,5 @@
-// P-8.7 – S26 Öğrenci detayı ekranı (çerçeve ve Randevular sekmesi)
+// P-8.7, P-9.3 – S26 Öğrenci detayı ekranı (çerçeve, Program ve Randevular
+// sekmeleri)
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,6 +20,7 @@ import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/user_avatar.dart';
 import '../common/appointment_tile.dart';
+import 'client_programs_tab.dart';
 
 class ClientDetailScreen extends ConsumerWidget {
   const ClientDetailScreen({super.key, required this.memberId});
@@ -73,8 +75,6 @@ class ClientDetailScreen extends ConsumerWidget {
 
     return DefaultTabController(
       length: tabLabels.length,
-      // Randevular sekmesi bu promptta yazıldı; ekran onunla açılır.
-      initialIndex: tabLabels.length - 1,
       child: Scaffold(
         appBar: AppBar(
           title: Text(Routes.trainerClientDetail.title),
@@ -116,7 +116,8 @@ class ClientDetailScreen extends ConsumerWidget {
                     children: [
                       // Bu üç sekmenin içeriği kendi modülünün promptunda
                       // yazılacak (P-9.3, P-10.3, P-11.3).
-                      const _PendingTab(label: 'Antrenman programı'),
+                      // P-9.3
+                      ClientProgramsTab(memberId: memberId),
                       const _PendingTab(label: 'Takviye planı'),
                       const _PendingTab(label: 'Vücut ölçümleri'),
                       _AppointmentsTab(memberId: memberId),

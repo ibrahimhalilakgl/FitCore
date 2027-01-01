@@ -105,6 +105,7 @@ antrenör için öğrencinin kayıtları (BR-WRK-11).
 - **AC-9.11** Antrenör etkin programda bir satırı değiştirince üyenin ekranı yenileme gerektirmeden güncellenir (TC-WRK-10). — elle
 - **AC-9.12** Katalogda arama ve kas grubu süzgeci yalnızca eşleşen egzersizleri gösterir (TC-WRK-12). — birim testi
 - **AC-9.13** Kural testleri: RT-16, RT-19; üyenin program yazması; salon yöneticisinin program okuması; üyenin taslak programı okuması — hepsi reddedilir (TC-WRK-13). — kural testi
+- **AC-9.14** S27'de program "Kaydet" ile taslak olarak oluşur; güne egzersiz eklenir, satır taşınır; bütün günler dolunca yayınlanır ve alt çubuk "Arşivle" olur; arşivlenmiş programda düzenleme düğmeleri görünmez; ilişkisi sonlanmış üyede "Bu üye artık öğrenciniz değil." görünür. S26'nın Program sekmesi programları etkin, taslak, arşivlenmiş sırasıyla listeler (TC-WRK-06, TC-WRK-08). — widget testi
 
 ## Kapsam Dışı
 

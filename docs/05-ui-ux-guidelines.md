@@ -212,6 +212,8 @@ Uygulama 360 dp ile 840 dp arası genişliklerde ve hem dikey hem yatay konumda 
 | S27 | Program düzenleyici | `/trainer/clients/:memberId/programs/:programId` | `program.manage` | WRK | Ö1 |
 | S28 | Takviye planı düzenleyici | `/trainer/clients/:memberId/supplement-plans/:planId` | `supplement_plan.manage` | SUP | Ö1 |
 
+S27 ve S28 yeni kayıt için de kullanılır: `:programId` ya da `:planId` yerine `new` yazılır (`/trainer/clients/u1/programs/new`); kayıt ilk kez kaydedilince ekran o kayıtla çalışmaya devam eder.
+
 ### 8.4 Salon yöneticisi ekranları
 
 | No | Ekran | Rota | Yetki | Modül | Öncelik |

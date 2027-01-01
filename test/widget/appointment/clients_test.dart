@@ -121,6 +121,12 @@ void main() {
     for (final label in ['Program', 'Takviye', 'Ölçümler', 'Randevular']) {
       expect(find.widgetWithText(Tab, label), findsOneWidget, reason: label);
     }
+    // Ekran Program sekmesiyle açılır; Randevular sekmesine geçilir.
+    // Sekme çubuğu yatay kaydırılır; dokunmadan önce sekme görünür yapılır.
+    await tester.ensureVisible(find.widgetWithText(Tab, 'Randevular'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(Tab, 'Randevular'));
+    await tester.pumpAndSettle();
     // Randevular sekmesi: yeniden eskiye.
     final tiles = tester
         .widgetList<AppointmentTile>(find.byType(AppointmentTile))
