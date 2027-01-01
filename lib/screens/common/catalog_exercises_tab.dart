@@ -1,4 +1,4 @@
-// P-9.1 – S09 Katalog ekranının "Egzersizler" sekmesi
+// P-9.1, P-10.1 – S09 Katalog ekranının "Egzersizler" sekmesi
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +7,6 @@ import '../../core/constants/app_strings.dart';
 import '../../core/constants/permissions.dart';
 import '../../core/errors/failure_mapper.dart';
 import '../../core/theme/spacing.dart';
-import '../../core/theme/theme_colors.dart';
 import '../../core/utils/workout_utils.dart';
 import '../../models/enums.dart';
 import '../../models/exercise.dart';
@@ -16,38 +15,21 @@ import '../../providers/workout/catalog_providers.dart';
 import '../../widgets/app_dropdown.dart';
 import '../../widgets/app_feedback.dart';
 import '../../widgets/app_text_field.dart';
-import '../../widgets/async_value_view.dart';
-import '../../widgets/empty_state.dart';
-import '../../widgets/filter_chips_bar.dart';
 import '../../widgets/primary_button.dart';
-import '../../widgets/search_field.dart';
 import '../../widgets/secondary_button.dart';
-import '../../widgets/status_chip.dart';
+import 'catalog_list.dart';
 
 /// Egzersizin kas grubu, ekipman ve zorluk özeti: "Göğüs • Halter • Orta".
 String exerciseSummary(Exercise exercise) =>
     '${exercise.muscleGroup.label} • ${exercise.equipment.label} • '
     '${exercise.difficulty.label}';
 
-class ExerciseCatalogTab extends ConsumerStatefulWidget {
+class ExerciseCatalogTab extends ConsumerWidget {
   const ExerciseCatalogTab({super.key});
 
   static const String addLabel = 'Egzersiz ekle';
-  static const String seedLabel = 'Örnek kataloğu yükle';
-  static const String gymOnlyLabel = 'Salona özel';
-  static const String passiveLabel = 'Pasif';
 
-  @override
-  ConsumerState<ExerciseCatalogTab> createState() => _ExerciseCatalogTabState();
-}
-
-class _ExerciseCatalogTabState extends ConsumerState<ExerciseCatalogTab> {
-  String _search = '';
-
-  /// Seçili kas grubu; null "Tümü" demektir.
-  MuscleGroup? _muscleGroup;
-
-  void _openForm([Exercise? exercise]) {
+  static void _openForm(BuildContext context, [Exercise? exercise]) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -56,7 +38,11 @@ class _ExerciseCatalogTabState extends ConsumerState<ExerciseCatalogTab> {
     );
   }
 
-  void _openDetail(Exercise exercise, {required bool canEdit}) {
+  static void _openDetail(
+    BuildContext context,
+    Exercise exercise, {
+    required bool canEdit,
+  }) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -67,41 +53,20 @@ class _ExerciseCatalogTabState extends ConsumerState<ExerciseCatalogTab> {
         onEdit: canEdit
             ? () {
                 Navigator.of(sheetContext).pop();
-                _openForm(exercise);
+                _openForm(context, exercise);
               }
             : null,
       ),
     );
   }
 
-  Future<void> _seed() async {
-    final ok = await ref
-        .read(exerciseCatalogControllerProvider.notifier)
-        .seedSampleCatalog();
-    if (ok && mounted) showAppMessage(context, 'Örnek katalog yüklendi.');
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final permissions = ref.watch(permissionsProvider);
     final userGymId = ref.watch(
       currentUserProvider.select((user) => user.value?.gymId),
     );
     final catalog = ref.watch(exerciseCatalogProvider);
-    final isBusy = ref.watch(exerciseCatalogControllerProvider).isLoading;
-    ref.listen(exerciseCatalogControllerProvider, (previous, next) {
-      if (next.hasError && !next.isLoading) {
-        showAppFailure(context, next.error!);
-      }
-    });
-    final filtered = catalog.whenData(
-      (all) => WorkoutUtils.filterExercises(
-        all,
-        search: _search,
-        muscleGroup: _muscleGroup,
-      ),
-    );
-    final isNarrowed = _search.isNotEmpty || _muscleGroup != null;
     final canAdd =
         CatalogRules.gymIdForNewRecord(
           permissions: permissions,
@@ -109,7 +74,7 @@ class _ExerciseCatalogTabState extends ConsumerState<ExerciseCatalogTab> {
         ) !=
         null;
     // "Örnek kataloğu yükle": ortak kataloğu yöneten kullanıcıya, ortak
-    // katalog boşken gösterilir.
+    // egzersiz kataloğu boşken gösterilir.
     final canSeed =
         permissions.contains(Permissions.catalogManageGlobal) &&
         (catalog.value?.every(
@@ -119,84 +84,30 @@ class _ExerciseCatalogTabState extends ConsumerState<ExerciseCatalogTab> {
 
     return Stack(
       children: [
-        Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.screen,
-                Spacing.sm,
-                Spacing.screen,
-                Spacing.sm,
-              ),
-              child: SearchField(
-                hintText: 'Egzersiz adına göre ara',
-                onChanged: (value) => setState(() => _search = value),
-              ),
+        CatalogList<Exercise, MuscleGroup>(
+          items: catalog,
+          onRetry: () => ref.invalidate(exerciseCatalogProvider),
+          applyFilter: (all, search, group) => WorkoutUtils.filterExercises(
+            all,
+            search: search,
+            muscleGroup: group,
+          ),
+          filterOptions: {
+            for (final group in MuscleGroup.values) group: group.label,
+          },
+          searchHint: 'Egzersiz adına göre ara',
+          emptyTitle: 'Katalogda egzersiz yok',
+          emptyIcon: Icons.fitness_center,
+          header: canSeed ? const CatalogSeedButton() : null,
+          bottomPadding: 88,
+          itemBuilder: (context, exercise) => ExerciseTile(
+            exercise: exercise,
+            onTap: () => _openDetail(
+              context,
+              exercise,
+              canEdit: WorkoutUtils.canEdit(exercise, permissions, userGymId),
             ),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: Spacing.screen,
-                bottom: Spacing.sm,
-              ),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FilterChipsBar<MuscleGroup?>(
-                  options: {
-                    null: 'Tümü',
-                    for (final group in MuscleGroup.values) group: group.label,
-                  },
-                  selected: _muscleGroup,
-                  onSelected: (value) => setState(() => _muscleGroup = value),
-                ),
-              ),
-            ),
-            if (canSeed)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  Spacing.screen,
-                  0,
-                  Spacing.screen,
-                  Spacing.sm,
-                ),
-                child: SecondaryButton(
-                  label: ExerciseCatalogTab.seedLabel,
-                  icon: Icons.cloud_download_outlined,
-                  isLoading: isBusy,
-                  onPressed: _seed,
-                ),
-              ),
-            Expanded(
-              child: AsyncValueView<List<Exercise>>(
-                value: filtered,
-                onRetry: () => ref.invalidate(exerciseCatalogProvider),
-                isEmpty: (items) => items.isEmpty,
-                empty: EmptyState(
-                  icon: isNarrowed ? Icons.search_off : Icons.fitness_center,
-                  title: isNarrowed
-                      ? AppStrings.noSearchResults
-                      : 'Katalogda egzersiz yok',
-                ),
-                builder: (items) => ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 88),
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    final exercise = items[index];
-                    return ExerciseTile(
-                      exercise: exercise,
-                      onTap: () => _openDetail(
-                        exercise,
-                        canEdit: WorkoutUtils.canEdit(
-                          exercise,
-                          permissions,
-                          userGymId,
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
         if (canAdd)
           Positioned(
@@ -204,9 +115,9 @@ class _ExerciseCatalogTabState extends ConsumerState<ExerciseCatalogTab> {
             bottom: Spacing.screen,
             child: FloatingActionButton.extended(
               heroTag: 'exercise-add',
-              onPressed: _openForm,
+              onPressed: () => _openForm(context),
               icon: const Icon(Icons.add),
-              label: const Text(ExerciseCatalogTab.addLabel),
+              label: const Text(addLabel),
             ),
           ),
       ],
@@ -214,8 +125,7 @@ class _ExerciseCatalogTabState extends ConsumerState<ExerciseCatalogTab> {
   }
 }
 
-/// Katalog satırı: ad, kas grubu, ekipman, zorluk; salona özel kayıtta
-/// "Salona özel", pasif kayıtta "Pasif" etiketi.
+/// Katalog satırı: ad, kas grubu, ekipman, zorluk.
 class ExerciseTile extends StatelessWidget {
   const ExerciseTile({super.key, required this.exercise, this.onTap});
 
@@ -224,34 +134,11 @@ class ExerciseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isGymOnly = exercise.gymId != AppConstants.globalGymId;
-    return ListTile(
-      title: Text(exercise.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(exerciseSummary(exercise)),
-          if (isGymOnly || !exercise.isActive)
-            Padding(
-              padding: const EdgeInsets.only(top: Spacing.xs),
-              child: Wrap(
-                spacing: Spacing.sm,
-                children: [
-                  if (isGymOnly)
-                    const StatusChip(
-                      label: ExerciseCatalogTab.gymOnlyLabel,
-                      tone: StatusTone.info,
-                    ),
-                  if (!exercise.isActive)
-                    const StatusChip(
-                      label: ExerciseCatalogTab.passiveLabel,
-                      tone: StatusTone.neutral,
-                    ),
-                ],
-              ),
-            ),
-        ],
-      ),
+    return CatalogTile(
+      title: exercise.name,
+      subtitle: exerciseSummary(exercise),
+      isGymOnly: exercise.gymId != AppConstants.globalGymId,
+      isActive: exercise.isActive,
       onTap: onTap,
     );
   }

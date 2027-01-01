@@ -116,6 +116,8 @@ FR-SUP-01 – FR-SUP-06 (`02`, Bölüm 3.8).
 | Aynı takviye aynı zamanla ikinci kez eklenir | "Bu takviye aynı kullanım zamanıyla zaten planda var." |
 | Katalogda etkin takviye yok | "Katalogda takviye yok. Önce katalogdan takviye ekleyin." |
 | Öğrenci ilişkisi bu arada sonlanmış | "Bu üye artık öğrenciniz değil." |
+| Plana 10'dan fazla kalem eklenmek istenir | "Bir plan en fazla 10 takviye içerebilir." |
+| Arşivlenmiş plan değiştirilmek istenir | Düzenleme düğmeleri gösterilmez; istek yine de gelirse "Arşivlenmiş plan değiştirilemez." |
 
 ## 10. Diğer modüllerle ilişkiler
 

@@ -1,4 +1,4 @@
-// P-9.1 – `exercises` koleksiyonunun veri erişimi
+// P-9.1, P-10.1 – `exercises` koleksiyonunun veri erişimi
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -106,6 +106,20 @@ class ExerciseRepository {
       'videoUrl': ?_text(exercise.videoUrl),
       'isActive': exercise.isActive,
     };
+  }
+
+  // P-10.1
+  /// Ortak katalogda en az bir egzersiz var mı.
+  Future<bool> hasGlobalRecords() async {
+    try {
+      final snapshot = await _exercises
+          .where('gymId', isEqualTo: AppConstants.globalGymId)
+          .limit(1)
+          .get();
+      return snapshot.docs.isNotEmpty;
+    } catch (error) {
+      throw mapFailure(error);
+    }
   }
 
   /// Örnek egzersiz kataloğunu ortak ("global") kayıtlar olarak yükler;

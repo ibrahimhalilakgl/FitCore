@@ -1,4 +1,4 @@
-// P-9.3 – S27 Program düzenleyici ekranı
+// P-9.3, P-10.1 – S27 Program düzenleyici ekranı
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,11 +27,11 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/filter_chips_bar.dart';
 import '../../widgets/info_banner.dart';
 import '../../widgets/primary_button.dart';
-import '../../widgets/search_field.dart';
 import '../../widgets/secondary_button.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/status_chip.dart';
 import '../common/catalog_exercises_tab.dart' show ExerciseTile;
+import '../common/catalog_list.dart';
 import 'client_programs_tab.dart' show programStatusTone;
 
 /// Satırın set, tekrar, dinlenme ve ağırlık özeti:
@@ -776,24 +776,9 @@ class ExercisePickerSheet extends ConsumerStatefulWidget {
 }
 
 class _ExercisePickerSheetState extends ConsumerState<ExercisePickerSheet> {
-  String _search = '';
-  MuscleGroup? _muscleGroup;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // BR-WRK-02: pasif egzersiz yeni satırda seçilemez.
-    final exercises = ref
-        .watch(exerciseCatalogProvider)
-        .whenData(
-          (all) => WorkoutUtils.filterExercises(
-            all,
-            search: _search,
-            muscleGroup: _muscleGroup,
-            activeOnly: true,
-          ),
-        );
-    final isNarrowed = _search.isNotEmpty || _muscleGroup != null;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -808,37 +793,28 @@ class _ExercisePickerSheetState extends ConsumerState<ExercisePickerSheet> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text('Egzersiz seç', style: theme.textTheme.titleLarge),
-              const SizedBox(height: Spacing.md),
-              SearchField(
-                hintText: 'Egzersiz adına göre ara',
-                onChanged: (value) => setState(() => _search = value),
-              ),
-              const SizedBox(height: Spacing.sm),
-              FilterChipsBar<MuscleGroup?>(
-                options: {
-                  null: 'Tümü',
-                  for (final group in MuscleGroup.values) group: group.label,
-                },
-                selected: _muscleGroup,
-                onSelected: (value) => setState(() => _muscleGroup = value),
-              ),
               Expanded(
-                child: AsyncValueView<List<Exercise>>(
-                  value: exercises,
+                child: CatalogList<Exercise, MuscleGroup>(
+                  items: ref.watch(exerciseCatalogProvider),
                   onRetry: () => ref.invalidate(exerciseCatalogProvider),
-                  isEmpty: (items) => items.isEmpty,
-                  empty: EmptyState(
-                    icon: isNarrowed ? Icons.search_off : Icons.fitness_center,
-                    title: isNarrowed
-                        ? AppStrings.noSearchResults
-                        : ExercisePickerSheet.emptyMessage,
-                  ),
-                  builder: (items) => ListView.builder(
-                    itemCount: items.length,
-                    itemBuilder: (context, index) => ExerciseTile(
-                      exercise: items[index],
-                      onTap: () => Navigator.of(context).pop(items[index]),
-                    ),
+                  // BR-WRK-02: pasif egzersiz yeni satırda seçilemez.
+                  applyFilter: (all, search, group) =>
+                      WorkoutUtils.filterExercises(
+                        all,
+                        search: search,
+                        muscleGroup: group,
+                        activeOnly: true,
+                      ),
+                  filterOptions: {
+                    for (final group in MuscleGroup.values) group: group.label,
+                  },
+                  searchHint: 'Egzersiz adına göre ara',
+                  emptyTitle: ExercisePickerSheet.emptyMessage,
+                  emptyIcon: Icons.fitness_center,
+                  horizontalPadding: 0,
+                  itemBuilder: (context, exercise) => ExerciseTile(
+                    exercise: exercise,
+                    onTap: () => Navigator.of(context).pop(exercise),
                   ),
                 ),
               ),

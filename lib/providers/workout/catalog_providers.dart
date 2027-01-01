@@ -1,4 +1,4 @@
-// P-9.1 – Egzersiz kataloğu
+// P-9.1, P-10.1 – Egzersiz kataloğu
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,13 +56,5 @@ class ExerciseCatalogController extends AsyncNotifier<void> with ActorActions {
         exercise: exercise.copyWith(gymId: gymId),
       );
     });
-  }
-
-  /// Örnek ortak kataloğu yükler (yalnızca `catalog.manage_global`).
-  Future<bool> seedSampleCatalog() {
-    return runAsActor(
-      (actor) =>
-          ref.read(exerciseRepositoryProvider).seedSampleCatalog(actor: actor),
-    );
   }
 }

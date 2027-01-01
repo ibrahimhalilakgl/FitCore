@@ -991,3 +991,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Bir ekran testi ilk çalıştırmada düştü: gün seçici yatay kaydırıldığı için test ikinci güne dokunamıyordu; test, dokunmadan önce çipi görünür yapacak biçimde düzeltildi. Ayrıca P-9.3'ün commit'inde yeniden deneme sırasında günlük kaydı iki kez eklenmişti; yinelenen kayıt ayrı bir commit'le kaldırıldı ve commit betiği aynı kaydı ikinci kez eklemeyecek biçimde düzeltildi. |
 | **Sonuç** | Küme 09'un dört zorunlu promptu tamamlandı. |
 | **Doküman değişikliği** | `docs/prompts/09-workout.md`: AC-9.9 ve AC-9.11'in doğrulama türleri "widget testi, elle" oldu; AC-9.13'e olumlu senaryolar eklendi. `docs/prompts/README.md` Bölüm 5: küme 09 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-071 — Takviye kataloğu (P-10.1)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-01 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-10.1 (`docs/prompts/10-supplement.md`) |
+| **Verilen komut** | "Bugünü de Hallet" — küme 10'un ilk promptu. |
+| **Çıktı** | `lib/core/utils/supplement_utils.dart` (`SupplementUtils.filterSupplements`, `SupplementValidators`); `lib/repositories/supplement_repository.dart`; `lib/providers/supplement/supplement_catalog_providers.dart` (takviye kataloğu, `CatalogSeedController`); `lib/screens/common/catalog_list.dart` (iki sekmenin ortak arama, süzgeç, liste ve satır bileşenleri); `lib/screens/common/catalog_supplements_tab.dart` (Takviyeler sekmesi); `catalog_screen.dart` sekmeyi bağladı. Testler: `test/unit/supplement/supplement_catalog_test.dart`, `test/widget/supplement/supplement_catalog_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 9 test; AC-10.6 ile ilgili denetimler). Küme 09'un katalog ve düzenleyici testleri, ortak bileşene geçişten sonra da geçti. |
+| **Kodu yinelememek için yapılan** | Prompt, iki sekmenin aynı arama, süzgeç ve liste bileşenlerini kullanmasını istiyordu. P-9.1'de egzersiz sekmesinin içine yazılmış olan arama alanı, süzgeç çipleri, liste, satır ve "Örnek kataloğu yükle" düğmesi ortak bir dosyaya (`catalog_list.dart`) çıkarıldı; egzersiz sekmesi, takviye sekmesi ve program düzenleyicideki egzersiz seçici artık aynı bileşeni kullanıyor. Bu yüzden P-9.1 ve P-9.3'ün iki dosyası (`catalog_exercises_tab.dart`, `program_editor_screen.dart`) bu promptta değişti. |
+| **Tasarım notları** | Takviye silinmez, pasifleştirilir (BR-SUP-01). Düzenleme yetkisi egzersizlerle aynı işlevle belirlenir (BR-SUP-02). "Örnek kataloğu yükle" artık tek işlemle iki kataloğu da yükler: ortak egzersiz ve takviye kataloglarından boş olanı doldurur; ikisi de doluysa "Ortak katalog zaten yüklü." der. Düğme her sekmede, o sekmenin ortak kataloğu boşken görünür. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/03` Bölüm 3: `core/utils` listesine `supplement_utils.dart`. `docs/modules/supplement.md` Bölüm 9: iki hata durumu (10'dan fazla kalem, arşivlenmiş planın değiştirilmesi). |
