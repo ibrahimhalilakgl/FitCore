@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
+import '../core/constants/notification_texts.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
 import '../core/utils/workout_utils.dart';
@@ -400,10 +401,7 @@ class WorkoutProgramRepository {
         userId: program.memberId,
         gymId: program.gymId,
         type: NotificationType.programAssigned,
-        title: 'Yeni antrenman programınız hazır',
-        body:
-            '${actor.fullName} sizin için "${program.title}" programını '
-            'hazırladı.',
+        text: NotificationTexts.programAssigned(actor.fullName, program.title),
         relatedType: Collections.workoutPrograms,
         relatedId: program.id,
         createdBy: actor.id,

@@ -3,9 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
+import '../core/constants/notification_texts.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
-import '../core/utils/date_utils.dart';
 import '../core/utils/membership_utils.dart';
 import '../models/app_user.dart';
 import '../models/enums.dart';
@@ -235,10 +235,7 @@ class MembershipRepository {
         userId: member.id,
         gymId: gymId,
         type: NotificationType.membershipGranted,
-        title: 'Üyeliğiniz başladı',
-        body:
-            '${package.name} üyeliğiniz ${AppDateUtils.date(end)} tarihine '
-            'kadar geçerli.',
+        text: NotificationTexts.membershipGranted(package.name, end),
         relatedType: Collections.memberships,
         relatedId: document.id,
         createdBy: actor.id,
@@ -388,8 +385,7 @@ class MembershipRepository {
         userId: membership.memberId,
         gymId: membership.gymId,
         type: NotificationType.membershipFrozen,
-        title: 'Üyeliğiniz donduruldu',
-        body: 'Üyeliğiniz yeniden başlatılana kadar salona giriş yapamazsınız.',
+        text: NotificationTexts.membershipFrozen(),
         relatedType: Collections.memberships,
         relatedId: membership.id,
         createdBy: actor.id,
@@ -466,8 +462,7 @@ class MembershipRepository {
         userId: membership.memberId,
         gymId: membership.gymId,
         type: NotificationType.membershipCancelled,
-        title: 'Üyeliğiniz iptal edildi',
-        body: 'Neden: $text',
+        text: NotificationTexts.membershipCancelled(text),
         relatedType: Collections.memberships,
         relatedId: membership.id,
         createdBy: actor.id,
@@ -518,8 +513,7 @@ class MembershipRepository {
         userId: membership.memberId,
         gymId: membership.gymId,
         type: NotificationType.membershipExpiring,
-        title: 'Üyeliğiniz bitmek üzere',
-        body: 'Üyeliğinizin bitmesine $days gün kaldı.',
+        text: NotificationTexts.membershipExpiring(days),
         relatedType: Collections.memberships,
         relatedId: membership.id,
         createdBy: actor.id,
@@ -552,8 +546,7 @@ class MembershipRepository {
       userId: membership.memberId,
       gymId: membership.gymId,
       type: NotificationType.membershipGranted,
-      title: 'Üyeliğiniz yeniden başladı',
-      body: 'Yeni bitiş tarihiniz: ${AppDateUtils.date(result.newEndDate)}.',
+      text: NotificationTexts.membershipResumed(result.newEndDate),
       relatedType: Collections.memberships,
       relatedId: membership.id,
       createdBy: actor.id,

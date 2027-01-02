@@ -1093,3 +1093,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Yazdığım iki ekran testi ilk çalıştırmada düştü: S26'nın ilişki sonlandığında "Bu üye artık öğrenciniz değil." gösterdiğini varsaymıştım; ekran (P-8.7'de yazılmıştı) hem hiç ilişki olmayan hem ilişkisi sonlanmış üye için "Bu üye öğrenciniz değil" gösteriyordu. Bu metin dokümanda tanımlı değildi; P-11.3 ise sonlanan ilişki için "Bu üye artık öğrenciniz değil." istiyor. Önce doküman güncellendi, sonra ekran iki durumu ayırt edecek biçimde değiştirildi. |
 | **Sonuç** | Küme 11'in üç zorunlu promptu tamamlandı. |
 | **Doküman değişikliği** | `docs/modules/trainer-appointment.md` Bölüm 4 (S26): üye etkin öğrenci değilse gösterilecek iki metin tanımlandı. `docs/prompts/11-measurement.md`: AC-11.10'un doğrulama türü "widget testi, kural testi, elle" oldu; AC-11.11'e olumlu senaryolar eklendi. `docs/prompts/README.md` Bölüm 5: küme 11 satırı gerçek dosya adlarıyla güncellendi. |
+
+### G-078 — Bildirim metin şablonları (P-12.1)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-12.1 (`docs/prompts/12-notification.md`) |
+| **Verilen komut** | "bugünü de bitir" (2 Ocak planı: küme 12, 13, 14). Küme 12'nin ilk promptu. |
+| **Çıktı** | `lib/core/constants/notification_texts.dart` (`NotificationText`, `NotificationTexts`: 14 şablon işlevi). `NotificationRepository.addToBatch` başlık ve metni artık `text` parametresiyle alır. Altı repository'deki 13 bildirim oluşturma yeri şablonlara bağlandı: `gym_application_repository.dart`, `membership_repository.dart`, `trainer_profile_repository.dart`, `appointment_repository.dart`, `workout_program_repository.dart`, `supplement_plan_repository.dart`. Test: `test/unit/notification/notification_texts_test.dart`; `test/repositories/batch_helpers_test.dart` yeni imzaya uyarlandı. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 7 test: AC-12.1). Önceki kümelerin bildirim metnini denetleyen testleri değiştirilmeden geçti; yani metinler taşınırken değişmedi. |
+| **Tasarım notları** | Her şablon başlık ve metni birlikte döndürür (Dart kaydı, "record"). `addToBatch` ayrı ayrı başlık ve metin yerine bu kaydı ister; böylece bildirim oluşturan kod düz metin yazamaz, şablonu kullanmak zorunda kalır. Son test bunu ayrıca korur: bildirim oluşturan katmanlarda (repositories, providers, services) şablon başlıklarından biri düz metin olarak geçerse test düşer. |
+| **Karşılaşılan sorun** | (1) İki doküman çelişiyordu: `modules/notification.md` BR-NTF-02 şablonların `app_strings.dart` içinde durduğunu, `docs/03` Bölüm 3 ve P-12.1 ise `notification_texts.dart` içinde durduğunu söylüyordu. Mimari doküman ve prompt aynı dosyayı gösterdiği için modül dokümanı düzeltildi. (2) Koruma testi ilk hâlinde bütün `lib/` klasörünü tarıyordu ve `enums.dart` içindeki "Randevu iptal edildi" etiketine takıldı; bu bir bildirim başlığı değil, bildirim türünün adıdır. Tarama bildirim oluşturan katmanlarla sınırlandı. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/notification.md` BR-NTF-02: dosya adı `notification_texts.dart` oldu. `docs/prompts/02-database-implementation.md` P-2.6: `addToBatch` imzasındaki `title, body` yerine `text` yazıldı. |

@@ -1,7 +1,8 @@
-// P-2.6 – Toplu yazma yardımcılarının testi (AC-2.7)
+// P-2.6, P-12.1 – Toplu yazma yardımcılarının testi (AC-2.7)
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yenifit/core/constants/collections.dart';
+import 'package:yenifit/core/constants/notification_texts.dart';
 import 'package:yenifit/models/app_notification.dart';
 import 'package:yenifit/models/app_user.dart';
 import 'package:yenifit/models/audit_log.dart';
@@ -25,8 +26,11 @@ void main() {
       userId: 'uye1',
       gymId: 'salon1',
       type: NotificationType.membershipGranted,
-      title: 'Üyeliğiniz başladı',
-      body: '3 Aylık paketiniz tanımlandı.',
+      // P-12.1: başlık ve metin şablondan gelir.
+      text: NotificationTexts.membershipGranted(
+        '3 Aylık',
+        DateTime(2027, 3, 1),
+      ),
       relatedType: Collections.memberships,
       relatedId: 'uyelik1',
       createdBy: 'yonetici1',
@@ -48,6 +52,10 @@ void main() {
     expect(saved.gymId, 'salon1');
     expect(saved.type, NotificationType.membershipGranted);
     expect(saved.title, 'Üyeliğiniz başladı');
+    expect(
+      saved.body,
+      '3 Aylık üyeliğiniz 1 Mart 2027 tarihine kadar geçerli.',
+    );
     expect(saved.relatedType, 'memberships');
     expect(saved.relatedId, 'uyelik1');
     expect(saved.isRead, isFalse);
@@ -117,8 +125,7 @@ void main() {
         batch,
         userId: 'basvuran1',
         type: NotificationType.gymApplicationResult,
-        title: 'Salon başvurunuz onaylandı',
-        body: 'Salonunuz oluşturuldu.',
+        text: NotificationTexts.gymApproved('Güç Spor'),
         createdBy: actor.id,
       );
       AuditLogRepository(firestore).addToBatch(

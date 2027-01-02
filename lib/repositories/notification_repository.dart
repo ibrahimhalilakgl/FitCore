@@ -1,8 +1,9 @@
-// P-2.6 – Bildirim kaydını toplu yazmaya ekleyen yardımcı
+// P-2.6, P-12.1 – Bildirim kaydını toplu yazmaya ekleyen yardımcı
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
+import '../core/constants/notification_texts.dart';
 import '../models/enums.dart';
 import '../services/firebase_providers.dart';
 
@@ -23,8 +24,8 @@ class NotificationRepository {
     WriteBatch batch, {
     required String userId,
     required NotificationType type,
-    required String title,
-    required String body,
+    // P-12.1: başlık ve metin `NotificationTexts` şablonlarından gelir.
+    required NotificationText text,
     required String createdBy,
     String? gymId,
     String? relatedType,
@@ -35,8 +36,8 @@ class NotificationRepository {
       'userId': userId,
       'gymId': ?gymId,
       'type': type.value,
-      'title': title,
-      'body': body,
+      'title': text.title,
+      'body': text.body,
       'relatedType': ?relatedType,
       'relatedId': ?relatedId,
       'isRead': false,

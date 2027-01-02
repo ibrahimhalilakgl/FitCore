@@ -68,8 +68,9 @@ provider'ları yaz; testlerde sahte nesnelerle değiştirilebilir olsunlar.
 
 lib/repositories/ altında iki yardımcı yaz. İkisi de kendi başına yazma yapmaz; kendisine
 verilen WriteBatch'e tek bir kayıt ekler (BR-NTF-01, BR-USR-09):
-- NotificationRepository.addToBatch(batch, {userId, gymId, type, title, body, relatedType,
-  relatedId, createdBy})
+- NotificationRepository.addToBatch(batch, {userId, gymId, type, text, relatedType,
+  relatedId, createdBy}) — text, bildirimin başlığı ve metnidir; P-12.1'den beri
+  core/constants/notification_texts.dart içindeki şablon işlevlerinden gelir (BR-NTF-02)
 - AuditLogRepository.addToBatch(batch, {actor, gymId, action, targetType, targetId, summary})
 createdAt alanları FieldValue.serverTimestamp() ile yazılır.
 ```

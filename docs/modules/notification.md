@@ -80,7 +80,7 @@ Okunmamış bildirim sayısı her ana sayfanın üst çubuğundaki zil simgesind
 | No | Kural |
 |---|---|
 | BR-NTF-01 | Bildirim, onu doğuran işlemle aynı toplu yazmada oluşturulur. İşlem başarısız olursa bildirim de oluşmaz. |
-| BR-NTF-02 | Bildirimin başlığı ve metni oluşturulurken yazılır ve sonradan değişmez. Metin şablonları tek yerde tutulur (`core/constants/app_strings.dart`). |
+| BR-NTF-02 | Bildirimin başlığı ve metni oluşturulurken yazılır ve sonradan değişmez. Metin şablonları tek yerde tutulur (`core/constants/notification_texts.dart`). |
 | BR-NTF-03 | Kullanıcı kendi yaptığı işlem için bildirim almaz; bildirim her zaman karşı tarafa gider. |
 | BR-NTF-04 | Alıcı bildirimde yalnızca `isRead` alanını değiştirebilir ve bildirimi silebilir. |
 | BR-NTF-05 | "Tümünü okundu yap" okunmamış bildirimleri tek toplu yazmada günceller. |

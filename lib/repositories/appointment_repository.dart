@@ -4,9 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
+import '../core/constants/notification_texts.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
-import '../core/utils/date_utils.dart';
 import '../core/utils/membership_utils.dart';
 import '../core/utils/slot_utils.dart';
 import '../models/app_user.dart';
@@ -227,10 +227,10 @@ class AppointmentRepository {
         userId: trainer.id,
         gymId: gymId,
         type: NotificationType.appointmentRequested,
-        title: 'Yeni randevu talebi',
-        body:
-            '${member.fullName}, ${AppDateUtils.dayTime(slot.startAt)} için '
-            'randevu istedi.',
+        text: NotificationTexts.appointmentRequested(
+          member.fullName,
+          slot.startAt,
+        ),
         relatedType: Collections.appointments,
         relatedId: document.id,
         createdBy: member.id,
@@ -366,10 +366,10 @@ class AppointmentRepository {
         userId: appointment.memberId,
         gymId: appointment.gymId,
         type: NotificationType.appointmentApproved,
-        title: 'Randevunuz onaylandı',
-        body:
-            '${appointment.trainerName} ile '
-            '${AppDateUtils.dayTime(appointment.startAt)} randevunuz onaylandı.',
+        text: NotificationTexts.appointmentApproved(
+          appointment.trainerName,
+          appointment.startAt,
+        ),
         relatedType: Collections.appointments,
         relatedId: appointment.id,
         createdBy: actor.id,
@@ -420,10 +420,10 @@ class AppointmentRepository {
       userId: appointment.memberId,
       gymId: appointment.gymId,
       type: NotificationType.appointmentRejected,
-      title: 'Randevu talebiniz reddedildi',
-      body:
-          '${appointment.trainerName}, '
-          '${AppDateUtils.dayTime(appointment.startAt)} talebinizi reddetti.',
+      text: NotificationTexts.appointmentRejected(
+        appointment.trainerName,
+        appointment.startAt,
+      ),
       relatedType: Collections.appointments,
       relatedId: appointment.id,
       createdBy: actor.id,
@@ -476,16 +476,15 @@ class AppointmentRepository {
       'updatedAt': FieldValue.serverTimestamp(),
     });
     batch.delete(_lockOf(appointment));
-    final when = AppDateUtils.dayTime(appointment.startAt);
     _notifications.addToBatch(
       batch,
       userId: notifyUserId,
       gymId: appointment.gymId,
       type: NotificationType.appointmentCancelled,
-      title: 'Randevu iptal edildi',
-      body: reason.isEmpty
-          ? '$when randevusu iptal edildi.'
-          : '$when randevusu iptal edildi. Neden: $reason',
+      text: NotificationTexts.appointmentCancelled(
+        appointment.startAt,
+        reason: reason,
+      ),
       relatedType: Collections.appointments,
       relatedId: appointment.id,
       createdBy: actor.id,

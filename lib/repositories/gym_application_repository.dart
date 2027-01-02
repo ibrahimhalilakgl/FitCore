@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/app_constants.dart';
 import '../core/constants/collections.dart';
+import '../core/constants/notification_texts.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
 import '../core/utils/formatters.dart';
@@ -218,10 +219,7 @@ class GymApplicationRepository {
         userId: application.applicantId,
         gymId: gymRef.id,
         type: NotificationType.gymApplicationResult,
-        title: 'Salon başvurunuz onaylandı',
-        body:
-            '${application.gymName} artık YeniFit\'te. Salon ayarlarınızı '
-            'tamamlayın.',
+        text: NotificationTexts.gymApproved(application.gymName),
         relatedType: Collections.gyms,
         relatedId: gymRef.id,
         createdBy: actor.id,
@@ -268,8 +266,7 @@ class GymApplicationRepository {
         batch,
         userId: application.applicantId,
         type: NotificationType.gymApplicationResult,
-        title: 'Salon başvurunuz reddedildi',
-        body: 'Neden: $text',
+        text: NotificationTexts.gymRejected(text),
         relatedType: Collections.gymApplications,
         relatedId: application.id,
         createdBy: actor.id,

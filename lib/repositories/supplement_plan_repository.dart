@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
+import '../core/constants/notification_texts.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
 import '../core/utils/supplement_utils.dart';
@@ -158,8 +159,7 @@ class SupplementPlanRepository {
         userId: memberId,
         gymId: gymId,
         type: NotificationType.supplementPlanAssigned,
-        title: 'Yeni takviye planınız hazır',
-        body: '${actor.fullName} sizin için bir takviye planı hazırladı.',
+        text: NotificationTexts.supplementPlanAssigned(actor.fullName),
         relatedType: Collections.supplementPlans,
         relatedId: document.id,
         createdBy: actor.id,

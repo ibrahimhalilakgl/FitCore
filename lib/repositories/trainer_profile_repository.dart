@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
+import '../core/constants/notification_texts.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
 import '../core/utils/formatters.dart';
@@ -180,8 +181,7 @@ class TrainerProfileRepository {
         userId: user.id,
         gymId: gymId,
         type: NotificationType.trainerAssigned,
-        title: 'Antrenör olarak atandınız',
-        body: 'Profilinizi ve müsaitlik saatlerinizi tanımlayın.',
+        text: NotificationTexts.trainerAssigned(),
         relatedType: Collections.trainerProfiles,
         relatedId: user.id,
         createdBy: actor.id,
