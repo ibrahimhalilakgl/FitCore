@@ -1255,3 +1255,20 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Bulunan sapma** | BR-APT-15 puan ortalamasının toplama sorgusuyla hesaplanmasını ister; P-13.1'de kayıtlar indirilip ortalama uygulamada alınıyordu. Toplama sorgusuna (ortalama ve sayım) çevrildi; birim testi ve emülatör testi geçti. Kısmen uygulanmış kurallar: BR-SUP-09 ve BR-APT-17'nin menü öğelerini gizleyen kısmı ile BR-GYM-13'ün menü ve üye ana sayfası kartı kısmı uygulanmıştır; S26'daki Takviye sekmesinin, S28'in ve katalogdaki takviye sekmesinin gizlenmesi uygulanmamıştır. Modül kapatma arayüzü ikinci öncelikli olduğu (P-5.6) ve yazılmadığı için bu durum uygulama içinden oluşturulamaz; yalnızca salon kaydı Firebase konsolundan değiştirilirse görülür. Test raporunda açık sorun olarak yer alacak. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/prompts/01-project-setup.md`: AC-1.6 ve AC-1.7'ye TC-AUTH-13 atfı eklendi. |
+
+### G-089 — Doküman ve kod tutarlılık denetimi (P-14.2)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Denetim |
+| **Prompt** | P-14.2 (`docs/prompts/14-testing.md`) |
+| **Verilen komut** | Küme 14, sıradaki prompt. |
+| **Çıktı** | Fark listesi (aşağıda). Prompt gereği hiçbir fark düzeltilmedi; kodda ve dokümanlarda değişiklik yapılmadı. |
+| **Doğrulama** | Dokuz karşılaştırma bir betikle yapıldı; betiğin "fark" dediği her satır elle de kontrol edildi. |
+| **Denetim sonucu** | Fark olmayanlar: (1) `collections.dart` ↔ `docs/04` Bölüm 3: 24 koleksiyon, aynı. (2) Modellerin alanları ↔ `docs/04` Bölüm 4: 24 koleksiyon, aynı (iç içe alanlar dahil). (3) Enum değerleri ↔ `docs/04` Bölüm 5: 24 enum, değer kümeleri birebir aynı. (4) `permissions.dart` ve `assets/seed/roles.json` ↔ `docs/06` Bölüm 4: 37 yetki kodu aynı; dört rolün varsayılan yetkileri matrisle aynı (37, 12, 10, 11). (5) `firestore.rules` ↔ `docs/06` Bölüm 6: 24 koleksiyonun hepsinin kural bloğu var, eşleşmeyen yolları reddeden son kural yerinde; kuralların anlamı metin karşılaştırmasıyla değil 97 kural testiyle doğrulanıyor. (6) `route_names.dart` ↔ `docs/05` Bölüm 8: 43 ekranın yolu, adı ve erişim koşulu aynı. (7) `firestore.indexes.json` ↔ `docs/04` Bölüm 7: 34 dizin, aynı. (8) `pubspec.yaml` ↔ `docs/03` Bölüm 9: 15 paket, aynı. |
+| **Bulunan fark** | (9) Dosya başlıkları ↔ "Çıktılar": 327 kod dosyasının hepsinin ilk satırında prompt numarası var (AC-14.5 sağlanıyor). Ancak 74 dosyanın başlığında adı geçen bir kümenin "Çıktılar" bölümü o dosyayı saymıyor (toplam 89 dosya–küme çifti; 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 12, 13 ve 14 numaralı kümelerde). Çoğu iki türdendir: sonraki bir kümenin değiştirdiği ortak dosyalar (`app_router.dart`, `app_constants.dart`, `date_utils.dart`, repository'ler gibi) ve "Çıktılar"da klasörüyle değil genel ifadeyle anılan test ve yardımcı dosyaları. Ayrıntılı liste test raporunda yer alacak. |
+| **Karar bekleyen** | Prompt "her fark için hangisinin doğru olduğuna ben karar vereceğim; karar verene kadar değişiklik yapma" dediği için düzeltme yapılmadı. Öneri: dosya başlıkları doğrudur (o promptlar o dosyaları gerçekten değiştirdi); on üç kümenin "Çıktılar" bölümüne eksik dosyalar eklenmelidir. Bu yalnızca doküman değişikliğidir. AC-14.4 öğrencinin kararına kadar açık kalır. |
+| **Karşılaşılan sorun** | Betik ilk çalıştırmada 26 fark bildirdi; 13'ü yanlış alarmdı: iç içe alanları (`workingHours`, `settings.modules`, plan kalemleri) üst düzey alan saydı ve `docs/03`'te "kaldırılır" diye anılan `cupertino_icons` ile SDK paketlerini eksik paket saydı. Her biri dokümandan okunarak doğrulandı ve betik düzeltildi. |
+| **Sonuç** | Fark listesi hazır; öğrencinin kararı bekleniyor. |
+| **Doküman değişikliği** | Yok. |
