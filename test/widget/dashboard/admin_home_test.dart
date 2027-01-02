@@ -1,4 +1,4 @@
-// P-13.5 – Yönetici ana sayfası testi (AC-13.6, AC-13.13)
+// P-13.5 – Yönetici ana sayfası testi (AC-13.6, AC-13.13, AC-13.15)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
@@ -231,7 +231,7 @@ void main() {
   });
 
   for (final size in const [Size(360, 800), Size(840, 600)]) {
-    testWidgets('AC-13.6 yönetici ana sayfası ${size.width.round()} dp '
+    testWidgets('AC-13.15 yönetici ana sayfası ${size.width.round()} dp '
         'genişlikte taşmaz', (tester) async {
       await seedPlatform();
       await pumpHome(tester, size: size);

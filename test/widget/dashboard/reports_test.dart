@@ -1,4 +1,4 @@
-// P-13.6 – Salon raporları ekranı testi (AC-13.6, AC-13.12)
+// P-13.6 – Salon raporları ekranı testi (AC-13.6, AC-13.12, AC-13.15)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
@@ -403,7 +403,7 @@ void main() {
   });
 
   for (final size in const [Size(360, 800), Size(840, 600)]) {
-    testWidgets('AC-13.12 rapor ekranı ${size.width.round()} dp genişlikte '
+    testWidgets('AC-13.15 rapor ekranı ${size.width.round()} dp genişlikte '
         'taşmaz', (tester) async {
       await pumpReports(tester, size: size);
       expect(tester.takeException(), isNull);

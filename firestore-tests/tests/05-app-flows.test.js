@@ -1,13 +1,13 @@
 // P-2.10 – Kural testleri: uygulamanın küme 05 – 13'te yaptığı yazma ve sorgular
 // (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13, AC-10.11,
-// AC-11.10, AC-11.11, AC-12.9, AC-12.11, AC-13.17)
+// AC-11.10, AC-11.11, AC-12.9, AC-12.10, AC-12.11, AC-13.17)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
 // emülatöre gönderir; böylece uygulamanın yaptığı iş ile kuralların izin
 // verdiği iş arasındaki bir uyumsuzluk burada yakalanır.
 const { after, before, beforeEach, test } = require('node:test');
-const { addDoc, collection, deleteDoc, deleteField, doc, getCountFromServer, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } = require('firebase/firestore');
+const { addDoc, average, collection, count, deleteDoc, deleteField, doc, getAggregateFromServer, getCountFromServer, getDoc, getDocs, increment, limit, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } = require('firebase/firestore');
 const h = require('../helpers/setup');
 
 let env;
@@ -882,7 +882,10 @@ test('Antrenör: ana sayfa sayımları (bekleyen talep, etkin öğrenci) ve puan
   const clients = await h.assertSucceeds(countOf(query(collection(db, 'trainer_clients'),
     where('trainerId', '==', 'trainerA'), where('status', '==', 'active'))));
   if (clients.data().count < 1) throw new Error('etkin öğrenci sayılamadı');
-  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_reviews'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'))));
+  // Puan özeti: ortalama ve sayım toplama sorgusuyla (BR-APT-15)
+  await h.assertSucceeds(getAggregateFromServer(
+    query(collection(db, 'trainer_reviews'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA')),
+    { total: count(), rating: average('rating') }));
   await h.assertFails(countOf(query(collection(db, 'appointments'),
     where('trainerId', '==', 'trainerA2'), where('status', '==', 'pending'), where('startAt', '>', h.fromNow(0)))));
   await h.assertFails(countOf(query(collection(db, 'trainer_clients'),

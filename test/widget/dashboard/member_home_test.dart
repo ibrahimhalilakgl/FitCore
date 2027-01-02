@@ -1,4 +1,4 @@
-// P-13.2 – Üye ana sayfası testi (AC-13.6, AC-13.7, AC-13.9)
+// P-13.2 – Üye ana sayfası testi (AC-13.6, AC-13.7, AC-13.9, AC-13.15)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
@@ -343,7 +343,7 @@ void main() {
   });
 
   for (final size in const [Size(360, 800), Size(840, 600), Size(800, 360)]) {
-    testWidgets('AC-13.7 üye ana sayfası ${size.width.round()}×'
+    testWidgets('AC-13.15 üye ana sayfası ${size.width.round()}×'
         '${size.height.round()} dp ekranda taşmaz', (tester) async {
       await seedMembership(
         firestore,

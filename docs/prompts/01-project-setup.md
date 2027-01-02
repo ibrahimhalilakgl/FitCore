@@ -128,8 +128,8 @@ PermissionGate testlerini yaz.
 - **AC-1.3** `lib/` klasör yapısı `docs/03` Bölüm 3 ile aynıdır. — elle
 - **AC-1.4** `collections.dart` 24 koleksiyon adını, `permissions.dart` 37 yetki kodunu ve 6 platform yetkisini içerir; adlar dokümanlarla harfi harfine aynıdır. — birim testi
 - **AC-1.5** `pubspec.yaml` içinde `docs/03` Bölüm 9'daki liste dışında paket yoktur. — elle
-- **AC-1.6** `Validators.email('a@b')` hata, `'a@b.com'` null döner. — birim testi
-- **AC-1.7** `Validators.password('abc12')` ve `'abcdefgh'` hata, `'abcd1234'` null döner. — birim testi
+- **AC-1.6** `Validators.email('a@b')` hata, `'a@b.com'` null döner (TC-AUTH-13). — birim testi
+- **AC-1.7** `Validators.password('abc12')` ve `'abcdefgh'` hata, `'abcd1234'` null döner (TC-AUTH-13). — birim testi
 - **AC-1.8** `Validators.phone('')` null, `'5321234567'` null, `'05321234567'` hata döner. — birim testi
 - **AC-1.9** `parseDecimal('72,5')` ve `parseDecimal('72.5')` aynı değeri döndürür. — birim testi
 - **AC-1.10** 1500 değeri "1.500,00 ₺" olarak; 9 Aralık 2026 tarihi "9 Aralık 2026" ve "09.12.2026" olarak biçimlenir; saat, tarih-saat, kalan süre, doluluk ve göreli zaman `docs/05` Bölüm 10'daki örneklerle aynı biçimdedir. — birim testi

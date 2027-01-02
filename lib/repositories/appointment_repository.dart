@@ -1,4 +1,4 @@
-// P-8.3, P-13.1 – P-8.7 – `appointments` ve `appointment_slots` koleksiyonlarının veri
+// P-8.3, P-13.1, P-14.1 – P-8.7 – `appointments` ve `appointment_slots` koleksiyonlarının veri
 // erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -198,6 +198,9 @@ class AppointmentRepository {
         memberName: member.fullName,
         membershipId: membership.id,
         startAt: slot.startAt,
+        // Bitiş saati randevuyla birlikte saklanır; salonun ders süresi
+        // sonradan değişse de mevcut randevunun bitişi değişmez.
+        // BR-APT-16
         endAt: slot.endAt,
         slotKey: slot.slotKey,
         status: AppointmentStatus.pending,
@@ -479,6 +482,8 @@ class AppointmentRepository {
     batch.delete(_lockOf(appointment));
     _notifications.addToBatch(
       batch,
+      // Bildirim işlemi yapana değil karşı tarafa gider.
+      // BR-NTF-03
       userId: notifyUserId,
       gymId: appointment.gymId,
       type: NotificationType.appointmentCancelled,

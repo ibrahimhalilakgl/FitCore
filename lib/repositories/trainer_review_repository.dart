@@ -1,10 +1,9 @@
-// P-13.1 – `trainer_reviews` koleksiyonunun veri erişimi (yalnızca okuma)
+// P-13.1, P-14.1 – `trainer_reviews` koleksiyonunun veri erişimi (yalnızca okuma)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/constants/collections.dart';
 import '../core/errors/failure_mapper.dart';
-import '../models/trainer_review.dart';
 import '../services/firebase_providers.dart';
 
 final trainerReviewRepositoryProvider = Provider<TrainerReviewRepository>(
@@ -20,8 +19,10 @@ class TrainerReviewRepository {
   final FirebaseFirestore _firestore;
 
   /// Antrenörün değerlendirmelerinin ortalaması ve sayısı; değerlendirme
-  /// yoksa sayı 0'dır. Sorgu salonu da içerir: Security Rules değerlendirmeyi
-  /// yalnızca aynı salondaki kullanıcıya okutur.
+  /// yoksa sayı 0'dır. Kayıtlar indirilmez: Firestore'un toplama sorgusu
+  /// (ortalama ve sayım) kullanılır. Sorgu salonu da içerir: Security Rules
+  /// değerlendirmeyi yalnızca aynı salondaki kullanıcıya okutur.
+  // BR-APT-15
   Future<RatingSummary> fetchRatingSummary({
     required String gymId,
     required String trainerId,
@@ -31,14 +32,11 @@ class TrainerReviewRepository {
           .collection(Collections.trainerReviews)
           .where('gymId', isEqualTo: gymId)
           .where('trainerId', isEqualTo: trainerId)
+          .aggregate(count(), average('rating'))
           .get();
-      final ratings = [
-        for (final doc in snapshot.docs)
-          TrainerReview.fromMap(doc.id, doc.data()).rating,
-      ];
-      if (ratings.isEmpty) return (average: 0.0, count: 0);
-      final total = ratings.fold<int>(0, (total, rating) => total + rating);
-      return (average: total / ratings.length, count: ratings.length);
+      final total = snapshot.count ?? 0;
+      if (total == 0) return (average: 0.0, count: 0);
+      return (average: snapshot.getAverage('rating') ?? 0.0, count: total);
     } catch (error) {
       throw mapFailure(error);
     }

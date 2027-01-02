@@ -1,4 +1,9 @@
-// P-13.4 – Salon ana sayfasının kart verileri
+// P-13.4, P-14.1 – Salon ana sayfasının kart verileri
+//
+// Bu dosyadaki hiçbir provider üyelerin ölçüm, program ya da takviye verisini
+// okumaz; salon ana sayfası yalnızca üyelik, ödeme, giriş ve üye kayıtlarını
+// kullanır.
+// BR-DSH-08
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/utils/membership_utils.dart';

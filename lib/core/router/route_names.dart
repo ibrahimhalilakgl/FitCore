@@ -1,4 +1,4 @@
-// P-3.3, P-3.4, P-13.2 – Rota adları, yolları ve erişim koşulları (docs/05, Bölüm 3 ve 8)
+// P-3.3, P-3.4, P-13.2, P-14.1 – Rota adları, yolları ve erişim koşulları (docs/05, Bölüm 3 ve 8)
 import '../../models/enums.dart';
 import '../constants/permissions.dart';
 
@@ -507,6 +507,7 @@ abstract final class Routes {
 
   /// Rolün ana sayfası. Rol kodu arayüzde yalnızca burada kullanılır
   /// (docs/06, Bölüm 3).
+  // BR-DSH-01
   static AppRoute homeFor(UserRole role) {
     switch (role) {
       case UserRole.superAdmin:

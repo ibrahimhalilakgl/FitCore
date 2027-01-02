@@ -1,4 +1,4 @@
-// P-3.4 – Rol kabuklarının gezinme tanımı ve süzme kuralı (docs/05, Bölüm 3)
+// P-3.4, P-14.1 – Rol kabuklarının gezinme tanımı ve süzme kuralı (docs/05, Bölüm 3)
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/router/route_names.dart';
@@ -49,6 +49,9 @@ class RoleNavigation {
 
 /// [item] bu kullanıcıya gösterilir mi. Karar rol karşılaştırmasıyla değil
 /// yetki koduyla verilir; ayrıca salona ve salonun açık modüllerine bakılır.
+/// Salonun kapattığı modülün (PT randevu, takviye) menü öğeleri gizlenir;
+/// veriler silinmez.
+// BR-GYM-13, BR-APT-17, BR-SUP-09
 bool isNavItemVisible(
   NavItem item, {
   required Set<String> permissions,

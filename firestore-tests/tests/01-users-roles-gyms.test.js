@@ -1,4 +1,6 @@
 // P-2.10 – Kural testleri: users, roles, audit_logs, gyms, gym_applications
+// AC-2.10: olumlu senaryoların adı rolle başlar ("Üye:", "Antrenör:",
+// "Salon yöneticisi:", "Platform yöneticisi:"); her rol için üçten fazlası vardır.
 const { after, before, beforeEach, test } = require('node:test');
 const { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } = require('firebase/firestore');
 const h = require('../helpers/setup');

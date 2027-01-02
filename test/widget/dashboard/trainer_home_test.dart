@@ -1,4 +1,4 @@
-// P-13.3 – Antrenör ana sayfası testi (AC-13.6, AC-13.14)
+// P-13.3 – Antrenör ana sayfası testi (AC-13.6, AC-13.14, AC-13.15)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
@@ -283,7 +283,7 @@ void main() {
   });
 
   for (final size in const [Size(360, 800), Size(840, 600)]) {
-    testWidgets('AC-13.6 antrenör ana sayfası ${size.width.round()} dp '
+    testWidgets('AC-13.15 antrenör ana sayfası ${size.width.round()} dp '
         'genişlikte taşmaz', (tester) async {
       await seedAgenda();
       await pumpHome(tester, size: size);

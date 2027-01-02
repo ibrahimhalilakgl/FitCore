@@ -681,6 +681,7 @@ service cloud.firestore {
     // yöneticisi erişemez (FR-MSR-07).
     match /body_measurements/{measurementId} {
       // Okuma: üyenin kendisi; ya da measurement.manage_clients ve öğrencisi.
+      // Salon yöneticisi ve platform yöneticisi ölçümleri okuyamaz (BR-MSR-05).
       allow read: if canAccessMeasurement(resource.data.memberId);
 
       // Oluşturma: okuma koşullarından biri ve kaydı giren istekte bulunan.
@@ -729,7 +730,7 @@ service cloud.firestore {
     }
 
     // Alıcı, gönderenle aynı salonda mı. Salonsuz kullanıcı kimseye bildirim
-    // yazamaz.
+    // yazamaz (BR-NTF-07).
     function sameGymAs(userId) {
       return myGym() != null
         && get(/databases/$(database)/documents/users/$(userId)).data.gymId == myGym();

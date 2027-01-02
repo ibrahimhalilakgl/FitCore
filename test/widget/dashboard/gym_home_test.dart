@@ -1,4 +1,4 @@
-// P-13.4 – Salon ana sayfası testi (AC-13.6, AC-13.10, AC-13.11)
+// P-13.4 – Salon ana sayfası testi (AC-13.6, AC-13.10, AC-13.11, AC-13.15)
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -323,7 +323,7 @@ void main() {
   });
 
   for (final size in const [Size(360, 800), Size(840, 600)]) {
-    testWidgets('AC-13.6 salon ana sayfası ${size.width.round()} dp '
+    testWidgets('AC-13.15 salon ana sayfası ${size.width.round()} dp '
         'genişlikte taşmaz', (tester) async {
       await seedBusyGym();
       await seedMember(

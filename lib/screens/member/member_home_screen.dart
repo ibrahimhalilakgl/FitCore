@@ -1,4 +1,4 @@
-// P-13.2 – S10 Üye ana sayfası
+// P-13.2, P-14.1 – S10 Üye ana sayfası
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -154,6 +154,7 @@ class _MemberDashboard extends ConsumerWidget {
               builder: (gym) => OccupancySummary(gym),
             ),
             // Salonun kapattığı modülün kartı gösterilmez.
+            // BR-GYM-13
             if (canOpen(Routes.memberAppointments) &&
                 (modules?.ptAppointments ?? true))
               AsyncDashboardCard<Appointment?>(

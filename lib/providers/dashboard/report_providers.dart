@@ -1,4 +1,4 @@
-// P-13.6 – Salon raporlarının verileri
+// P-13.6, P-14.1 – Salon raporlarının verileri
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../models/appointment.dart';
@@ -12,6 +12,10 @@ import '../../repositories/payment_repository.dart';
 import '../user/user_providers.dart';
 import 'report_calculations.dart';
 
+// Raporlar yalnızca ödeme, üyelik, giriş ve randevu kayıtlarını okur; üyelerin
+// ölçüm, program ve takviye verisi raporlarda kullanılmaz.
+// BR-DSH-08
+//
 // Dört veri kaynağı birbirinden bağımsız okunur: biri okunamazsa yalnızca ona
 // bağlı raporlar hata gösterir. Her sorgu salonu ve tarih aralığını içerir;
 // ekran açıldığında ve aralık değiştiğinde bir kez çalışır (BR-DSH-06,
