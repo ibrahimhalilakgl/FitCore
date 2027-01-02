@@ -391,7 +391,7 @@ Geliştirme sırasında bulunan hatalar, sapmalar ve düzeltmeleri prompt günl�
 | Enum değerleri ↔ docs/04 Bölüm 5 (doküman 24 satır, kod 24 enum, birebir eşleşen 24) | Fark yok |
 | permissions.dart ve roles.json ↔ docs/06 Bölüm 4 (yetki: kod 37, doküman 37; roller: super_admin 37, gym_owner 12, trainer 10, member 11) | Fark yok |
 | firestore.rules ↔ docs/06 Bölüm 6.2 – 6.4 (kural bloğu 24, koleksiyon 24). Not: kuralların anlamı metin karşılaştırmasıyla değil RT-01 – RT-25 ve olumlu senaryolarla (97 kural testi) doğrulanır. | Fark yok |
-| route_names.dart ↔ docs/05 Bölüm 8 (kod 43 ekran, doküman 42) | 1 fark (aşağıda) |
+| route_names.dart ↔ docs/05 Bölüm 8 (kod 43 ekran, doküman 43) | Fark yok |
 | firestore.indexes.json ↔ docs/04 Bölüm 7 (dosya 34, doküman 34) | Fark yok |
 | pubspec.yaml paketleri ↔ docs/03 Bölüm 9 (pubspec 15, doküman 15) | Fark yok |
 | Dosyaların ilk satırındaki prompt numarası ↔ "Çıktılar" (327 dosya; başlığı olan 327, olmayan 0) | 13 fark (aşağıda) |
