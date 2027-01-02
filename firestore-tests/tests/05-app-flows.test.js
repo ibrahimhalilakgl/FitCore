@@ -803,3 +803,49 @@ test('Salon yöneticisi: duyuru yayınlar, günceller ve siler; üye ve antrenö
   await h.assertFails(addDoc(collection(h.as(env, 'trainerA'), 'announcements'), { ...draft, createdBy: 'trainerA' }));
   await h.assertFails(updateDoc(doc(h.as(env, 'memberA'), 'announcements', 'annGymA'), { isPinned: false, updatedAt: serverTimestamp() }));
 });
+
+// ---- Küme 04'ün antrenör atama akışı (P-12.4 olay denetiminde eklendi)
+
+const profileOf = (db, gymId, userId) =>
+  query(collection(db, 'trainer_profiles'), where('gymId', '==', gymId), where('userId', '==', userId), limit(1));
+
+test('Salon yöneticisi: üyeyi antrenör yapar (rol, profil, bildirim ve işlem kaydı tek toplu yazmada) ve antrenörlükten çıkarır', async () => {
+  const db = h.as(env, 'ownerA');
+  // Profil kaydı yokken kimlikle okuma reddedilir; uygulama profili sorguyla arar.
+  await h.assertFails(getDoc(doc(db, 'trainer_profiles', 'memberA')));
+  const existing = await h.assertSucceeds(getDocs(profileOf(db, 'gymA', 'memberA')));
+  if (!existing.empty) throw new Error('üyenin antrenör profili olmamalıydı');
+
+  const assign = writeBatch(db);
+  assign.update(doc(db, 'users', 'memberA'), { role: 'trainer', updatedAt: serverTimestamp() });
+  assign.set(doc(db, 'trainer_profiles', 'memberA'), {
+    gymId: 'gymA', userId: 'memberA', fullName: 'Üye A', fullNameLower: 'üye a', specialties: [],
+    experienceYears: 0, isAcceptingClients: true, isActive: true, ...stamps(),
+  });
+  assign.set(doc(collection(db, 'notifications')), {
+    userId: 'memberA', gymId: 'gymA', type: 'trainer_assigned', title: 'Başlık', body: 'Metin',
+    relatedType: 'trainer_profiles', relatedId: 'memberA', isRead: false, createdBy: 'ownerA', createdAt: serverTimestamp(),
+  });
+  addAuditLog(db, assign, 'ownerA', 'gym_owner', 'trainer.assigned', 'users', 'memberA');
+  await h.assertSucceeds(assign.commit());
+
+  // Antrenörlükten çıkarma: profil artık vardır ve sorguyla bulunur.
+  const found = await h.assertSucceeds(getDocs(profileOf(db, 'gymA', 'memberA')));
+  if (found.size !== 1) throw new Error('atanan antrenörün profili bulunamadı');
+  const links = await h.assertSucceeds(getDocs(query(collection(db, 'trainer_clients'),
+    where('gymId', '==', 'gymA'), where('trainerId', '==', 'memberA'), where('status', '==', 'active'))));
+  const remove = writeBatch(db);
+  remove.update(doc(db, 'users', 'memberA'), { role: 'member', updatedAt: serverTimestamp() });
+  remove.update(found.docs[0].ref, { isActive: false, updatedAt: serverTimestamp() });
+  for (const link of links.docs) remove.update(link.ref, { status: 'ended', endedAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  addAuditLog(db, remove, 'ownerA', 'gym_owner', 'trainer.removed', 'users', 'memberA');
+  await h.assertSucceeds(remove.commit());
+
+  // Daha önce antrenörlük yapmış üye yeniden atanır: profil yeniden etkinleşir.
+  const again = writeBatch(db);
+  again.update(doc(db, 'users', 'memberA'), { role: 'trainer', updatedAt: serverTimestamp() });
+  again.update(found.docs[0].ref, { fullName: 'Üye A', fullNameLower: 'üye a', isActive: true, updatedAt: serverTimestamp() });
+  await h.assertSucceeds(again.commit());
+  // Başka salonun profilleri sorgulanamaz.
+  await h.assertFails(getDocs(profileOf(db, 'gymB', 'memberB')));
+});

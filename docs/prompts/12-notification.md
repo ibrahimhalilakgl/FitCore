@@ -83,7 +83,7 @@ değiştirdiğini raporda belirt.
 - **AC-12.7** Bildirim yana kaydırılarak silinir (TC-NTF-06). — widget testi, elle
 - **AC-12.8** Yalnızca üyelere yönelik sabitlenmiş duyuruyu üyeler en üstte görür, antrenörler görmez (TC-NTF-07). — widget testi, elle
 - **AC-12.9** Başka salonun üyesi bu salonun duyurusunu görmez (TC-NTF-09). — kural testi, elle
-- **AC-12.10** Olay denetimi: Ö2 olmayan her olay doğru alıcıda, doğru tür, başlık ve metinle bildirim oluşturur; sonuç raporda olay olay listelenmiştir (TC-NTF-11). — elle
+- **AC-12.10** Olay denetimi: Ö2 olmayan her olay doğru alıcıda, doğru tür, başlık ve metinle bildirim oluşturur; sonuç raporda olay olay listelenmiştir (TC-NTF-11). — birim testi, kural testi, elle
 - **AC-12.11** Kural testleri: RT-20; başka salondaki kullanıcıya bildirim oluşturma; üyenin duyuru yazması; salon yöneticisinin sistem duyurusu yazması — hepsi reddedilir (TC-NTF-12). Ayrıca uygulamanın bildirim ve duyuru işlemlerinde yaptığı yazmalar ve sorgular emülatörde kurallardan geçer (olumlu senaryolar, `firestore-tests/tests/05-app-flows.test.js`). — kural testi
 
 ## Kapsam Dışı

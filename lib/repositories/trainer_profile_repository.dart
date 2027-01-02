@@ -1,4 +1,4 @@
-// P-4.4, P-8.2 – Antrenör profilleri: listeleme, atama ve antrenörlükten çıkarma
+// P-4.4, P-8.2, P-12.4 – Antrenör profilleri: listeleme, atama ve antrenörlükten çıkarma
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -144,15 +144,16 @@ class TrainerProfileRepository {
       );
     }
     try {
-      final existing = await _profiles.doc(user.id).get();
+      // P-12.4: profil sorguyla aranır (bkz. _profileOf).
+      final existing = await _profileOf(gymId, user.id);
       final batch = _firestore.batch();
       batch.update(_users.doc(user.id), {
         'role': UserRole.trainer.value,
         'updatedAt': FieldValue.serverTimestamp(),
       });
-      if (existing.exists) {
+      if (existing != null) {
         // Daha önce antrenörlük yapmış: profili yeniden etkinleşir.
-        batch.update(_profiles.doc(user.id), {
+        batch.update(existing, {
           'fullName': user.fullName,
           'fullNameLower': user.fullNameLower,
           'isActive': true,
@@ -201,6 +202,25 @@ class TrainerProfileRepository {
     }
   }
 
+  // P-12.4
+  /// Kullanıcının [gymId] salonundaki antrenör profilinin kaydı; yoksa null.
+  ///
+  /// Profil kimliğiyle değil sorguyla aranır. Okuma kuralı kaydın salonuna
+  /// baktığı için, var olmayan kaydı kimliğiyle okumak Security Rules
+  /// tarafından reddedilir; salonu içeren sorgu ise kabul edilir ve kayıt
+  /// yoksa boş döner.
+  Future<DocumentReference<Map<String, dynamic>>?> _profileOf(
+    String gymId,
+    String userId,
+  ) async {
+    final snapshot = await _profiles
+        .where('gymId', isEqualTo: gymId)
+        .where('userId', isEqualTo: userId)
+        .limit(1)
+        .get();
+    return snapshot.docs.isEmpty ? null : snapshot.docs.first.reference;
+  }
+
   /// Antrenörün bekleyen ya da onaylı, gelecekteki bir randevusu var mı.
   /// Antrenörlükten çıkarma için gereken en küçük sorgudur; randevu
   /// repository'si küme 08'de yazılır.
@@ -246,15 +266,16 @@ class TrainerProfileRepository {
           .where('trainerId', isEqualTo: trainer.id)
           .where('status', isEqualTo: ClientStatus.active.value)
           .get();
-      final hasProfile = (await _profiles.doc(trainer.id).get()).exists;
+      // P-12.4: profil sorguyla aranır (bkz. _profileOf).
+      final profile = await _profileOf(gymId, trainer.id);
 
       final batch = _firestore.batch();
       batch.update(_users.doc(trainer.id), {
         'role': UserRole.member.value,
         'updatedAt': FieldValue.serverTimestamp(),
       });
-      if (hasProfile) {
-        batch.update(_profiles.doc(trainer.id), {
+      if (profile != null) {
+        batch.update(profile, {
           'isActive': false,
           'updatedAt': FieldValue.serverTimestamp(),
         });
