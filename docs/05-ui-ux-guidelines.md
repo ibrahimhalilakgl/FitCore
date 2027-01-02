@@ -101,7 +101,7 @@ Aşağıdaki bileşenler `lib/widgets/` altında bir kez yazılır ve tüm ekran
 | `FilterChipsBar` | Yatay kaydırılan süzgeç etiketleri |
 | `ConfirmDialog` | Başlık, açıklama, "Vazgeç" ve işlem düğmesinden oluşan onay penceresi |
 
-Bir modüle özgü olup birden fazla ekranda kullanılan bileşenler de bu klasörde durur ve ilgili prompt kümesinin "Çıktılar" bölümünde listelenir: ölçüm görünümü ve formu (`MeasurementView`, S21 ve S26), bildirim zili (`NotificationBell`, dört ana sayfa).
+Bir modüle özgü olup birden fazla ekranda kullanılan bileşenler de bu klasörde durur ve ilgili prompt kümesinin "Çıktılar" bölümünde listelenir: ölçüm görünümü ve formu (`MeasurementView`, S21 ve S26), bildirim zili (`NotificationBell`, dört ana sayfa), ana sayfa kartı ve kart ızgarası (`DashboardCard`, `AsyncDashboardCard`, `DashboardGrid`, `SuspendedGymBanner`; dört ana sayfa ve rapor ekranı).
 
 ## 5. Yükleniyor, hata ve boş durumlar
 
@@ -110,6 +110,7 @@ Veri gösteren her ekran bu üç durumu ele alır (NFR-01). Bunun için veri `As
 | Durum | Gösterim |
 |---|---|
 | Yükleniyor | İlk yüklemede `LoadingView`. Veri varken yenileniyorsa eski veri ekranda kalır. |
+| Ana sayfa kartı | `AsyncValueView` küçük gösterimle (`compact`) kullanılır: yüklenirken küçük ilerleme göstergesi; hatada hata simgesi, mesaj ve "Yeniden dene". Böylece bir kartın hatası yalnızca o kartta görünür. |
 | Hata | `ErrorState`: `03`, Bölüm 7'deki mesaj ve "Yeniden dene" düğmesi |
 | Boş | `EmptyState`: ne olmadığını ve kullanıcının ne yapabileceğini söyleyen metin |
 | Arama ya da süzgeç sonucu boş | "Aramanızla eşleşen kayıt bulunamadı." ve süzgeci temizleme düğmesi |

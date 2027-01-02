@@ -115,4 +115,4 @@ grafik), antrenör başına randevu (tablo).
 
 ## Çıktılar
 
-`lib/providers/dashboard/*`, `lib/core/utils/report_limits.dart`, `lib/repositories/trainer_review_repository.dart`, `lib/screens/member/member_home_screen.dart`, `lib/screens/trainer/trainer_home_screen.dart`, `lib/screens/gym/gym_home_screen.dart`, `lib/screens/admin/admin_home_screen.dart`, `lib/screens/gym/reports_screen.dart`, ilgili repository'lere sayım yöntemleri, `test/unit/dashboard/*`, `test/widget/dashboard/*`
+`lib/providers/dashboard/*`, `lib/widgets/dashboard_card.dart`, `lib/core/utils/report_limits.dart`, `lib/repositories/trainer_review_repository.dart`, `lib/screens/member/member_home_screen.dart`, `lib/screens/trainer/trainer_home_screen.dart`, `lib/screens/gym/gym_home_screen.dart`, `lib/screens/admin/admin_home_screen.dart`, `lib/screens/gym/reports_screen.dart`, ilgili repository'lere sayım yöntemleri, `test/unit/dashboard/*`, `test/widget/dashboard/*`

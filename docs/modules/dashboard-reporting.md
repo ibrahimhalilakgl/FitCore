@@ -41,7 +41,7 @@ Tüm ana sayfalarda üst çubuk: salonun adı (ya da "YeniFit"), zil simgesi ve 
 
 | Kart | İçerik | Veri kaynağı | Dokununca |
 |---|---|---|---|
-| Karşılama | "Merhaba, {ad}" | `users` | — |
+| Karşılama | "Merhaba, {ad}" ({ad}: ad soyadın ilk sözcüğü) | `users` | — |
 | Üyelik | Paket, kalan gün, durum etiketi; bitişe 7 gün ya da az kaldıysa uyarı rengi | `memberships` | S14 |
 | QR kodum | Büyük düğme | — | S15 |
 | Doluluk | İçerideki kişi / kapasite, doluluk etiketi | `gyms` (canlı) | — |
@@ -53,8 +53,9 @@ Tüm ana sayfalarda üst çubuk: salonun adı (ya da "YeniFit"), zil simgesi ve 
 
 - Salonu olmayan üye: kartlar yerine tek boş durum — "Henüz bir salona bağlı değilsiniz" — "Salon seç" (S11). Altında "Salon sahibi misiniz? Salon başvurusu yapın" bağlantısı (S13).
 - Salonu var, üyeliği yok: Üyelik kartında "Etkin üyeliğiniz yok. Üyelik için salon yönetimine başvurun."
-- Salon askıda: üstte uyarı bandı (BR-GYM-07).
+- Salon askıda: üstte uyarı bandı — "Salonunuz geçici olarak askıya alınmıştır." (BR-GYM-07). Aynı bant antrenör ve salon ana sayfasında da gösterilir.
 - Salonun kapattığı modüle ait kart gösterilmez.
+- Kartların veri yokken gösterdiği metinler: sıradaki randevu yoksa "Yaklaşan randevunuz yok"; etkin program yoksa "Etkin programınız yok"; duyuru yoksa "Henüz duyuru yok". "Son duyuru" yayın tarihi en yeni olan duyurudur (sabitleme dikkate alınmaz). Bugünün antrenmanı, antrenman kaydı (Ö2) bağlanana kadar programın ilk günüdür (BR-WRK-12).
 
 ### S22 – Antrenör ana sayfası
 

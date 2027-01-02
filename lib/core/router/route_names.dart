@@ -1,4 +1,4 @@
-// P-3.3, P-3.4 – Rota adları, yolları ve erişim koşulları (docs/05, Bölüm 3 ve 8)
+// P-3.3, P-3.4, P-13.2 – Rota adları, yolları ve erişim koşulları (docs/05, Bölüm 3 ve 8)
 import '../../models/enums.dart';
 import '../constants/permissions.dart';
 
@@ -78,6 +78,14 @@ class AppRoute {
     }
     return result;
   }
+
+  // P-13.2
+  /// [permissions] yetkilerine sahip kullanıcı bu ekranı açabilir mi. Yetki
+  /// isteyen ekranda sayılan yetkilerden biri yeterlidir; yetki istemeyen
+  /// ekran için true döner. Ana sayfa kartları bununla süzülür (BR-DSH-02).
+  bool isOpenTo(Set<String> permissions) =>
+      access.type != RouteAccessType.permission ||
+      access.permissions.any(permissions.contains);
 
   /// [location] (sorgu kısmı olmadan) bu rotanın yoluna uyuyor mu.
   bool matches(String location) {

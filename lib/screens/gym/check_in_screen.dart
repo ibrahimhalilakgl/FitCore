@@ -106,7 +106,7 @@ class _CheckInScreenState extends ConsumerState<CheckInScreen>
   }
 }
 
-StatusTone _occupancyTone(OccupancyLevel level) {
+StatusTone occupancyTone(OccupancyLevel level) {
   return switch (level) {
     OccupancyLevel.calm => StatusTone.positive,
     OccupancyLevel.normal => StatusTone.warning,
@@ -150,7 +150,7 @@ class _OccupancyCard extends ConsumerWidget {
                     ],
                   ),
                 ),
-                StatusChip(label: level.label, tone: _occupancyTone(level)),
+                StatusChip(label: level.label, tone: occupancyTone(level)),
               ],
             ),
           ),

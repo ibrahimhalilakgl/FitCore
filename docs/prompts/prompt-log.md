@@ -1167,3 +1167,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | Sayım gereken yerde Firestore'un toplama sorgusu (`count`) kullanılır; kayıtlar indirilmez. Tutar toplamı ve güne göre dağılım için aralığın kayıtları okunur ve saf işlevlerle toplanır. Bir rapor sorgusu en fazla 2000 kayıt okur: sorguya 2001 sınırı verilir, o kadar kayıt gelirse "Seçilen aralık çok geniş" hatası verilir. "Son 3 ay" içinde bulunulan ay ile önceki iki ayı kapsar. Gün sayıları takvim gününe göre hesaplanır; yaz saati geçişi sonucu etkilemez. Etkin üye sayısı yalnızca durum alanına bakmaz: bitişi geçmiş ya da başlangıcı gelmemiş üyelik sayılmaz, bir üye bir kez sayılır. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/04` Bölüm 7: `memberships` için `gymId`, `createdAt` dizini eklendi (rapor sorgusu salon ve tarih aralığı koşulu içerdiği için gerekli). `docs/03` Bölüm 3: `core/utils/` listesine `report_limits.dart` eklendi. `docs/modules/dashboard-reporting.md`: üç ön ayarın tanımı, özel aralıkta aynı günün seçilebilmesi ve sınırların yeri eklendi. `docs/prompts/13-dashboard-reporting.md`: Çıktılar'a iki dosya eklendi. |
+
+### G-083 — Üye ana sayfası (P-13.2)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-13.2 (`docs/prompts/13-dashboard-reporting.md`) |
+| **Verilen komut** | Küme 13, sıradaki prompt. |
+| **Çıktı** | `lib/widgets/dashboard_card.dart` (`DashboardCard`, `AsyncDashboardCard`, `DashboardGrid`, `SuspendedGymBanner`); `lib/widgets/async_value_view.dart` (küçük gösterim); `lib/providers/dashboard/home_providers.dart`; `lib/screens/member/member_home_screen.dart` (S10); `route_names.dart` (`AppRoute.isOpenTo`); `app_router.dart` bağlantısı. Test: `test/widget/dashboard/member_home_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 9 test: AC-13.6, AC-13.7, AC-13.9). Ekran 360×800, 840×600 ve 800×360 dp boyutlarında taşma olmadan çizildi (widget testi). Gerçek cihazda denenmedi. |
+| **Tasarım notları** | Her kartın kendi provider'ı vardır ve üç durumu (yükleniyor, hata, veri) kart içinde `AsyncValueView`'in küçük gösterimiyle ele alır; bir kartın hatası diğerlerini etkilemez. Kartın gösterilip gösterilmeyeceğine rol karşılaştırmasıyla değil, hedef ekranın istediği yetki koduyla karar verilir (`AppRoute.isOpenTo`, BR-DSH-02). Izgara 600 dp altında tek, üstünde iki sütundur. Üyelik, doluluk, randevu ve duyuru kartları canlı veriyi dinler. "Bugünün antrenmanı" antrenman kaydı (ikinci öncelik) yazılmadığı için programın ilk gününü gösterir. |
+| **Karşılaşılan sorun** | İki test ilk çalıştırmada düştü: kalan gün metnini yanlış tahmin etmiştim. Kalan gün tam güne yukarı yuvarlanır (BR-MBR-08); 20 gün sonraki günün sonunda biten üyelik "21 gün kaldı" yazar. Uygulama doğruydu; testin beklentisi düzeltildi. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/05` Bölüm 4 ve 5: ana sayfa kartı bileşenleri ve `AsyncValueView`'in küçük gösterimi eklendi. `docs/modules/dashboard-reporting.md` Bölüm 4 (S10): karşılamadaki ad, askı bandının metni, kartların veri yokken gösterdiği metinler, "Son duyuru"nun ve "Bugünün antrenmanı"nın tanımı eklendi. `docs/prompts/13-dashboard-reporting.md`: Çıktılar'a `dashboard_card.dart` eklendi. |
