@@ -1,6 +1,6 @@
-// P-2.10 – Kural testleri: uygulamanın küme 05 – 12'de yaptığı yazma ve sorgular
+// P-2.10 – Kural testleri: uygulamanın küme 05 – 13'te yaptığı yazma ve sorgular
 // (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13, AC-10.11,
-// AC-11.10, AC-11.11, AC-12.9, AC-12.11)
+// AC-11.10, AC-11.11, AC-12.9, AC-12.11, AC-13.17)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
@@ -848,4 +848,74 @@ test('Salon yöneticisi: üyeyi antrenör yapar (rol, profil, bildirim ve işlem
   await h.assertSucceeds(again.commit());
   // Başka salonun profilleri sorgulanamaz.
   await h.assertFails(getDocs(profileOf(db, 'gymB', 'memberB')));
+});
+
+// ---- Küme 13: ana sayfa sayımları ve rapor sorguları
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const countOf = (q) => getCountFromServer(q);
+
+test('Platform yöneticisi: ana sayfa sayımları (başvuru, salon, kullanıcı, role göre kullanıcı) ve son başvurular', async () => {
+  const db = h.as(env, 'admin');
+  const pending = await h.assertSucceeds(countOf(query(collection(db, 'gym_applications'), where('status', '==', 'pending'))));
+  if (pending.data().count < 1) throw new Error('bekleyen başvuru sayılamadı');
+  await h.assertSucceeds(getDocs(query(collection(db, 'gym_applications'), orderBy('createdAt', 'desc'), limit(5))));
+  for (const status of ['active', 'suspended']) {
+    await h.assertSucceeds(countOf(query(collection(db, 'gyms'), where('status', '==', status))));
+  }
+  const total = await h.assertSucceeds(countOf(collection(db, 'users')));
+  let byRole = 0;
+  for (const role of ['member', 'trainer', 'gym_owner', 'super_admin']) {
+    byRole += (await h.assertSucceeds(countOf(query(collection(db, 'users'), where('role', '==', role))))).data().count;
+  }
+  if (byRole !== total.data().count) throw new Error('role göre sayıların toplamı toplam kullanıcıya eşit değil');
+  // Salon yöneticisi bütün kullanıcıları ve bütün başvuruları sayamaz.
+  const owner = h.as(env, 'ownerA');
+  await h.assertFails(countOf(collection(owner, 'users')));
+  await h.assertFails(countOf(query(collection(owner, 'gym_applications'), where('status', '==', 'pending'))));
+});
+
+test('Antrenör: ana sayfa sayımları (bekleyen talep, etkin öğrenci) ve puan özeti; başka antrenörünkini sayamaz', async () => {
+  const db = h.as(env, 'trainerA');
+  await h.assertSucceeds(countOf(query(collection(db, 'appointments'),
+    where('trainerId', '==', 'trainerA'), where('status', '==', 'pending'), where('startAt', '>', h.fromNow(0)))));
+  const clients = await h.assertSucceeds(countOf(query(collection(db, 'trainer_clients'),
+    where('trainerId', '==', 'trainerA'), where('status', '==', 'active'))));
+  if (clients.data().count < 1) throw new Error('etkin öğrenci sayılamadı');
+  await h.assertSucceeds(getDocs(query(collection(db, 'trainer_reviews'), where('gymId', '==', 'gymA'), where('trainerId', '==', 'trainerA'))));
+  await h.assertFails(countOf(query(collection(db, 'appointments'),
+    where('trainerId', '==', 'trainerA2'), where('status', '==', 'pending'), where('startAt', '>', h.fromNow(0)))));
+  await h.assertFails(countOf(query(collection(db, 'trainer_clients'),
+    where('trainerId', '==', 'trainerA2'), where('status', '==', 'active'))));
+  await h.assertFails(getDocs(query(collection(db, 'trainer_reviews'), where('gymId', '==', 'gymB'), where('trainerId', '==', 'trainerA'))));
+});
+
+test('Salon yöneticisi: ana sayfa sayımı ve rapor sorguları (ödeme, üyelik, giriş, randevu) salon ve tarih aralığıyla kabul edilir', async () => {
+  const db = h.as(env, 'ownerA');
+  const from = h.fromNow(-30 * DAY_MS);
+  const to = h.fromNow(DAY_MS);
+  const ranged = (name, field, order) => query(collection(db, name),
+    where('gymId', '==', 'gymA'), where(field, '>=', from), where(field, '<', to), orderBy(field, order), limit(2001));
+  // Bugünkü giriş sayısı
+  await h.assertSucceeds(countOf(query(collection(db, 'gym_visits'), where('gymId', '==', 'gymA'), where('checkInAt', '>=', h.fromNow(-DAY_MS)))));
+  // Bu ayın geliri (canlı) ve rapor sorguları
+  await h.assertSucceeds(getDocs(query(collection(db, 'payments'),
+    where('gymId', '==', 'gymA'), where('paidAt', '>=', from), orderBy('paidAt', 'desc'), limit(2001))));
+  const payments = await h.assertSucceeds(getDocs(ranged('payments', 'paidAt', 'desc')));
+  if (payments.empty) throw new Error('aralıktaki ödemeler okunamadı');
+  await h.assertSucceeds(getDocs(ranged('memberships', 'createdAt', 'desc')));
+  await h.assertSucceeds(getDocs(ranged('gym_visits', 'checkInAt', 'desc')));
+  await h.assertSucceeds(getDocs(ranged('appointments', 'startAt', 'asc')));
+
+  // Başka salonun raporu istenemez; salon koşulu olmayan sorgu reddedilir.
+  for (const [name, field] of [['payments', 'paidAt'], ['memberships', 'createdAt'], ['gym_visits', 'checkInAt'], ['appointments', 'startAt']]) {
+    await h.assertFails(getDocs(query(collection(db, name),
+      where('gymId', '==', 'gymB'), where(field, '>=', from), where(field, '<', to), orderBy(field, 'desc'), limit(2001))));
+    await h.assertFails(getDocs(query(collection(db, name), where(field, '>=', from), where(field, '<', to), orderBy(field, 'desc'), limit(2001))));
+  }
+  // Antrenör ve üye salonun ödeme raporunu okuyamaz.
+  for (const who of ['trainerA', 'memberA']) {
+    await h.assertFails(getDocs(query(collection(h.as(env, who), 'payments'),
+      where('gymId', '==', 'gymA'), where('paidAt', '>=', from), where('paidAt', '<', to), orderBy('paidAt', 'desc'), limit(2001))));
+  }
 });

@@ -100,14 +100,15 @@ grafik), antrenör başına randevu (tablo).
 - **AC-13.6** Bir kart hata verdiğinde diğer kartlar çalışmaya devam eder. — widget testi
 - **AC-13.7** Salonsuz üye ana sayfada salon seçme çağrısını görür (TC-DSH-06). — widget testi
 - **AC-13.8** Dört rolün her biri kendi ana sayfasını görür (TC-DSH-05). — elle
-- **AC-13.9** Üyeye üyelik verilince üye ana sayfasındaki üyelik kartı yenileme gerektirmeden güncellenir (TC-DSH-07). — elle
-- **AC-13.10** Bir üye giriş yapınca salon ana sayfasında "İçeride" ve "Bugünkü giriş", üye ana sayfasında doluluk artar (TC-DSH-08). — elle
-- **AC-13.11** Ödeme kaydedilip iptal edilince "Bu ayın geliri" önce artar, sonra azalır (TC-DSH-09). — elle
-- **AC-13.12** Rapor ekranında her ön ayar ve özel aralık, özet kartlarını, grafikleri ve tabloları değiştirir; verisiz aralıkta "Bu aralıkta kayıt yok" görünür (TC-DSH-10, TC-DSH-11). — elle
-- **AC-13.13** Yönetici ana sayfasındaki sayılar Firestore'daki gerçek sayılarla aynıdır (TC-DSH-12). — elle
-- **AC-13.14** Antrenör rolünden `client.manage_own` yetkisi kaldırılınca "Etkin öğrenciler" kartı görünmez (BR-DSH-02, TC-DSH-13). — elle
-- **AC-13.15** Ana sayfalar 360 dp ve 840 dp genişlikte, dikey ve yatay konumda taşmaz (TC-DSH-14). — elle
-- **AC-13.16** Yönlendiricide `PlaceholderScreen` kullanan Ö1 ekranı kalmamıştır; kalan Ö2 ekranları raporda listelenmiştir. — elle
+- **AC-13.9** Üyeye üyelik verilince üye ana sayfasındaki üyelik kartı yenileme gerektirmeden güncellenir (TC-DSH-07). — widget testi, elle
+- **AC-13.10** Bir üye giriş yapınca salon ana sayfasında "İçeride" ve "Bugünkü giriş", üye ana sayfasında doluluk artar (TC-DSH-08). — widget testi, elle
+- **AC-13.11** Ödeme kaydedilip iptal edilince "Bu ayın geliri" önce artar, sonra azalır (TC-DSH-09). — widget testi, elle
+- **AC-13.12** Rapor ekranında her ön ayar ve özel aralık, özet kartlarını, grafikleri ve tabloları değiştirir; verisiz aralıkta "Bu aralıkta kayıt yok" görünür (TC-DSH-10, TC-DSH-11). — widget testi, elle
+- **AC-13.13** Yönetici ana sayfasındaki sayılar Firestore'daki gerçek sayılarla aynıdır (TC-DSH-12). — widget testi, elle
+- **AC-13.14** Antrenör rolünden `client.manage_own` yetkisi kaldırılınca "Etkin öğrenciler" kartı görünmez (BR-DSH-02, TC-DSH-13). — widget testi, elle
+- **AC-13.15** Ana sayfalar 360 dp ve 840 dp genişlikte, dikey ve yatay konumda taşmaz (TC-DSH-14). — widget testi, elle
+- **AC-13.16** Yönlendiricide `PlaceholderScreen` kullanan Ö1 ekranı kalmamıştır; kalan Ö2 ekranları raporda listelenmiştir. — birim testi, elle
+- **AC-13.17** Kural testleri: uygulamanın ana sayfa sayımları ve rapor sorguları emülatörde kurallardan geçer; başka salonun raporu, başka antrenörün sayımı ve salon yöneticisinin platform sayımları reddedilir (`firestore-tests/tests/05-app-flows.test.js`). — kural testi
 
 ## Kapsam Dışı
 

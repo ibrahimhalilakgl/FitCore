@@ -33,6 +33,7 @@ import '../../screens/gym/member_detail_screen.dart';
 import '../../screens/gym/members_screen.dart';
 import '../../screens/gym/membership_form_screen.dart';
 import '../../screens/gym/packages_screen.dart';
+import '../../screens/gym/reports_screen.dart';
 import '../../screens/gym/trainers_screen.dart';
 import '../../screens/member/appointments_screen.dart';
 import '../../screens/member/gym_application_screen.dart';
@@ -242,6 +243,8 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.trainerHome) return const TrainerHomeScreen();
   // P-13.4
   if (route == Routes.gymHome) return const GymHomeScreen();
+  // P-13.6
+  if (route == Routes.gymReports) return const GymReportsScreen();
   // P-13.5
   if (route == Routes.adminHome) return const AdminHomeScreen();
   // P-6.7

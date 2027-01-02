@@ -119,6 +119,9 @@ Bekleyen başvuru sayısı sıfırdan büyükse sayının yanında "İnceleme be
   | Antrenör başına randevu | Tablo: antrenör, tamamlanan, gelmedi, iptal | `startAt` aralıktaki randevuların `trainerName` ve `status`'a göre sayısı |
 
 - Seçilen aralıkta veri yoksa her rapor kendi boş durumunu gösterir: "Bu aralıkta kayıt yok".
+- "Özel aralık" seçilince başlangıç ve bitiş tarihi alanları ile "Uygula" düğmesi görünür; tarih seçicide bugünden sonrası seçilemez. Hata mesajları (Bölüm 6) bitiş alanının altında gösterilir. Seçili aralık, seçicinin altında "1 Ocak 2027 – 2 Ocak 2027" biçiminde yazar.
+- Dört veri kaynağı (ödemeler, üyelikler, girişler, randevular) birbirinden bağımsız okunur: biri okunamazsa yalnızca ona bağlı özet kartı ve raporlar hata ve "Yeniden dene" gösterir. Kullanıcının bir kaynağı okuma yetkisi yoksa o kaynağa bağlı kart ve raporlar gösterilmez (Bölüm 7).
+- Gelir ve yeni üyelik grafikleri 31 güne kadar günlük (eksende kısa tarih), daha uzun aralıkta aylık (eksende "Ara 2026") çizilir; giriş grafiği her zaman günlüktür. Gelir grafiğinin dikey ekseni ve tablolardaki tutarlar para biçimiyle yazılır. Sayım gösteren grafiklerin (yeni üyelik, giriş, role göre dağılım) dikey ekseninde yalnızca tam sayılar yazar. Yatay eksen etiketi çubuğunun ya da noktasının tam altında durur; sığmayan etiketler seyreltilir (ilk ve son her zaman yazar).
 
 ## 5. İş kuralları
 

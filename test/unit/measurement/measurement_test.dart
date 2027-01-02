@@ -1,4 +1,4 @@
-// P-11.1, P-11.2 – Ölçüm hesapları ve repository'si (AC-11.1 – AC-11.3,
+// P-11.1, P-11.2, P-13.6 – Ölçüm hesapları ve repository'si (AC-11.1 – AC-11.3,
 // AC-11.4, AC-11.7)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
@@ -191,11 +191,16 @@ void main() {
       'verir', () {
     expect(MeasurementUtils.axisStep(81.6, 89.3), 2);
     expect(MeasurementUtils.axisStep(71, 73), 0.5);
-    expect(MeasurementUtils.axisStep(20, 24.6), 2);
+    expect(MeasurementUtils.axisStep(20, 24.6), 1);
     expect(MeasurementUtils.axisStep(10, 50), 10);
     expect(MeasurementUtils.axisStep(50, 130), 20);
-    expect(MeasurementUtils.axisStep(60, 1060), 500);
+    expect(MeasurementUtils.axisStep(60, 1060), 200);
     expect(MeasurementUtils.axisStep(70, 70), 1);
+    // P-13.6: sayım grafiklerinde adım 1'den küçük olmaz.
+    expect(MeasurementUtils.axisStep(0, 1.15), 0.5);
+    expect(MeasurementUtils.axisStep(0, 1.15, minStep: 1), 1);
+    expect(MeasurementUtils.axisStep(0, 9.2, minStep: 1), 2);
+    expect(MeasurementUtils.axisStep(0, 460, minStep: 1), 100);
   });
 
   // P-11.2

@@ -1,4 +1,4 @@
-// P-13.5 – Çubuk ve çizgi grafik (yönetici ana sayfası ve rapor ekranı)
+// P-13.5, P-13.6 – Çubuk ve çizgi grafik (yönetici ana sayfası ve rapor ekranı)
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -14,6 +14,16 @@ typedef ChartEntry = ({String label, double value});
 abstract final class _ChartLayout {
   /// Son çubuğun ya da noktanın kenara yapışmaması için bırakılan boşluk.
   static const double edge = Spacing.sm;
+
+  /// Grafiğin sağında bırakılan boşluk. Tek satırlık etiket noktasının tam
+  /// altında durur; son etiketin yarısı grafiğin dışına taşmasın diye yarım
+  /// etiket genişliği kadar yer ayrılır.
+  static double rightInset(double labelWidth, int labelLines) =>
+      labelLines > 1 ? edge : labelWidth / 2;
+
+  /// Dikey eksen aralığı; sayım grafiğinde en az 1.
+  static double step(double top, {required bool wholeNumbers}) =>
+      MeasurementUtils.axisStep(0, top, minStep: wholeNumbers ? 1 : 0);
 
   /// Dikey eksenin üst sınırı: en büyük değerin biraz üstü; hepsi sıfırsa 1.
   static double maxY(List<ChartEntry> entries) {
@@ -77,22 +87,20 @@ abstract final class _ChartLayout {
               !shown.contains(index)) {
             return const SizedBox.shrink();
           }
+          final label = Text(
+            entries[index].label,
+            style: style,
+            maxLines: maxLines,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+          );
+          // Etiket her zaman çubuğunun ya da noktasının tam altındadır. Çok
+          // satırlı etiket kendi yerinin genişliğine sığdırılır.
           return SideTitleWidget(
             meta: meta,
-            fitInside: SideTitleFitInsideData.fromTitleMeta(
-              meta,
-              distanceFromEdge: 0,
-            ),
-            child: SizedBox(
-              width: slotWidth,
-              child: Text(
-                entries[index].label,
-                style: style,
-                maxLines: maxLines,
-                textAlign: TextAlign.center,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            child: maxLines > 1
+                ? SizedBox(width: slotWidth, child: label)
+                : label,
           );
         },
       ),
@@ -113,6 +121,7 @@ class SimpleBarChart extends StatelessWidget {
     this.axisWidth = 44,
     this.labelWidth = 72,
     this.labelLines = 1,
+    this.wholeNumbers = false,
   });
 
   final List<ChartEntry> entries;
@@ -132,6 +141,10 @@ class SimpleBarChart extends StatelessWidget {
   /// Yatay eksen etiketinin satır sayısı (uzun adlar için 2).
   final int labelLines;
 
+  /// Değerler sayım mı (kişi, kayıt). true ise dikey eksende yalnızca tam
+  /// sayılar yazar.
+  final bool wholeNumbers;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -140,10 +153,11 @@ class SimpleBarChart extends StatelessWidget {
       color: colors.onSurfaceVariant,
     );
     final top = _ChartLayout.maxY(entries);
-    final step = MeasurementUtils.axisStep(0, top);
+    final step = _ChartLayout.step(top, wholeNumbers: wholeNumbers);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final plotWidth = constraints.maxWidth - axisWidth - _ChartLayout.edge;
+        final inset = _ChartLayout.rightInset(labelWidth, labelLines);
+        final plotWidth = constraints.maxWidth - axisWidth - inset;
         final shown = _ChartLayout.labels(
           entries.length,
           plotWidth,
@@ -155,10 +169,7 @@ class SimpleBarChart extends StatelessWidget {
           child: SizedBox(
             height: _ChartLayout.height(constraints.maxWidth),
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: _ChartLayout.edge,
-                right: _ChartLayout.edge,
-              ),
+              padding: EdgeInsets.only(top: _ChartLayout.edge, right: inset),
               child: BarChart(
                 BarChartData(
                   minY: 0,
@@ -231,6 +242,7 @@ class SimpleLineChart extends StatelessWidget {
     required this.semanticLabel,
     this.axisWidth = 44,
     this.labelWidth = 72,
+    this.wholeNumbers = false,
   });
 
   final List<ChartEntry> entries;
@@ -238,6 +250,12 @@ class SimpleLineChart extends StatelessWidget {
   final String semanticLabel;
   final double axisWidth;
   final double labelWidth;
+
+  /// Değerler sayım mı; true ise dikey eksende yalnızca tam sayılar yazar.
+  final bool wholeNumbers;
+
+  /// Çizgi grafiğin etiketleri tek satırdır.
+  static const int labelLines = 1;
 
   @override
   Widget build(BuildContext context) {
@@ -247,10 +265,11 @@ class SimpleLineChart extends StatelessWidget {
       color: colors.onSurfaceVariant,
     );
     final top = _ChartLayout.maxY(entries);
-    final step = MeasurementUtils.axisStep(0, top);
+    final step = _ChartLayout.step(top, wholeNumbers: wholeNumbers);
     return LayoutBuilder(
       builder: (context, constraints) {
-        final plotWidth = constraints.maxWidth - axisWidth - _ChartLayout.edge;
+        final inset = _ChartLayout.rightInset(labelWidth, labelLines);
+        final plotWidth = constraints.maxWidth - axisWidth - inset;
         final shown = _ChartLayout.labels(
           entries.length,
           plotWidth,
@@ -261,10 +280,7 @@ class SimpleLineChart extends StatelessWidget {
           child: SizedBox(
             height: _ChartLayout.height(constraints.maxWidth),
             child: Padding(
-              padding: const EdgeInsets.only(
-                top: _ChartLayout.edge,
-                right: _ChartLayout.edge,
-              ),
+              padding: EdgeInsets.only(top: _ChartLayout.edge, right: inset),
               child: LineChart(
                 LineChartData(
                   minX: 0,

@@ -1,4 +1,4 @@
-// P-11.1, P-11.2 – Vücut ölçümü: arayüzden ve Firebase'den bağımsız saf
+// P-11.1, P-11.2, P-13.6 – Vücut ölçümü: arayüzden ve Firebase'den bağımsız saf
 // işlevler
 import 'dart:math' as math;
 
@@ -105,19 +105,28 @@ abstract final class MeasurementUtils {
   }
 
   // P-11.2
-  /// Grafiğin dikey eksenindeki çizgilerin aralığı. [low]–[high] arasına
-  /// yaklaşık dört çizgi düşecek biçimde 1, 2, 5 ve bunların onluk katlarından
+  /// Grafiğin dikey eksenindeki çizgilerin aralığı. 1, 2, 5 ve bunların onluk
+  /// katlarından, [low]–[high] arasını dörde en yakın sayıda parçaya bölen
   /// seçilir; böylece eksende okunaklı, yuvarlak değerler yazar.
-  static double axisStep(double low, double high) {
-    final raw = (high - low) / 4;
-    if (raw <= 0) return 1;
+  ///
+  /// P-13.6: [minStep] verilirse aralık ondan küçük olmaz. Sayım gösteren
+  /// grafiklerde 1 verilir; yoksa eksende yarım adımlar (0,5) yuvarlanıp aynı
+  /// sayı iki kez yazardı.
+  static double axisStep(double low, double high, {double minStep = 0}) {
+    final range = high - low;
+    if (range <= 0) return math.max(1, minStep);
     final magnitude = math
-        .pow(10, (math.log(raw) / math.ln10).floor())
+        .pow(10, (math.log(range / 4) / math.ln10).floor())
         .toDouble();
-    for (final factor in const [1, 2, 5]) {
-      if (raw <= factor * magnitude) return factor * magnitude;
+    var best = magnitude;
+    for (final factor in const [2, 5, 10]) {
+      final candidate = factor * magnitude;
+      // Eşitlikte büyük adım seçilir (daha az, daha seyrek çizgi).
+      if ((range / candidate - 4).abs() <= (range / best - 4).abs()) {
+        best = candidate;
+      }
     }
-    return 10 * magnitude;
+    return math.max(best, minStep);
   }
 
   // P-11.2

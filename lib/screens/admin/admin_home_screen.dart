@@ -160,6 +160,7 @@ class RoleDistributionChart extends StatelessWidget {
       // Dört rol adı da yazılır; uzun adlar iki satıra bölünür.
       labelWidth: 56,
       labelLines: 2,
+      wholeNumbers: true,
     );
   }
 }
