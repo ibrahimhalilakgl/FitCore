@@ -78,6 +78,7 @@ Authentication hesabı Firebase tarafından tutulur; Firestore'da şifre ya da b
 | BR-AUTH-06 | Çıkışta kullanıcıya bağlı tüm provider'lar sıfırlanır; sonraki kullanıcı öncekinin verisini göremez. |
 | BR-AUTH-07 | Kullanıcının rolüne ait `roles` kaydı yoksa: platform yöneticisine "Varsayılan rolleri yükle" adımı, diğer kullanıcılara "Sistem kurulumu henüz tamamlanmadı." mesajı gösterilir (`06`, Bölüm 8). Kurulum ekranı ayrı bir rota değildir; kurulum tamamlanana kadar uygulamanın yerine gösterilir ve "Çıkış yap" düğmesi içerir. |
 | BR-AUTH-08 | Şifre değiştirmeden önce kullanıcı mevcut şifresiyle yeniden doğrulanır. |
+| BR-AUTH-09 | Yeni kayıtta uygulama, `users` kaydı sunucuya yazılana kadar kullanıcıyı hazır saymaz; rol kaydı ve diğer veriler ancak bundan sonra okunur. (Security Rules her istekte kullanıcının sunucudaki kaydına bakar; kayıt sunucuya ulaşmadan başlatılan okuma reddedilir.) Rol kaydı okunamazsa kurulum ekranı gösterilmez; kurulum ekranı yalnızca rol kaydı gerçekten yokken görünür. |
 
 ## 6. Doğrulama kuralları
 
@@ -144,3 +145,4 @@ Authentication hata kodlarının mesajları: `06`, Bölüm 2.5. Ek durumlar:
 | TC-AUTH-12 | İnternet kapalıyken giriş denenir | Bağlantı hatası mesajı; uygulama çökmez |
 | TC-AUTH-13 | Birim testi: doğrulayıcılar (e-posta, şifre, ad soyad) | Geçerli ve geçersiz girdilerde doğru sonuç |
 | TC-AUTH-14 | Widget testi: giriş ve kayıt formları | Hata mesajları doğru alanlarda görünür |
+| TC-AUTH-15 | Roller yüklüyken yeni bir hesap kayıt olur | Kayıttan hemen sonra üye ana sayfası açılır; "Sistem kurulumu henüz tamamlanmadı." mesajı görünmez |

@@ -1,4 +1,4 @@
-// P-6.3, P-13.1 – P-6.5, P-6.7, P-7.4 – `memberships` koleksiyonunun veri erişimi
+// P-6.3 – P-6.5, P-6.7, P-7.4, P-13.1 – `memberships` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

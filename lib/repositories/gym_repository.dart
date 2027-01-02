@@ -1,4 +1,4 @@
-// P-3.1, P-5.3, P-13.1 – P-5.5 – `gyms` koleksiyonunun veri erişimi
+// P-3.1, P-5.3 – P-5.5, P-13.1 – `gyms` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

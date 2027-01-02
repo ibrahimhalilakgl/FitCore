@@ -1,5 +1,5 @@
-// P-3.6 – Uygulamanın oturum davranışı: pasif hesap, ilk kurulum, ayarlar
-// (AC-3.8, AC-3.12, AC-3.14, AC-3.16)
+// P-3.6, P-14.3 – Uygulamanın oturum davranışı: pasif hesap, ilk kurulum, ayarlar
+// (AC-3.8, AC-3.12, AC-3.14, AC-3.16, AC-3.18)
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +8,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:yenifit/app.dart';
 import 'package:yenifit/core/constants/permissions.dart';
+import 'package:yenifit/core/errors/app_failure.dart';
+import 'package:yenifit/models/role.dart';
+import 'package:yenifit/providers/user/user_providers.dart';
 import 'package:yenifit/services/firebase_providers.dart';
 import 'package:yenifit/services/preferences_provider.dart';
 
@@ -163,6 +166,42 @@ void main() {
     await settle(tester);
     expect(find.text('Sistem kurulumu henüz tamamlanmadı.'), findsNothing);
     expect(find.text('Menü'), findsOneWidget);
+  });
+
+  // P-14.3
+  testWidgets('AC-3.18 rol kaydı okunamadığında kurulum ekranı gösterilmez', (
+    tester,
+  ) async {
+    await addUser('uye1', 'member');
+    await addRole('member', Permissions.member);
+    final preferences = await SharedPreferences.getInstance();
+    await tester.pumpWidget(
+      ProviderScope(
+        retry: (retryCount, error) => null,
+        overrides: [
+          firebaseAuthProvider.overrideWithValue(signedInAs('uye1')),
+          firestoreProvider.overrideWithValue(firestore),
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          // Kayıt anındaki durum: önce "kayıt yok" bilgisi gelir, ardından rol
+          // kaydının okunması reddedilir.
+          currentRoleProvider.overrideWith(
+            (ref) => Stream<Role?>.multi((controller) {
+              controller
+                ..add(null)
+                ..addError(
+                  const PermissionFailure('Bu işlem için yetkiniz yok.'),
+                );
+            }),
+          ),
+        ],
+        child: const YeniFitApp(),
+      ),
+    );
+    await settle(tester);
+
+    // Okuma hatası "rol yok" sayılmaz: kurulum mesajı gösterilmez.
+    expect(find.text('Sistem kurulumu henüz tamamlanmadı.'), findsNothing);
+    expect(find.text('İlk kurulum'), findsNothing);
   });
 
   testWidgets('AC-3.12 salonu olan üye beş sekmeyi, salonu olmayan üye iki '

@@ -1,4 +1,4 @@
-// P-8.3, P-13.1, P-14.1 – P-8.7 – `appointments` ve `appointment_slots` koleksiyonlarının veri
+// P-8.3 – P-8.7, P-13.1, P-14.1 – `appointments` ve `appointment_slots` koleksiyonlarının veri
 // erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

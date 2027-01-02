@@ -17,6 +17,7 @@ failure_mapper ile AuthFailure'a çevrilir. Şifre hiçbir yerde saklanmaz ve g�
 lib/repositories/ altında:
 - UserRepository: createUser(uid, email, fullName) — kaydı her zaman role "member",
   gymId null, isActive true ile oluşturur (BR-AUTH-01); watchUser(uid).
+  watchUser, yeni oluşturulan kaydı sunucu onaylamadan yaymaz (BR-AUTH-09).
 - RoleRepository: watchRole(roleCode); rolesExist(); seedDefaultRoles() —
   assets/seed/roles.json dosyasındaki dört rolü tek toplu yazmayla yükler.
 - GymRepository: watchGym(gymId).
@@ -114,6 +115,8 @@ mevcut şifresiyle yeniden doğrulanır, sonra şifre güncellenir (BR-AUTH-08).
 - **AC-3.14** `roles` boşken platform yöneticisi rolleri yükleyebilir; diğer kullanıcılar kurulum mesajını görür (BR-AUTH-07). — widget testi, elle
 - **AC-3.15** İnternet kapalıyken giriş denemesi bağlantı hatası mesajı gösterir; uygulama çökmez (TC-AUTH-12). — elle
 - **AC-3.16** S07'de seçilen tema (sistem, açık, koyu) anında uygulanır, cihazda saklanır ve uygulama yeniden açıldığında korunur; "Çıkış yap" onay ister. — birim testi, widget testi
+- **AC-3.17** Yeni kayıtta `users` kaydı sunucuya ulaşmadan (yerel yazma beklerken) `watchUser` kullanıcıyı yaymaz; sunucu onayladığında yayar. Sunucuda kaydı olmayan oturumun rol kaydı okuması kurallarca reddedilir, kayıt yazılınca kabul edilir (BR-AUTH-09, TC-AUTH-15). — birim testi, kural testi, elle
+- **AC-3.18** Rol kaydı okunamadığında kurulum ekranı gösterilmez; kurulum ekranı yalnızca rol kaydı gerçekten yokken görünür (BR-AUTH-09). — widget testi
 
 ## Kapsam Dışı
 

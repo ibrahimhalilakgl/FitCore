@@ -1,4 +1,4 @@
-// P-3.1, P-4.1, P-13.1 – P-4.3, P-5.3, P-6.3, P-7.4 – `users` koleksiyonunun veri
+// P-3.1, P-4.1 – P-4.3, P-5.3, P-6.3, P-7.4, P-13.1, P-14.3 – `users` koleksiyonunun veri
 // erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -36,6 +36,24 @@ class UserPage {
   /// Sonraki sayfanın nereden başlayacağını gösteren son kayıt.
   final DocumentSnapshot<Map<String, dynamic>>? cursor;
   final bool hasMore;
+}
+
+// P-14.3
+/// Kullanıcı kaydının hangi görüntülerinin yayılacağına karar verir.
+///
+/// Kayıt ilk kez oluşturulurken gelen "yazma bekliyor" görüntüsü atlanır;
+/// sunucu kaydı onayladığında gelen görüntü yayılır. Kayıt sunucuda bir kez
+/// görüldükten sonraki değişiklikler (ör. profil düzenleme) beklemeden
+/// yayılır, çünkü kayıt artık sunucuda vardır.
+// BR-AUTH-09
+class UserSnapshotFilter {
+  bool _seenOnServer = false;
+
+  bool shouldEmit({required bool exists, required bool hasPendingWrites}) {
+    if (exists && !hasPendingWrites) _seenOnServer = true;
+    final isCreationPending = exists && hasPendingWrites && !_seenOnServer;
+    return !isCreationPending;
+  }
 }
 
 class UserRepository {
@@ -323,10 +341,24 @@ class UserRepository {
 
   /// Kullanıcının kaydını canlı dinler; kayıt yoksa null yayar. Rol, salon ya
   /// da etkinlik değiştiğinde yeni değer kendiliğinden gelir.
+  ///
+  /// P-14.3: yeni oluşturulan kayıt, sunucu onaylayana kadar yayılmaz.
+  /// Firestore bir yazmayı sunucuya ulaşmadan önce yerel olarak bildirir;
+  /// Security Rules ise her istekte kullanıcının sunucudaki kaydına bakar. Kayıt
+  /// sunucuya ulaşmadan kullanıcı "hazır" sayılırsa o anda başlatılan okumalar
+  /// (rol kaydı, bildirimler, duyurular) reddedilir.
+  // BR-AUTH-09
   Stream<AppUser?> watchUser(String uid) {
+    final filter = UserSnapshotFilter();
     return _users
         .doc(uid)
-        .snapshots()
+        .snapshots(includeMetadataChanges: true)
+        .where(
+          (snapshot) => filter.shouldEmit(
+            exists: snapshot.exists,
+            hasPendingWrites: snapshot.metadata.hasPendingWrites,
+          ),
+        )
         .map((snapshot) {
           final data = snapshot.data();
           return data == null ? null : AppUser.fromMap(snapshot.id, data);

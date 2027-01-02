@@ -1,6 +1,6 @@
 // P-2.10 – Kural testleri: uygulamanın küme 05 – 13'te yaptığı yazma ve sorgular
 // (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13, AC-10.11,
-// AC-11.10, AC-11.11, AC-12.9, AC-12.10, AC-12.11, AC-13.17)
+// AC-11.10, AC-11.11, AC-12.9, AC-12.10, AC-12.11, AC-13.17, AC-3.17)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
@@ -921,4 +921,20 @@ test('Salon yöneticisi: ana sayfa sayımı ve rapor sorguları (ödeme, üyelik
     await h.assertFails(getDocs(query(collection(h.as(env, who), 'payments'),
       where('gymId', '==', 'gymA'), where('paidAt', '>=', from), where('paidAt', '<', to), orderBy('paidAt', 'desc'), limit(2001))));
   }
+});
+
+// ---- Küme 03'ün kayıt akışı (öğrencinin elle testinde bulunan hata üzerine eklendi, G-093; AC-3.17)
+
+test('Yeni kayıt: kullanıcı kaydı sunucuya yazılmadan rol kaydı okunamaz; yazıldıktan sonra okunur', async () => {
+  // Kayıt anı: oturum açılmıştır ama `users` kaydı henüz sunucuda yoktur.
+  const db = h.as(env, 'yeniKayit');
+  await h.assertFails(getDoc(doc(db, 'roles', 'member')));
+  await h.assertFails(getDocs(query(collection(db, 'announcements'), where('gymId', 'in', ['global']))));
+  // Kullanıcı kaydı sunucuya yazılınca aynı okumalar kabul edilir.
+  await h.assertSucceeds(setDoc(doc(db, 'users', 'yeniKayit'), {
+    email: 'yeni@ornek.test', fullName: 'Yeni Kayıt', fullNameLower: 'yeni kayıt', role: 'member', isActive: true, ...stamps(),
+  }));
+  const role = await h.assertSucceeds(getDoc(doc(db, 'roles', 'member')));
+  if (!role.exists()) throw new Error('üye rol kaydı okunamadı');
+  await h.assertSucceeds(getDocs(query(collection(db, 'announcements'), where('gymId', 'in', ['global']))));
 });

@@ -1,4 +1,4 @@
-// P-3.6 – İlk kurulum ekranı ve kurulum kapısı
+// P-3.6, P-14.3 – İlk kurulum ekranı ve kurulum kapısı
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,11 +25,15 @@ class SetupGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider).value;
     final role = ref.watch(currentRoleProvider);
+    // P-14.3: rol kaydı okunamadıysa (hata) bu "rol yok" demek değildir;
+    // kurulum ekranı yalnızca kayıt gerçekten yokken gösterilir.
+    // BR-AUTH-09
     final isRoleMissing =
         user != null &&
         user.isActive &&
         role.hasValue &&
         !role.isLoading &&
+        !role.hasError &&
         role.value == null;
     return isRoleMissing ? const SetupScreen() : child;
   }
