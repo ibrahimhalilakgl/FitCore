@@ -289,10 +289,10 @@ Otomatik testlerin sınırı: Flutter testlerindeki sahte veritabanı Security R
 | Kriter | Doğrulama | Test dosyası | Durum |
 |---|---|---|---|
 | AC-14.1 | komut | — | Geçti (2 Ocak 2027: `flutter analyze` 0 sorun; `flutter test` 675 test; kural testleri 98 test) |
-| AC-14.2 | elle | — | Geçti (denetim betiğiyle: 163 otomatik kriterin hepsinin testi var) |
+| AC-14.2 | elle | — | Geçti (denetim betiğiyle: 165 otomatik kriterin hepsinin testi var) |
 | AC-14.3 | elle | — | Geçti (denetim betiğiyle: RT-01 – RT-25) |
 | AC-14.4 | elle | — | Açık: bir fark öğrencinin kararını bekliyor (Bölüm 6) |
-| AC-14.5 | elle | — | Geçti (denetim betiğiyle: 327 dosyanın hepsinde prompt numarası var) |
+| AC-14.5 | elle | — | Geçti (denetim betiğiyle: 328 dosyanın hepsinde prompt numarası var) |
 | AC-14.6 | elle | — | Denenmedi |
 | AC-14.7 | elle, kural testi | `firestore-tests/tests/06-isolation.test.js` | Geçti (otomatik); elle denenmedi |
 | AC-14.8 | elle | — | Geçti (bu doküman ve `traceability.md` yazıldı; `prompts/README.md` Bölüm 5 güncel) |
