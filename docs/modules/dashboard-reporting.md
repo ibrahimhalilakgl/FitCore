@@ -63,13 +63,15 @@ Tüm ana sayfalarda üst çubuk: salonun adı (ya da "YeniFit"), zil simgesi ve 
 |---|---|---|---|
 | Karşılama | "Merhaba, {ad}" | `users` | — |
 | Bugünkü randevular | Bugünün onaylı randevuları saat sırasıyla | `appointments` | S24 |
-| Bekleyen talepler | Sayı | `appointments` (sayım) | S24 |
+| Bekleyen talepler | Yanıt bekleyen, başlangıcı gelecekteki talep sayısı (S24'ün "Talepler" bölümüyle aynı tanım) | `appointments` (sayım) | S24 |
 | Etkin öğrenciler | Sayı | `trainer_clients` (sayım) | S25 |
 | Puanım | Ortalama ve değerlendirme sayısı | `trainer_reviews` (toplama) | — |
 | İşaretlenmeyi bekleyenler | Saati geçmiş, işaretlenmemiş randevu sayısı | `appointments` | S24 |
 | Son duyuru | En yeni duyurunun başlığı | `announcements` | S08 |
 
 Özel durum: müsaitlik tanımlamamış antrenöre bilgi bandı — "Müsaitlik saatlerinizi tanımlayın; üyeler ancak o zaman randevu isteyebilir." (S23).
+
+Kartların veri yokken gösterdiği metinler: bugün onaylı randevu yoksa "Bugün onaylı randevunuz yok"; değerlendirme yoksa "Henüz değerlendirme yok". Puan bir ondalık basamakla yazılır ("4,3") ve altında değerlendirme sayısı yer alır. Sayım kartları ekran aşağı çekildiğinde yenilenir; bekleyen talep sayısı ayrıca canlı randevu listesi değiştiğinde yeniden sayılır. Salon askıdaysa ve salon randevu modülünü kapattıysa S10'daki kurallar geçerlidir.
 
 ### S29 – Salon ana sayfası
 

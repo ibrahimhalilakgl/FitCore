@@ -1,4 +1,4 @@
-// P-13.1 – Sayım ve rapor sorguları testi (AC-13.1, AC-13.2, AC-13.3)
+// P-13.1, P-13.3 – Sayım ve rapor sorguları testi (AC-13.1, AC-13.2, AC-13.3)
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -173,9 +173,13 @@ void main() {
     // Başlangıca göre eskiden yeniye.
     expect(inRange.map((a) => a.id).toList(), ['a1', 'baskaAntrenor', 'a2']);
     // t1'in bekleyen talepleri: a1 ve a3 (a2 tamamlandı).
-    expect(await repository.countPendingRequests('t1'), 2);
-    expect(await repository.countPendingRequests('t2'), 1);
-    expect(await repository.countPendingRequests('yok'), 0);
+    Future<int> pending(String trainerId, DateTime now) =>
+        repository.countPendingRequests(trainerId: trainerId, now: now);
+    expect(await pending('t1', DateTime(2027, 1, 5)), 2);
+    // P-13.3: başlangıcı geçmiş talep sayılmaz.
+    expect(await pending('t1', DateTime(2027, 1, 20)), 1);
+    expect(await pending('t2', DateTime(2027, 1, 5)), 1);
+    expect(await pending('yok', DateTime(2027, 1, 5)), 0);
   });
 
   test('AC-13.3 antrenörün etkin öğrenci sayısı ve puan özeti', () async {

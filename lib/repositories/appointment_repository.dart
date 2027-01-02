@@ -657,12 +657,18 @@ class AppointmentRepository {
   }
 
   // P-13.1
-  /// Antrenörün yanıt bekleyen talep sayısı; toplama sorgusuyla (count).
-  Future<int> countPendingRequests(String trainerId) async {
+  /// Antrenörün yanıt bekleyen, başlangıcı [now] anından sonraki talep sayısı;
+  /// toplama sorgusuyla (count). S24'ün "Talepler" bölümüyle aynı tanımdır:
+  /// saati geçmiş talep sayılmaz.
+  Future<int> countPendingRequests({
+    required String trainerId,
+    required DateTime now,
+  }) async {
     try {
       final snapshot = await _appointments
           .where('trainerId', isEqualTo: trainerId)
           .where('status', isEqualTo: AppointmentStatus.pending.value)
+          .where('startAt', isGreaterThan: Timestamp.fromDate(now))
           .count()
           .get();
       return snapshot.count ?? 0;

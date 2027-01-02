@@ -1182,3 +1182,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | İki test ilk çalıştırmada düştü: kalan gün metnini yanlış tahmin etmiştim. Kalan gün tam güne yukarı yuvarlanır (BR-MBR-08); 20 gün sonraki günün sonunda biten üyelik "21 gün kaldı" yazar. Uygulama doğruydu; testin beklentisi düzeltildi. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/05` Bölüm 4 ve 5: ana sayfa kartı bileşenleri ve `AsyncValueView`'in küçük gösterimi eklendi. `docs/modules/dashboard-reporting.md` Bölüm 4 (S10): karşılamadaki ad, askı bandının metni, kartların veri yokken gösterdiği metinler, "Son duyuru"nun ve "Bugünün antrenmanı"nın tanımı eklendi. `docs/prompts/13-dashboard-reporting.md`: Çıktılar'a `dashboard_card.dart` eklendi. |
+
+### G-084 — Antrenör ana sayfası (P-13.3)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-13.3 (`docs/prompts/13-dashboard-reporting.md`) |
+| **Verilen komut** | Küme 13, sıradaki prompt. |
+| **Çıktı** | `lib/providers/dashboard/trainer_home_providers.dart`; `lib/screens/trainer/trainer_home_screen.dart` (S22); `appointment_repository.dart` (`countPendingRequests` yalnızca başlangıcı gelecekteki talepleri sayar); `app_router.dart` bağlantısı. Test: `test/widget/dashboard/trainer_home_test.dart`; `dashboard_queries_test.dart` güncellendi. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 7 test: AC-13.6, AC-13.14). Ekran 360 ve 840 dp genişlikte taşma olmadan çizildi (widget testi). |
+| **Tasarım notları** | "Bugünkü randevular" ve "İşaretlenmeyi bekleyenler" antrenörün canlı randevu listesinden türetilir. "Bekleyen talepler" ve "Etkin öğrenciler" toplama sorgusuyla sayılır; bekleyen talep sayısı canlı listedeki bekleyen talep sayısı değiştiğinde yeniden sayılır, ekran aşağı çekildiğinde de sayımlar yenilenir. Bekleyen talep sayımı S24'ün "Talepler" bölümüyle aynı tanımı kullanır: saati geçmiş talep sayılmaz. Değerlendirme yazma (ikinci öncelik) yapılmadığı için "Puanım" kartı gerçek kullanımda "Henüz değerlendirme yok" gösterir; kayıt varsa ortalama ve sayı hesaplanır (testle doğrulandı). Kartlar yetki koduna ve salonun açık modüllerine göre süzülür. |
+| **Karşılaşılan sorun** | Test dosyasında bir yerel değişken, dosyanın üstündeki aynı adlı değişkeni gölgeledi ve derleme hatası verdi; değişken yeniden adlandırıldı. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/dashboard-reporting.md` Bölüm 4 (S22): bekleyen talebin tanımı, kartların veri yokken gösterdiği metinler, puanın yazılışı ve sayımların ne zaman yenilendiği eklendi. |
