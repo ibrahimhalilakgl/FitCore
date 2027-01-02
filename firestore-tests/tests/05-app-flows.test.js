@@ -1,6 +1,6 @@
-// P-2.10 – Kural testleri: uygulamanın küme 05 – 11'de yaptığı yazma ve sorgular
+// P-2.10 – Kural testleri: uygulamanın küme 05 – 12'de yaptığı yazma ve sorgular
 // (olumlu senaryolar; AC-5.14, AC-6.18, AC-7.13, AC-8.16, AC-9.13, AC-10.11,
-// AC-11.10, AC-11.11)
+// AC-11.10, AC-11.11, AC-12.9, AC-12.11)
 //
 // Flutter testlerindeki sahte veritabanı Security Rules uygulamaz. Bu dosya,
 // repository'lerin gerçekte gönderdiği kayıtları ve sorguları aynı alanlarla
@@ -743,4 +743,63 @@ test('Antrenör: öğrencisinin ölçümlerini sorgular ve antrenör adına öl�
 test('Salon yöneticisi ve platform yöneticisi üyelerin ölçümlerini sorgulayamaz', async () => {
   await h.assertFails(getDocs(measurementsOf(h.as(env, 'ownerA'), 'memberA')));
   await h.assertFails(getDocs(measurementsOf(h.as(env, 'admin'), 'memberA')));
+});
+
+// ---- Küme 12: bildirim ve duyuru
+
+test('Kullanıcı: bildirimlerini ve okunmamış sayısını sorgular; okundu yapar, tümünü okundu yapar ve siler', async () => {
+  const db = h.as(env, 'memberA');
+  // S06: yeniden eskiye, sayfalı
+  await h.assertSucceeds(getDocs(query(collection(db, 'notifications'), where('userId', '==', 'memberA'), orderBy('createdAt', 'desc'), limit(20))));
+  // Zil rozeti: okunmamışlar
+  const unread = await h.assertSucceeds(getDocs(query(collection(db, 'notifications'), where('userId', '==', 'memberA'), where('isRead', '==', false))));
+  if (unread.size !== 1) throw new Error('okunmamış sayısı beklenenden farklı: ' + unread.size);
+  // Tümünü okundu yap: tek toplu yazma, yalnızca isRead
+  const batch = writeBatch(db);
+  for (const snapshot of unread.docs) batch.update(snapshot.ref, { isRead: true });
+  await h.assertSucceeds(batch.commit());
+  await h.assertSucceeds(updateDoc(doc(db, 'notifications', 'notifA'), { isRead: true }));
+  await h.assertSucceeds(deleteDoc(doc(db, 'notifications', 'notifA')));
+  // Başkasının bildirimleri sorgulanamaz; alıcı belirtilmeyen sorgu reddedilir.
+  await h.assertFails(getDocs(query(collection(db, 'notifications'), where('userId', '==', 'memberA2'), where('isRead', '==', false))));
+  await h.assertFails(getDocs(query(collection(db, 'notifications'), orderBy('createdAt', 'desc'), limit(20))));
+});
+
+const announcementsOf = (db, scopes) =>
+  query(collection(db, 'announcements'), where('gymId', 'in', scopes), orderBy('isPinned', 'desc'), orderBy('publishedAt', 'desc'));
+
+test('Duyurular: kullanıcı kendi salonunun ve sistemin duyurularını tek sorguyla okur; başka salonunkini okuyamaz', async () => {
+  const member = h.as(env, 'memberA');
+  const own = await h.assertSucceeds(getDocs(announcementsOf(member, ['global', 'gymA'])));
+  const ids = own.docs.map((snapshot) => snapshot.id);
+  // Sabitlenen üstte gelir.
+  if (ids.join(',') !== 'annGymA,annGlobal') throw new Error('duyuru sırası beklenenden farklı: ' + ids.join(','));
+  // AC-12.9: başka salonun duyuruları istenemez.
+  await h.assertFails(getDocs(announcementsOf(member, ['global', 'gymB'])));
+  await h.assertFails(getDocs(announcementsOf(h.as(env, 'memberB'), ['global', 'gymA'])));
+  await h.assertSucceeds(getDocs(announcementsOf(h.as(env, 'memberB'), ['global', 'gymB'])));
+  // Salonu olmayan kullanıcı yalnızca sistem duyurularını ister.
+  await h.assertSucceeds(getDocs(announcementsOf(h.as(env, 'newbie'), ['global'])));
+  await h.assertSucceeds(getDocs(announcementsOf(h.as(env, 'trainerA'), ['global', 'gymA'])));
+});
+
+test('Salon yöneticisi: duyuru yayınlar, günceller ve siler; üye ve antrenör duyuru yazamaz', async () => {
+  const owner = h.as(env, 'ownerA');
+  // Sabitleme sınırı için salonun sabit duyuruları
+  await h.assertSucceeds(getDocs(query(collection(owner, 'announcements'), where('gymId', '==', 'gymA'), where('isPinned', '==', true))));
+  const created = await h.assertSucceeds(addDoc(collection(owner, 'announcements'), {
+    gymId: 'gymA', title: 'Bayram tatili', body: 'Salon bayramın ilk günü kapalıdır.', audience: 'members', isPinned: true,
+    publishedAt: h.fromNow(0), createdBy: 'ownerA', createdByName: 'Sahip A', ...stamps(),
+  }));
+  await h.assertSucceeds(updateDoc(created, {
+    title: 'Bayram tatili (güncel)', body: 'Salon bayram boyunca kapalıdır.', audience: 'all', isPinned: false, updatedAt: serverTimestamp(),
+  }));
+  await h.assertSucceeds(deleteDoc(created));
+  // Başka salonun sabit duyuruları sorgulanamaz.
+  await h.assertFails(getDocs(query(collection(owner, 'announcements'), where('gymId', '==', 'gymB'), where('isPinned', '==', true))));
+
+  const draft = { gymId: 'gymA', title: 'Yetkisiz', body: 'Bu duyuru yazılamamalı.', audience: 'all', isPinned: false, publishedAt: h.fromNow(0), createdByName: 'X', ...stamps() };
+  await h.assertFails(addDoc(collection(h.as(env, 'memberA'), 'announcements'), { ...draft, createdBy: 'memberA' }));
+  await h.assertFails(addDoc(collection(h.as(env, 'trainerA'), 'announcements'), { ...draft, createdBy: 'trainerA' }));
+  await h.assertFails(updateDoc(doc(h.as(env, 'memberA'), 'announcements', 'annGymA'), { isPinned: false, updatedAt: serverTimestamp() }));
 });

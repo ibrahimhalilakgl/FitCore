@@ -48,10 +48,12 @@ Bildirim oluşturma, diğer modüllerin kullandığı ortak bir yardımcı üzer
 
 - Kullanıcının salonunun duyuruları ve sistem duyuruları birlikte listelenir; sabitlenenler üstte, sonra yeniden eskiye.
 - Satır: başlık, metnin ilk iki satırı, yayın tarihi, yayınlayan; sabitlenmişse iğne simgesi; sistem duyurusunda "Sistem" etiketi.
-- Satıra dokununca duyurunun tamamı açılır.
+- Satıra dokununca duyurunun tamamı açılır. Duyuruyu yönetebilen kullanıcı açılan duyuruda hedef kitleyi de görür.
 - Hedef kitle süzmesi: üye yalnızca `all` ve `members`, antrenör yalnızca `all` ve `trainers` duyurularını görür; duyuruyu yazabilen yöneticiler hepsini görür.
 - `announcement.manage_gym` ya da `announcement.manage_global` yetkisi olan kullanıcıda "Duyuru ekle" düğmesi ve kendi kapsamındaki satırlarda düzenleme ve silme işlemleri bulunur. Form alt sayfada açılır: başlık, metin, hedef kitle, sabitle anahtarı.
 - Boş durum: "Henüz duyuru yok".
+- Başarı mesajları: "Duyuru yayınlandı.", "Duyuru güncellendi.", "Duyuru silindi.". Silmeden önce onay istenir: "Duyuruyu sil" — "{başlık} duyurusu kalıcı olarak silinecek."
+- Sabitleme sınırı (BR-NTF-10) formda sabitle anahtarı açıldığında ve kaydederken denetlenir.
 
 Okunmamış bildirim sayısı her ana sayfanın üst çubuğundaki zil simgesinde rozet olarak gösterilir (`05`, Bölüm 3).
 

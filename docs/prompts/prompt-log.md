@@ -1123,3 +1123,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Sayfalama testi ilk çalıştırmada düştü: liste yalnızca ekrana sığan satırları çizdiği için 20 yerine 13 satır bulundu. Uygulamada kusur yoktu; testte ekran yükseltildi. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/notification.md`: S06'ya "Daha fazla göster" ve düğmenin okunmamış yokken etkin olmadığı, BR-NTF-05'e Firestore'un toplu yazma sınırı notu eklendi. `docs/prompts/12-notification.md`: AC-12.5, AC-12.6 ve AC-12.7'nin doğrulama türleri "widget testi, elle" oldu. |
+
+### G-080 — Duyurular (P-12.3)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-12.3 (`docs/prompts/12-notification.md`) |
+| **Verilen komut** | Küme 12, sıradaki prompt. |
+| **Çıktı** | `lib/core/utils/announcement_utils.dart` (`visibleTo`, `canPin`, `sort`, `canManage`, doğrulayıcılar); `lib/repositories/announcement_repository.dart`; `lib/providers/notification/announcement_providers.dart`; `lib/screens/common/announcements_screen.dart` (S08: liste, satır, ayrıntı ve form alt sayfaları); `app_router.dart` bağlantısı. Test: `test/unit/notification/announcement_test.dart`, `test/widget/notification/announcements_screen_test.dart`; `firestore-tests/tests/05-app-flows.test.js` içine küme 12'nin üç senaryosu. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 13 test: AC-12.2, AC-12.3, AC-12.8). `cd firestore-tests && npm test`: 90 kural testinin tamamı geçti. Promptun sorduğu soru emülatörde yanıtlandı: salonun ve sistemin duyurularını birlikte isteyen tek sorgu (`gymId in ["global", salon]`, sabitlenenler üstte, yeniden eskiye) kurallardan geçiyor; başka salonu da isteyen sorgu reddediliyor. İki sorguyu birleştirmeye gerek kalmadı. Bildirimlerin sayfalı sorgusu, okunmamış sorgusu, yalnızca `isRead` içeren güncelleme ve toplu güncelleme de emülatörde doğrulandı. |
+| **Tasarım notları** | Hedef kitle süzmesi istemcide yapılan bir görünüm kuralıdır (BR-NTF-09): kurallar salonun bütün duyurularını okutur, ekran kullanıcının rolüne göre süzer; duyuru yazabilen kullanıcı hepsini görür. Sabitleme sınırı iki yerde denetlenir: formda anahtar açılırken (canlı listeden) ve kaydederken repository'de (salonun sabit duyuruları sorgulanarak). Sistem duyurusu yayınlama (P-12.5, ikinci öncelik) yazılmadı; sistem duyuruları listelenir ve "Sistem" etiketiyle gösterilir, salon yöneticisi onları yönetemez. Duyuru yayınlamak bildirim oluşturmaz (BR-NTF-11). |
+| **Karşılaşılan sorun** | Bir ekran testi ilk çalıştırmada düştü: iğne simgesini erişilebilirlik etiketiyle arıyordu, test ortamında anlam ağacı kapalı olduğu için bulamadı. Test simgeyi doğrudan arayıp etiketini denetleyecek biçimde düzeltildi; uygulama kodunda değişiklik gerekmedi. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/03` Bölüm 3: `core/utils/` listesine `announcement_utils.dart` eklendi. `docs/modules/notification.md` Bölüm 4 (S08): yöneticinin açılan duyuruda hedef kitleyi görmesi, başarı ve onay metinleri, sabitleme sınırının nerede denetlendiği eklendi. `docs/prompts/12-notification.md`: AC-12.8 "widget testi, elle", AC-12.9 "kural testi, elle" oldu; AC-12.11'e olumlu senaryolar, Çıktılar'a `announcement_utils.dart` ve `test/widget/notification/*` eklendi. |
