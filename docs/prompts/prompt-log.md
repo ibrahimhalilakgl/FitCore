@@ -1197,3 +1197,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Test dosyasında bir yerel değişken, dosyanın üstündeki aynı adlı değişkeni gölgeledi ve derleme hatası verdi; değişken yeniden adlandırıldı. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/dashboard-reporting.md` Bölüm 4 (S22): bekleyen talebin tanımı, kartların veri yokken gösterdiği metinler, puanın yazılışı ve sayımların ne zaman yenilendiği eklendi. |
+
+### G-085 — Salon ana sayfası (P-13.4)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-13.4 (`docs/prompts/13-dashboard-reporting.md`) |
+| **Verilen komut** | Küme 13, sıradaki prompt. |
+| **Çıktı** | `lib/providers/dashboard/gym_home_providers.dart`; `lib/screens/gym/gym_home_screen.dart` (S29); `app_router.dart` bağlantısı. Test: `test/widget/dashboard/gym_home_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 7 test: AC-13.6, AC-13.10, AC-13.11). Ekran 360 ve 840 dp genişlikte taşma olmadan çizildi (widget testi). |
+| **Tasarım notları** | "İçeride" salon kaydını, "Etkin üye" salonun üyelik listesini, "Bu ayın geliri" ayın ödemelerini canlı dinler. "Bugünkü giriş" toplama sorgusuyla sayılır ve salonun doluluk sayacı değiştiğinde (giriş ya da çıkış yapıldığında) yeniden sayılır; böylece sayım sorgusu kullanılırken kart güncel kalır. Etkin üye sayısı yalnızca durum alanına bakmaz: bitişi geçmiş üyelik sayılmaz. "Üyelik bekleyenler" hiç üyelik kaydı olmayan üyeleri, "Yakında bitecekler" bitişine 7 gün ya da az kalanları gösterir; ikisi de üyeler listesinin satır hesabını (`MemberRows`) yeniden kullanır. Ekran açıldığında üyelik modülünün iki toplu güncellemesi tetiklenir. Ölçüm, program ve takviye verisi bu ekranda kullanılmaz (BR-DSH-08). |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/dashboard-reporting.md` Bölüm 4 (S29): liste kartlarının satır davranışı, "+n kişi daha", veri yokken gösterilen metinler ve sayımın ne zaman yenilendiği eklendi. |

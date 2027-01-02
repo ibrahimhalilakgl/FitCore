@@ -87,6 +87,8 @@ Kartların veri yokken gösterdiği metinler: bugün onaylı randevu yoksa "Bug�
 
 Ekran açıldığında BR-MBR-13 ve BR-MBR-11 uygulanır. Özel durum: paketi olmayan salona bilgi bandı — "Üyelik verebilmek için önce paket tanımlayın." (S31).
 
+"Üyelik bekleyenler" ve "Yakında bitecekler" kartlarında her satır üyenin ayrıntısını (S33) açar; beşten fazla kayıt varsa altında "+{n} kişi daha" yazar ve "Tümünü gör" üyeler listesini (S32) açar. Yakında bitecekler bitiş tarihi en yakın olandan başlar. Veri yokken: "Üyelik bekleyen yok", "Yakında bitecek üyelik yok". "Bugünkü giriş" toplama sorgusuyla sayılır; giriş ya da çıkış yapıldığında (doluluk değiştiğinde) ve ekran aşağı çekildiğinde yeniden sayılır. "Bu ayın geliri" ayın ilk anından sonraki ödemeleri canlı dinler.
+
 ### S38 – Yönetici ana sayfası
 
 | Kart | İçerik | Veri kaynağı | Dokununca |
