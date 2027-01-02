@@ -1272,3 +1272,16 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | Betik ilk çalıştırmada 26 fark bildirdi; 13'ü yanlış alarmdı: iç içe alanları (`workingHours`, `settings.modules`, plan kalemleri) üst düzey alan saydı ve `docs/03`'te "kaldırılır" diye anılan `cupertino_icons` ile SDK paketlerini eksik paket saydı. Her biri dokümandan okunarak doğrulandı ve betik düzeltildi. |
 | **Sonuç** | Fark listesi hazır; öğrencinin kararı bekleniyor. |
 | **Doküman değişikliği** | Yok. |
+
+### G-090 — Uçtan uca senaryolar ve elle test listesi (P-14.3)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Test |
+| **Prompt** | P-14.3 (`docs/prompts/14-testing.md`) |
+| **Verilen komut** | Küme 14, sıradaki prompt. |
+| **Çıktı** | `docs/test-report.md` (şimdilik yalnızca Bölüm 8 "Elle test listesi"): test hesapları ve hazırlık adımları; `docs/02` Bölüm 5'teki altı akışın adımları; salonlar arası yalıtım; yükleniyor, hata ve boş durumlar ile görünüm; "elle" işaretli 74 kabul kriteri. Her satırda hangi hesapla ne yapılacağı ve ne görülmesi gerektiği yazar; "Sonuç" sütunu boştur. |
+| **Doğrulama** | Listedeki hiçbir adım yapay zekâ aracı tarafından denenmedi. Adımlar dokümanlardan ve yazılan ekranlardan çıkarıldı; öğrenci denedikçe sonuçları bildirecek, bulunan hatalar o zaman düzeltilecek. Akış 5.4'ün altıncı adımı (değerlendirme) ve akış 5.5'in "antrenmanını kaydeder" adımı ikinci öncelikli işlerdir ve yapılmamıştır; listede "kapsam dışı" olarak işaretlidir. |
+| **Sonuç** | Liste hazır; öğrencinin denemesi bekleniyor. |
+| **Doküman değişikliği** | `docs/test-report.md` oluşturuldu. |
