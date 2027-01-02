@@ -10,7 +10,7 @@ void main() {
     // Ekran kataloğu (docs/05, Bölüm 8): ekran numarası ve önceliği.
     final catalog = <String, String>{
       for (final match in RegExp(
-        r'^\| (S\d+) \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| (Ö\d) \|',
+        r'^\| (S\d+) \|[^|]*\|[^|]*\|[^|]*\|[^|]*\| (Ö\d)[^|]*\|',
         multiLine: true,
       ).allMatches(File('docs/05-ui-ux-guidelines.md').readAsStringSync()))
         match.group(1)!: match.group(2)!,

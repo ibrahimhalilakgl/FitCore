@@ -1299,3 +1299,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Bulunan tutarsızlık** | İzlenebilirlik tablosu gözden geçirilirken görüldü: FR-APT-04 (`docs/02`, birinci öncelik) "üye antrenörün profilini, puan ortalamasını ve yorumlarını görür" der; `docs/prompts/08` ise S16 ve S17'deki puan ortalaması ve yorumları ikinci öncelikli P-8.8'e bırakır ve P-8.8 uygulanmamıştır. Gereksinim kısmen karşılanıyor; tabloda "Kısmen" olarak işaretlendi ve açık sorunlara yazıldı. İki doküman çeliştiği için düzeltme yapılmadı; öğrencinin kararı bekleniyor. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/test-report.md` tamamlandı; `docs/traceability.md` oluşturuldu; `docs/prompts/README.md` Bölüm 5 güncellendi. |
+
+### G-092 — Teslim paketi (P-14.5)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Teslim |
+| **Prompt** | P-14.5 (`docs/prompts/14-testing.md`) |
+| **Verilen komut** | Küme 14'ün son promptu. |
+| **Çıktı** | Yayın APK'sı: `build/app/outputs/flutter-apk/app-release.apk` (76,5 MB; `build/` klasörü depoya girmez). `README.md`: doğrulama sayıları, ekran görüntüleri bölümü, test hesaplarının rolleri (şifresiz), kural testi ve yayın derlemesi komutları, yeni iki dokümanın haritaya eklenmesi, yapılmayan ikinci öncelikli promptların listesi. `docs/02`: ikinci öncelikli on beş gereksinimin teslimdeki durumu öncelik sütununa yazıldı. `docs/05` Bölüm 8: S43 işaretlendi ve ekran kataloğunun teslimdeki durumu eklendi. `docs/test-report.md` ve `docs/traceability.md` yeniden üretildi. |
+| **Doğrulama** | `flutter build apk --release` başarıyla bitti (306 saniye). `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti. APK sanal cihaza ya da telefona kurulup açılmadı (AC-14.10 "elle"; öğrencide). Derleme çıktısında bir uyarı vardı: Cupertino simge yazı tipi bekleniyor ama bulunamıyor. Uygulama yalnızca Material simgelerini kullanır ve `cupertino_icons` paketi bilinçli olarak kaldırılmıştır (`docs/03`, Bölüm 9); uyarı derlemeyi durdurmaz, ancak herhangi bir ekranda eksik simge olup olmadığı yalnızca cihazda görülür. Ekran görüntüleri eklenmedi; README'de yerleri ve dosya adları hazırdır, görüntüleri öğrenci cihazdan alacaktır. |
+| **Tasarım notları** | İkinci öncelikli gereksinimler tek tek incelendi, topluca "yapılmadı" yazılmadı: on beşinden on dördü uygulanmamıştır; FR-GYM-14 (askıdaki salon) uygulanmıştır, çünkü salonun listeden çıkarılması ve kurallar önceki kümelerde, askı bandı küme 13'te yazılmıştı. Ekran kataloğunu okuyan test, öncelik hücresine eklenen durum notuna dayanıklı hâle getirildi. |
+| **Sonuç** | Küme 14'ün beş promptu uygulandı. Öğrencide kalanlar: elle testler (`docs/test-report.md`, Bölüm 8), P-14.2'deki farkın kararı, FR-APT-04 kararı, yeni dizinin gerçek Firebase projesine yüklenmesi, ekran görüntüleri. |
+| **Doküman değişikliği** | `README.md`, `docs/02-functional-requirements.md`, `docs/05-ui-ux-guidelines.md`, `docs/test-report.md`, `docs/traceability.md`, `docs/prompts/README.md` Bölüm 5. |

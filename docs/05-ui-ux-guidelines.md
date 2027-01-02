@@ -238,7 +238,9 @@ S27 ve S28 yeni kayıt için de kullanılır: `:programId` ya da `:planId` yerin
 | S40 | Salonlar | `/admin/gyms` | `gym.review` | GYM | Ö1 |
 | S41 | Kullanıcı yönetimi | `/admin/users` | `user.manage_all` | USR | Ö1 |
 | S42 | Roller ve yetkiler | `/admin/roles` | `role.manage` | USR | Ö1 |
-| S43 | İşlem kayıtları | `/admin/audit-logs` | `audit.read` | USR | Ö2 |
+| S43 | İşlem kayıtları | `/admin/audit-logs` | `audit.read` | USR | Ö2 – yapılmadı |
+
+Teslimde (2 Ocak 2027) 43 ekranın 42'si yazılmıştır. İkinci öncelikli tek ekran olan S43 yazılmamıştır; rotası kayıtlıdır ve yer tutucu ekran gösterir. Birinci öncelikli ekranların içindeki ikinci öncelikli bölümler (ör. S18'de "Değerlendir", S19'da antrenman kaydı, S07'de şifre değiştirme, S30'da modül anahtarları) de yazılmamıştır; liste `test-report.md` Bölüm 7.2'dedir.
 
 Ekleme ve düzenleme formlarının bir kısmı ayrı ekran değil, ilgili ekranın içinde açılan alt sayfadır (paket, müsaitlik aralığı, duyuru, ölçüm, katalog kaydı). Bunlar yukarıdaki sayıya dahil değildir. Her ekranın içeriği ve davranışı ilgili modül dokümanında tanımlanır.
 

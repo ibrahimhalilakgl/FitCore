@@ -12,7 +12,7 @@ Bu doküman uygulamanın ne yapması gerektiğini numaralı gereksinimler hâlin
 
 - **Numara:** `FR-<MODÜL>-nn`. Modül kodları `01`, Bölüm 6'dadır.
 - **Rol kısaltmaları:** PY = platform yöneticisi, SY = salon yöneticisi, AN = antrenör, ÜY = üye, Hepsi = oturum açmış her kullanıcı.
-- **Öncelik:** Ö1 = çekirdek, Ö2 = ikinci öncelik (`01`, Bölüm 10).
+- **Öncelik:** Ö1 = çekirdek, Ö2 = ikinci öncelik (`01`, Bölüm 10). Teslimde (2 Ocak 2027) ikinci öncelikli gereksinimlerin durumu öncelik sütununa yazılmıştır: "Ö2 – yapılmadı" uygulanmamış, "Ö2 – yapıldı" uygulanmış gereksinimdir. Ayrıntı: `test-report.md` Bölüm 7.2, `traceability.md`.
 - **Ekran:** Gereksinimin karşılandığı ekran numarası (`05`, Bölüm 8).
 
 ## 2. Rollerin işleri
@@ -79,7 +79,7 @@ Her rolün uygulamada yaptığı işler. Hiçbir rol "boş" değildir; her birin
 | FR-AUTH-05 | Uygulama açıldığında oturum varsa kullanıcı rolüne uygun ana sayfaya, yoksa giriş ekranına yönlendirilir. | Hepsi | Ö1 | S01 |
 | FR-AUTH-06 | Oturumu olmayan kullanıcı korumalı ekranlara erişemez; giriş ekranına yönlendirilir. | Misafir | Ö1 | — |
 | FR-AUTH-07 | Pasifleştirilmiş hesap uygulamayı kullanamaz; oturumu kapatılır ve nedeni gösterilir. | Hepsi | Ö1 | S02 |
-| FR-AUTH-08 | Kullanıcı mevcut şifresini doğrulayarak şifresini değiştirir. | Hepsi | Ö2 | S07 |
+| FR-AUTH-08 | Kullanıcı mevcut şifresini doğrulayarak şifresini değiştirir. | Hepsi | Ö2 – yapılmadı | S07 |
 
 ### 3.2 Kullanıcı ve rol yönetimi (USR)
 
@@ -93,7 +93,7 @@ Her rolün uygulamada yaptığı işler. Hiçbir rol "boş" değildir; her birin
 | FR-USR-06 | Platform yöneticisi her rolün yetkilerini görüntüler ve açıp kapatır. Platform yöneticisi rolünün yetkileri değiştirilemez. | PY | Ö1 | S42 |
 | FR-USR-07 | Kullanıcının göreceği menü, ekran ve işlem düğmeleri rolünün yetkilerine göre belirlenir. Yetki değişikliği kullanıcıya yeniden giriş gerektirmeden yansır. | Hepsi | Ö1 | — |
 | FR-USR-08 | Kritik işlemler (rol değişikliği, salon onayı, üyelik iptali, ödeme iptali, yetki değişikliği) işlem kaydına yazılır. | PY, SY | Ö1 | — |
-| FR-USR-09 | Platform yöneticisi işlem kayıtlarını listeler ve işlem türüne göre filtreler. | PY | Ö2 | S43 |
+| FR-USR-09 | Platform yöneticisi işlem kayıtlarını listeler ve işlem türüne göre filtreler. | PY | Ö2 – yapılmadı | S43 |
 
 ### 3.3 Salon yönetimi (GYM)
 
@@ -107,12 +107,12 @@ Her rolün uygulamada yaptığı işler. Hiçbir rol "boş" değildir; her birin
 | FR-GYM-06 | Salon yöneticisi salon profilini düzenler: ad, açıklama, şehir, adres, telefon, çalışma saatleri. | SY | Ö1 | S30 |
 | FR-GYM-07 | Salon yöneticisi tema rengini hazır renkler arasından seçer. Salonun tüm kullanıcıları uygulamayı bu renkte görür. | SY | Ö1 | S30 |
 | FR-GYM-08 | Salon yöneticisi salon kurallarını ayarlar: kapasite, dondurma hakkı (gün), randevu iptal süresi (saat), ders süresi (dakika). | SY | Ö1 | S30 |
-| FR-GYM-09 | Salon yöneticisi PT randevu ve takviye modüllerini açıp kapatır. Kapalı modül salonun kullanıcılarının menüsünde görünmez. | SY | Ö2 | S30 |
+| FR-GYM-09 | Salon yöneticisi PT randevu ve takviye modüllerini açıp kapatır. Kapalı modül salonun kullanıcılarının menüsünde görünmez. | SY | Ö2 – yapılmadı | S30 |
 | FR-GYM-10 | Kullanıcı etkin salonları listeler, ada göre arar, şehre göre filtreler. | ÜY | Ö1 | S11 |
 | FR-GYM-11 | Kullanıcı bir salonun profilini, çalışma saatlerini ve paketlerini görür. | ÜY | Ö1 | S12 |
 | FR-GYM-12 | Salonu olmayan kullanıcı bir salona katılır. | ÜY | Ö1 | S12 |
-| FR-GYM-13 | Üye salonundan ayrılır. Etkin üyeliği ya da yaklaşan randevusu varsa ayrılamaz. | ÜY | Ö2 | S05 |
-| FR-GYM-14 | Askıya alınan salon listede görünmez; o salonda yeni üyelik, giriş ve randevu oluşturulamaz. | Hepsi | Ö2 | — |
+| FR-GYM-13 | Üye salonundan ayrılır. Etkin üyeliği ya da yaklaşan randevusu varsa ayrılamaz. | ÜY | Ö2 – yapılmadı | S05 |
+| FR-GYM-14 | Askıya alınan salon listede görünmez; o salonda yeni üyelik, giriş ve randevu oluşturulamaz. | Hepsi | Ö2 – yapıldı | — |
 
 ### 3.4 Üyelik ve ödeme (MBR)
 
@@ -144,8 +144,8 @@ Her rolün uygulamada yaptığı işler. Hiçbir rol "boş" değildir; her birin
 | FR-VIS-06 | Salon yöneticisi o an içerideki üyeleri ve günün giriş-çıkış listesini görür. | SY | Ö1 | S35 |
 | FR-VIS-07 | Üye salonunun anlık doluluğunu görür: içerideki kişi sayısı ve kapasite. | ÜY | Ö1 | S10 |
 | FR-VIS-08 | Üye kendi giriş-çıkış geçmişini görür. | ÜY | Ö1 | S15 |
-| FR-VIS-09 | Salon kapasitesi dolduğunda giriş sırasında uyarı gösterilir; giriş engellenmez. | SY | Ö2 | S35 |
-| FR-VIS-10 | Çıkışı yapılmadan 12 saati geçen giriş kayıtları otomatik kapatılır. | SY | Ö2 | S35 |
+| FR-VIS-09 | Salon kapasitesi dolduğunda giriş sırasında uyarı gösterilir; giriş engellenmez. | SY | Ö2 – yapılmadı | S35 |
+| FR-VIS-10 | Çıkışı yapılmadan 12 saati geçen giriş kayıtları otomatik kapatılır. | SY | Ö2 – yapılmadı | S35 |
 
 ### 3.6 Antrenör ve randevu (APT)
 
@@ -164,8 +164,8 @@ Her rolün uygulamada yaptığı işler. Hiçbir rol "boş" değildir; her birin
 | FR-APT-11 | Bir üyenin randevusu ilk kez onaylandığında üye o antrenörün öğrencisi olur. | AN | Ö1 | S24 |
 | FR-APT-12 | Salon yöneticisi bir antrenöre öğrenci atar ve öğrenci ilişkisini sonlandırır. | SY | Ö1 | S36 |
 | FR-APT-13 | Üye ve antrenör randevularını yaklaşan ve geçmiş olarak listeler. | ÜY, AN | Ö1 | S18, S24 |
-| FR-APT-14 | Üye tamamlanan randevu için antrenörü 1–5 arası puanlar ve yorum yazar. Her randevu için tek değerlendirme yapılabilir. | ÜY | Ö2 | S18 |
-| FR-APT-15 | Salon yöneticisi salonundaki randevuları görür ve iptal edebilir. | SY | Ö2 | S36 |
+| FR-APT-14 | Üye tamamlanan randevu için antrenörü 1–5 arası puanlar ve yorum yazar. Her randevu için tek değerlendirme yapılabilir. | ÜY | Ö2 – yapılmadı | S18 |
+| FR-APT-15 | Salon yöneticisi salonundaki randevuları görür ve iptal edebilir. | SY | Ö2 – yapılmadı | S36 |
 | FR-APT-16 | Antrenör etkin öğrencilerini listeler, ada göre arar ve öğrencinin ayrıntı ekranını açar. | AN | Ö1 | S25, S26 |
 
 ### 3.7 Antrenman (WRK)
@@ -178,9 +178,9 @@ Her rolün uygulamada yaptığı işler. Hiçbir rol "boş" değildir; her birin
 | FR-WRK-04 | Antrenör programa gün ekler ve her güne katalogdan egzersiz ekler: set, tekrar, dinlenme süresi, ağırlık, not. Egzersizleri sıralar ve siler. | AN | Ö1 | S27 |
 | FR-WRK-05 | Antrenör taslak programı yayınlar ve programı arşivler. Bir üyenin aynı anda tek etkin programı olur; yeni program yayınlanınca eskisi arşivlenir. | AN | Ö1 | S27 |
 | FR-WRK-06 | Üye etkin programını gün gün, egzersizleriyle görür. Taslak programı göremez. | ÜY | Ö1 | S19 |
-| FR-WRK-07 | Üye bir günün antrenmanını tamamladı olarak kaydeder: süre, zorluk, not. | ÜY | Ö2 | S19 |
-| FR-WRK-08 | Antrenör öğrencisinin antrenman kayıtlarını görür. | AN | Ö2 | S26 |
-| FR-WRK-09 | Üye arşivlenmiş programlarını görür. | ÜY | Ö2 | S19 |
+| FR-WRK-07 | Üye bir günün antrenmanını tamamladı olarak kaydeder: süre, zorluk, not. | ÜY | Ö2 – yapılmadı | S19 |
+| FR-WRK-08 | Antrenör öğrencisinin antrenman kayıtlarını görür. | AN | Ö2 – yapılmadı | S26 |
+| FR-WRK-09 | Üye arşivlenmiş programlarını görür. | ÜY | Ö2 – yapılmadı | S19 |
 
 ### 3.8 Takviye (SUP)
 
@@ -202,7 +202,7 @@ Her rolün uygulamada yaptığı işler. Hiçbir rol "boş" değildir; her birin
 | FR-MSR-03 | Üye ölçüm geçmişini tarihe göre sıralı görür; antrenör öğrencisinin ölçüm geçmişini görür. | ÜY, AN | Ö1 | S21, S26 |
 | FR-MSR-04 | Ölçümler seçilen metriğe göre çizgi grafikte gösterilir. | ÜY, AN | Ö1 | S21, S26 |
 | FR-MSR-05 | Ölçümü ekleyen kişi onu düzenler ve siler. | ÜY, AN | Ö1 | S21, S26 |
-| FR-MSR-06 | İlk ve son ölçüm arasındaki fark özet olarak gösterilir. | ÜY, AN | Ö2 | S21, S26 |
+| FR-MSR-06 | İlk ve son ölçüm arasındaki fark özet olarak gösterilir. | ÜY, AN | Ö2 – yapılmadı | S21, S26 |
 | FR-MSR-07 | Salon yöneticisi üyelerin ölçümlerini göremez; ölçümler yalnızca üye ile antrenörü arasındadır. | — | Ö1 | — |
 
 ### 3.10 Bildirim ve duyuru (NTF)
@@ -212,10 +212,10 @@ Her rolün uygulamada yaptığı işler. Hiçbir rol "boş" değildir; her birin
 | FR-NTF-01 | Aşağıdaki olaylarda ilgili kullanıcıya uygulama içi bildirim oluşturulur: salon başvurusu sonucu, üyelik verilmesi/dondurulması/iptali, üyelik hatırlatması, antrenör yapılma, randevu talebi/onayı/reddi/iptali, program ya da takviye planı atanması. | Hepsi | Ö1 | — |
 | FR-NTF-02 | Kullanıcı bildirimlerini yeniden eskiye listeler; okunmamış bildirim sayısı ana sayfada rozet olarak görünür. | Hepsi | Ö1 | S06 |
 | FR-NTF-03 | Kullanıcı bildirimi okundu olarak işaretler, tümünü okundu yapar ve bildirimi siler. | Hepsi | Ö1 | S06 |
-| FR-NTF-04 | Bildirime dokununca ilgili ekran açılır. | Hepsi | Ö2 | S06 |
+| FR-NTF-04 | Bildirime dokununca ilgili ekran açılır. | Hepsi | Ö2 – yapılmadı | S06 |
 | FR-NTF-05 | Salon yöneticisi salon duyurusu ekler, düzenler, siler: başlık, metin, hedef kitle (herkes, üyeler, antrenörler), sabitleme. | SY | Ö1 | S08 |
 | FR-NTF-06 | Kullanıcı salonunun duyurularını ve sistem duyurularını görür; sabitlenenler en üsttedir. | Hepsi | Ö1 | S08 |
-| FR-NTF-07 | Platform yöneticisi tüm salonlara görünen sistem duyurusu yayınlar. | PY | Ö2 | S08 |
+| FR-NTF-07 | Platform yöneticisi tüm salonlara görünen sistem duyurusu yayınlar. | PY | Ö2 – yapılmadı | S08 |
 
 ### 3.11 Ana sayfa ve raporlama (DSH)
 
