@@ -8,7 +8,7 @@ Uygulama **Prompt Driven Development** yöntemiyle geliştirilmiştir: her özel
 - **Platform:** Android
 - **Roller:** Platform yöneticisi, salon yöneticisi, antrenör, üye
 - **Kapsam:** 24 koleksiyon, 43 ekran (42'si yazıldı), 37 yetki kodu
-- **Doğrulama (2 Ocak 2027):** `flutter analyze` 0 sorun; 670 Flutter testi ve 97 Security Rules testi geçiyor. Uygulama üzerinde elle yapılacak testlerin listesi ve sonuçları: [docs/test-report.md](docs/test-report.md), Bölüm 8
+- **Doğrulama (2 Ocak 2027):** `flutter analyze` 0 sorun; 675 Flutter testi ve 98 Security Rules testi geçiyor. Uygulama üzerinde elle yapılacak testlerin listesi ve sonuçları: [docs/test-report.md](docs/test-report.md), Bölüm 8
 
 ## Özellikler
 

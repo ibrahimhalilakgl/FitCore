@@ -13,15 +13,15 @@ Bu raporda "Geçti" yalnızca gerçekten çalıştırılıp geçen test için ya
 | Denetim | Sonuç (2 Ocak 2027) |
 |---|---|
 | `flutter analyze` | 0 sorun |
-| `flutter test` | 670 testin tamamı geçti (106 test dosyası) |
-| Kural testleri (`cd firestore-tests && npm test`, Firestore emülatörü) | 97 testin tamamı geçti (6 dosya) |
-| Kabul kriterleri | 200 kriter; 163 tanesi otomatik doğrulanıyor ve hepsinin testi var; 37 tanesi yalnızca elle ya da komutla doğrulanır |
+| `flutter test` | 675 testin tamamı geçti (107 test dosyası) |
+| Kural testleri (`cd firestore-tests && npm test`, Firestore emülatörü) | 98 testin tamamı geçti (6 dosya) |
+| Kabul kriterleri | 202 kriter; 165 tanesi otomatik doğrulanıyor ve hepsinin testi var; 37 tanesi yalnızca elle ya da komutla doğrulanır |
 | Kural testi kataloğu (`06`, Bölüm 9) | RT-01 – RT-25'in hepsinin testi var |
-| İş kuralı işaretleri | 132 iş kuralından 125 tanesinin kodda `// BR-…` işareti var; kalan 7 tanesi yapılmayan ikinci öncelikli işlere aittir |
+| İş kuralı işaretleri | 133 iş kuralından 126 tanesinin kodda `// BR-…` işareti var; kalan 7 tanesi yapılmayan ikinci öncelikli işlere aittir |
 | Doküman ve kod tutarlılığı | Dokuz karşılaştırmanın sekizinde fark yok; birinde fark var ve öğrencinin kararını bekliyor (Bölüm 6) |
-| Elle testler | Denenmedi; liste Bölüm 8'dedir |
+| Elle testler | Öğrenci 2 Ocak 2027'de başladı; ilk bulgu G-093'te düzeltildi (Bölüm 5). Liste Bölüm 8'dedir |
 | Hata ayıklama derlemesi (`flutter build apk --debug`) | 1 Ocak 2027'de üretildi |
-| Yayın derlemesi (`flutter build apk --release`) | 2 Ocak 2027'de üretildi: `build/app/outputs/flutter-apk/app-release.apk`, 76,5 MB; cihazda açılıp denenmedi |
+| Yayın derlemesi (`flutter build apk --release`) | 2 Ocak 2027'de üretildi (G-093 düzeltmesiyle yeniden derlendi): `build/app/outputs/flutter-apk/app-release.apk`, 76,5 MB |
 
 Otomatik testlerin sınırı: Flutter testlerindeki sahte veritabanı Security Rules uygulamaz; bu yüzden uygulamanın her kümedeki gerçek yazma ve sorguları ayrıca emülatörde kurallara karşı denenir (`firestore-tests/tests/05-app-flows.test.js`). Emülatör bileşik dizin istemez; dizinlerin doğruluğu yalnızca gerçek Firebase projesinde görülür. Ekran testleri çizimin görüntüsünü denetlemez; grafikli ekranlar ayrıca görüntü üretilerek gözle incelendi (G-076, G-086, G-087).
 
@@ -88,6 +88,8 @@ Otomatik testlerin sınırı: Flutter testlerindeki sahte veritabanı Security R
 | AC-3.14 | widget testi, elle | `test/widget/auth/app_session_test.dart` | Geçti (otomatik); elle denenmedi |
 | AC-3.15 | elle | — | Denenmedi |
 | AC-3.16 | birim testi, widget testi | `test/unit/auth/theme_mode_test.dart`<br>`test/widget/auth/app_session_test.dart` | Geçti |
+| AC-3.17 | birim testi, kural testi, elle | `firestore-tests/tests/05-app-flows.test.js`<br>`test/unit/auth/user_snapshot_filter_test.dart` | Geçti (otomatik); elle denenmedi |
+| AC-3.18 | widget testi | `test/widget/auth/app_session_test.dart` | Geçti |
 
 ### Küme 04 – Kullanıcı ve rol yönetimi
 
@@ -286,7 +288,7 @@ Otomatik testlerin sınırı: Flutter testlerindeki sahte veritabanı Security R
 
 | Kriter | Doğrulama | Test dosyası | Durum |
 |---|---|---|---|
-| AC-14.1 | komut | — | Geçti (2 Ocak 2027: `flutter analyze` 0 sorun; `flutter test` 670 test; kural testleri 97 test) |
+| AC-14.1 | komut | — | Geçti (2 Ocak 2027: `flutter analyze` 0 sorun; `flutter test` 675 test; kural testleri 98 test) |
 | AC-14.2 | elle | — | Geçti (denetim betiğiyle: 163 otomatik kriterin hepsinin testi var) |
 | AC-14.3 | elle | — | Geçti (denetim betiğiyle: RT-01 – RT-25) |
 | AC-14.4 | elle | — | Açık: bir fark öğrencinin kararını bekliyor (Bölüm 6) |
@@ -295,7 +297,7 @@ Otomatik testlerin sınırı: Flutter testlerindeki sahte veritabanı Security R
 | AC-14.7 | elle, kural testi | `firestore-tests/tests/06-isolation.test.js` | Geçti (otomatik); elle denenmedi |
 | AC-14.8 | elle | — | Geçti (bu doküman ve `traceability.md` yazıldı; `prompts/README.md` Bölüm 5 güncel) |
 | AC-14.9 | elle | — | Denenmedi |
-| AC-14.10 | elle | — | Denenmedi |
+| AC-14.10 | elle | — | Kısmen: 2 Ocak 2027'de yayın APK'sı öğrencinin telefonuna (Android 14) kuruldu ve giriş ekranının açıldığı görüldü; G-093 düzeltmesini içeren yeni derleme üretildi, kurulumu ve denenmesi öğrencide |
 
 ## 3. Kural testleri (RT-01 – RT-25)
 
@@ -328,11 +330,11 @@ Otomatik testlerin sınırı: Flutter testlerindeki sahte veritabanı Security R
 | RT-24 pasifleştirilmiş kullanıcı kendi users kaydı dışında okuyamaz ve yazamaz | `firestore-tests/tests/01-users-roles-gyms.test.js` | Geçti |
 | RT-25 kaydın gymId alanı başka bir salona çevrilemez | `firestore-tests/tests/02-membership-visits.test.js` | Geçti |
 
-Bunlara ek olarak 71 olumlu ve yalıtım senaryosu vardır; adları rolle başlar ("Üye: …", "Antrenör: …", "Salon yöneticisi: …", "Platform yöneticisi: …").
+Bunlara ek olarak 72 olumlu ve yalıtım senaryosu vardır; adları rolle başlar ("Üye: …", "Antrenör: …", "Salon yöneticisi: …", "Platform yöneticisi: …").
 
 ## 4. İş kuralları ve test senaryoları
 
-Modül dokümanlarındaki 132 iş kuralının 125 tanesi kodda `// BR-…` açıklamasıyla işaretlidir. İşareti olmayanlar:
+Modül dokümanlarındaki 133 iş kuralının 126 tanesi kodda `// BR-…` açıklamasıyla işaretlidir. İşareti olmayanlar:
 
 | Kural | Açıklama | Neden |
 |---|---|---|
@@ -382,6 +384,8 @@ Geliştirme sırasında bulunan hatalar, sapmalar ve düzeltmeleri prompt günl�
 | G-089 | Doküman ve kod tutarlılık denetimi (P-14.2) | (9) Dosya başlıkları ↔ "Çıktılar": 327 kod dosyasının hepsinin ilk satırında prompt numarası var (AC-14.5 sağlanıyor). Ancak 74 dosyanın başlığında adı geçen bir kümenin "Çıktılar" bölümü o dosyayı saymıyor (toplam 89 dosya–küme çifti; 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 12, 13 ve 14 numaralı kümelerde). Çoğu iki türdendir: sonraki bir kümenin değiştirdiği ortak dosyalar (`app_router.dart`, `app_constants.dart`, `date_utils.dart`, repository'ler gibi) ve "Çıktılar"da klasörüyle değil genel ifadeyle anılan test ve yardımcı dosyaları. Ayrıntılı liste test raporunda yer alacak. |
 | G-091 | Test raporu ve izlenebilirlik (P-14.4) | İzlenebilirlik tablosu gözden geçirilirken görüldü: FR-APT-04 (`docs/02`, birinci öncelik) "üye antrenörün profilini, puan ortalamasını ve yorumlarını görür" der; `docs/prompts/08` ise S16 ve S17'deki puan ortalaması ve yorumları ikinci öncelikli P-8.8'e bırakır ve P-8.8 uygulanmamıştır. Gereksinim kısmen karşılanıyor; tabloda "Kısmen" olarak işaretlendi ve açık sorunlara yazıldı. İki doküman çeliştiği için düzeltme yapılmadı; öğrencinin kararı bekleniyor. |
 | G-092 | Teslim paketi (P-14.5) | Bu kaydın commit'inde (`bea52fc`) üretilen test raporuna yanlış bir satır girdi: tutarlılık denetimi "`route_names.dart` ↔ `docs/05` Bölüm 8: 1 fark" diyordu. Fark gerçek değildi: `docs/05`'te S43 satırının öncelik hücresine eklenen "yapılmadı" notu, denetim betiğinin o satırı tanımasını engellemişti. Betik düzeltildi, rapor yeniden üretildi ve düzeltme ayrı bir commit'le gönderildi; rota karşılaştırmasında fark yoktur (43 ekran). |
+| G-093 | Elle testte bulunan hata: yeni kayıtta "kurulum tamamlanmadı" ekranı (P-14.3) | Hata gerçekti ve küme 03'ün kodundaydı. Kayıt sırasında uygulama `users` kaydını yazar; Firestore bu yazmayı sunucuya ulaşmadan önce yerel olarak bildirir. Uygulama o anda kullanıcıyı "hazır" sayıp rol kaydını (`roles/member`) dinlemeye başlıyordu. Security Rules ise her istekte kullanıcının sunucudaki kaydına bakar; kayıt henüz sunucuda olmadığı için okuma reddediliyordu. Kurulum kapısı bu okuma hatasını "rol kaydı yok" sanıyor ve kurulum mesajını gösteriyordu; reddedilen dinleme yeniden denenmediği için ekran öyle kalıyordu. Uygulama kapatılıp açılınca (kayıt artık sunucuda olduğu için) sorun görünmüyordu. Sahte veritabanı kural uygulamadığı ve gecikme üretmediği için hiçbir otomatik test bunu yakalamamıştı; 30 Aralık'taki ilk denemede de roller henüz yüklü olmadığından aynı ekran "doğru" görünmüştü. |
+| G-093 | Elle testte bulunan hata: yeni kayıtta "kurulum tamamlanmadı" ekranı (P-14.3) | (1) Tarayıcı eklentisi bağlı olmadığı için Firebase konsoluna bakılamadı; neden, kod ve kurallar okunarak ve emülatörde denenerek bulundu. (2) Bu düzeltme sırasında kendi yaptığım bir bozukluk fark edildi: P-13.1 ve P-14.1'de dört dosyanın ilk satırına prompt numarası eklerken aralık gösterimi ("P-4.1 – P-4.3" gibi) yanlış yerden bölünmüştü (`user_repository.dart`, `membership_repository.dart`, `appointment_repository.dart`, `gym_repository.dart`). Başlıklar düzeltildi. |
 
 ## 6. Doküman ve kod tutarlılık denetimi (P-14.2)
 
@@ -395,7 +399,7 @@ Geliştirme sırasında bulunan hatalar, sapmalar ve düzeltmeleri prompt günl�
 | route_names.dart ↔ docs/05 Bölüm 8 (kod 43 ekran, doküman 43) | Fark yok |
 | firestore.indexes.json ↔ docs/04 Bölüm 7 (dosya 34, doküman 34) | Fark yok |
 | pubspec.yaml paketleri ↔ docs/03 Bölüm 9 (pubspec 15, doküman 15) | Fark yok |
-| Dosyaların ilk satırındaki prompt numarası ↔ "Çıktılar" (327 dosya; başlığı olan 327, olmayan 0) | 13 fark (aşağıda) |
+| Dosyaların ilk satırındaki prompt numarası ↔ "Çıktılar" (328 dosya; başlığı olan 328, olmayan 0) | 13 fark (aşağıda) |
 
 Fark: aşağıdaki dosyaların ilk satırında adı geçen kümenin "Çıktılar" bölümü o dosyayı saymıyor. Prompt gereği düzeltilmedi; öğrencinin kararı bekleniyor. Öneri: dosya başlıkları doğrudur; kümelerin "Çıktılar" bölümüne bu dosyalar eklenmelidir.
 
@@ -411,7 +415,7 @@ Fark: aşağıdaki dosyaların ilk satırında adı geçen kümenin "Çıktılar
 - küme 10 Çıktılar'ında geçmeyen 9 dosya: `lib/core/utils/date_utils.dart`, `lib/core/utils/supplement_utils.dart`, `lib/providers/workout/catalog_providers.dart`, `lib/repositories/exercise_repository.dart`, `lib/screens/common/catalog_exercises_tab.dart`, `lib/screens/common/catalog_list.dart`, `lib/screens/common/catalog_supplements_tab.dart`, `lib/screens/trainer/client_supplement_plans_tab.dart`, `lib/screens/trainer/program_editor_screen.dart`
 - küme 12 Çıktılar'ında geçmeyen 2 dosya: `lib/repositories/trainer_profile_repository.dart`, `test/repositories/batch_helpers_test.dart`
 - küme 13 Çıktılar'ında geçmeyen 13 dosya: `lib/core/router/route_names.dart`, `lib/core/utils/date_utils.dart`, `lib/core/utils/measurement_utils.dart`, `lib/repositories/appointment_repository.dart`, `lib/repositories/gym_application_repository.dart`, `lib/repositories/gym_repository.dart`, `lib/repositories/gym_visit_repository.dart`, `lib/repositories/membership_repository.dart`, `lib/repositories/payment_repository.dart`, `lib/repositories/trainer_client_repository.dart`, `lib/repositories/user_repository.dart`, `lib/widgets/async_value_view.dart`, `test/unit/measurement/measurement_test.dart`
-- küme 14 Çıktılar'ında geçmeyen 8 dosya: `lib/core/router/route_names.dart`, `lib/providers/dashboard/gym_home_providers.dart`, `lib/providers/dashboard/report_providers.dart`, `lib/repositories/appointment_repository.dart`, `lib/repositories/trainer_review_repository.dart`, `lib/screens/common/role_navigation.dart`, `lib/screens/member/member_home_screen.dart`, `firestore-tests/tests/06-isolation.test.js`
+- küme 14 Çıktılar'ında geçmeyen 12 dosya: `lib/core/router/route_names.dart`, `lib/providers/dashboard/gym_home_providers.dart`, `lib/providers/dashboard/report_providers.dart`, `lib/repositories/appointment_repository.dart`, `lib/repositories/trainer_review_repository.dart`, `lib/repositories/user_repository.dart`, `lib/screens/auth/setup_screen.dart`, `lib/screens/common/role_navigation.dart`, `lib/screens/member/member_home_screen.dart`, `test/unit/auth/user_snapshot_filter_test.dart`, `test/widget/auth/app_session_test.dart`, `firestore-tests/tests/06-isolation.test.js`
 
 ## 7. Bilinen açık sorunlar ve kapsam dışı bırakılanlar
 
@@ -419,7 +423,7 @@ Fark: aşağıdaki dosyaların ilk satırında adı geçen kümenin "Çıktılar
 
 | No | Sorun | Etkisi |
 |---|---|---|
-| 1 | `memberships` için eklenen `gymId, createdAt` dizini (G-082) gerçek Firebase projesine yüklenmedi | Yüklenene kadar rapor ekranında "Yeni üyelik" özeti ile "Yeni üyelikler" ve "Pakete göre satış" raporları hata gösterir; diğer raporlar çalışır |
+| 1 | `memberships` için eklenen `gymId, createdAt` dizini (G-082) 2 Ocak 2027'de öğrencinin onayıyla gerçek Firebase projesine yüklendi; dizinin hazır ("Etkin") olduğu doğrulanmadı | Dizin hazır olana kadar rapor ekranında "Yeni üyelik" özeti ile "Yeni üyelikler" ve "Pakete göre satış" raporları hata gösterebilir; diğer raporlar çalışır |
 | 2 | Elle testlerin hiçbiri yapay zekâ aracı tarafından denenmedi (Bölüm 8) | Gerçek cihazda kamera ile QR okutma, iki cihazla aynı saate randevu ve uçtan uca akışlar öğrencinin denemesini bekliyor |
 | 3 | BR-SUP-09 ve BR-APT-17 kısmen uygulandı: kapatılan modülün menü öğeleri ve üye ana sayfası kartı gizlenir; S26'daki Takviye sekmesi, S28 ve katalogdaki takviye sekmesi gizlenmez | Modül kapatma arayüzü ikinci öncelikli olduğu (P-5.6) ve yazılmadığı için uygulama içinden oluşmaz; yalnızca salon kaydı Firebase konsolundan değiştirilirse görülür |
 | 4 | BR-APT-13: üyenin antrenör ilişkisini kendisinin sonlandırması için ekran tanımlı değil | İlişkiyi antrenör ya da salon yöneticisi sonlandırabilir; üye sonlandıramaz |
@@ -469,7 +473,7 @@ Ekran kataloğundaki tek ikinci öncelikli ekran S43 "İşlem kayıtları"dır; 
 
 ## 8. Elle test listesi
 
-Bu bölüm öğrencinin uygulama üzerinde adım adım izleyeceği listedir. Buradaki hiçbir adım yapay zekâ aracı tarafından denenmedi; "Sonuç" sütunu öğrenci denedikçe doldurulur (Geçti, Kaldı ya da boş).
+Bu bölüm öğrencinin uygulama üzerinde adım adım izleyeceği listedir. H-1 dışındaki hiçbir adım yapay zekâ aracı tarafından denenmedi; "Sonuç" sütunu öğrenci denedikçe doldurulur (Geçti, Kaldı ya da boş).
 
 ### 8.1 Test hesapları ve hazırlık
 
@@ -487,7 +491,7 @@ Hesaplar uygulamadan kayıt olunarak oluşturulur; şifreler hiçbir dosyaya yaz
 
 | No | Adım | Beklenen | Sonuç |
 |---|---|---|---|
-| H-1 | Yeni dizini ve kuralları yükle: `firebase deploy --only firestore --project yenifit-4b11b` | Yükleme hatasız biter; Firebase konsolunda `memberships` için `gymId, createdAt` dizini "Etkin" olur | |
+| H-1 | Yeni dizin ve kurallar yüklenir: `firebase deploy --only firestore --project yenifit-4b11b` | Yükleme hatasız biter; Firebase konsolunda `memberships` için `gymId, createdAt` dizini "Etkin" olur | Yükleme yapıldı (2 Ocak 2027, öğrencinin onayıyla); dizinin "Etkin" olduğu konsoldan bakılacak |
 | H-2 | `flutter emulators --launch YeniFit_Pixel_8`, sonra `flutter run` | Uygulama giriş ekranıyla açılır | |
 | H-3 | PY hesabını kayıt et; Firebase konsolunda `users/{uid}` kaydının `role` alanını `super_admin` yap | Uygulama "İlk kurulum" ekranını gösterir | |
 | H-4 | PY: "Varsayılan rolleri yükle" | Yönetici ana sayfası açılır; `roles` koleksiyonunda dört kayıt oluşur | |
@@ -558,7 +562,7 @@ Aynı yalıtım Security Rules düzeyinde kural testleriyle doğrulandı (`fires
 
 ### 8.5 "Elle" işaretli kabul kriterleri
 
-74 kabul kriteri "elle" işaretlidir. Otomatik testi de olanların otomatik kısmı Bölüm 2'de "Geçti" olarak yer alır; aşağıdaki "Elle sonuç" sütunu öğrencinin uygulamada denemesini bekler.
+75 kabul kriteri "elle" işaretlidir. Otomatik testi de olanların otomatik kısmı Bölüm 2'de "Geçti" olarak yer alır; aşağıdaki "Elle sonuç" sütunu öğrencinin uygulamada denemesini bekler.
 
 | Kriter | Açıklama | Otomatik kısım | Elle sonuç |
 |---|---|---|---|
@@ -579,6 +583,7 @@ Aynı yalıtım Security Rules düzeyinde kural testleriyle doğrulandı (`fires
 | AC-3.12 | Dört rolün her biri `docs/05` Bölüm 3'teki alt menüyü görür (TC-AUTH-11); sekme ve menü öğeleri yetkiye, salona ve salonun açık modüllerine göre süzülür. | Geçti | |
 | AC-3.14 | `roles` boşken platform yöneticisi rolleri yükleyebilir; diğer kullanıcılar kurulum mesajını görür (BR-AUTH-07). | Geçti | |
 | AC-3.15 | İnternet kapalıyken giriş denemesi bağlantı hatası mesajı gösterir; uygulama çökmez (TC-AUTH-12). | — | |
+| AC-3.17 | Yeni kayıtta `users` kaydı sunucuya ulaşmadan (yerel yazma beklerken) `watchUser` kullanıcıyı yaymaz; sunucu onayladığında yayar. Sunucuda kaydı olmayan oturumun rol kaydı okuması kurallarca reddedilir, kayıt yazılınca kabul edilir (BR-AUTH-09, TC-AUTH-15). | Geçti | |
 | AC-4.1 | Profilde ad ve telefon değiştirilip kaydedilince kayıt güncellenir ve ad uygulamada yeni hâliyle görünür (TC-USR-01). | — | |
 | AC-4.4 | Platform yöneticisi bir üyeyi platform yöneticisi yapınca kullanıcı yeniden giriş yapmadan yönetici ana sayfasını görür ve işlem kaydı oluşur (TC-USR-03). | — | |
 | AC-4.6 | Pasifleştirilen kullanıcı uygulamadan atılır; etkinleştirilince yeniden girebilir (TC-USR-05). | — | |
