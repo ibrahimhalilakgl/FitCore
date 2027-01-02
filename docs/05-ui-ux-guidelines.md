@@ -101,7 +101,7 @@ Aşağıdaki bileşenler `lib/widgets/` altında bir kez yazılır ve tüm ekran
 | `FilterChipsBar` | Yatay kaydırılan süzgeç etiketleri |
 | `ConfirmDialog` | Başlık, açıklama, "Vazgeç" ve işlem düğmesinden oluşan onay penceresi |
 
-Bir modüle özgü olup birden fazla ekranda kullanılan bileşenler de bu klasörde durur ve ilgili prompt kümesinin "Çıktılar" bölümünde listelenir: ölçüm görünümü ve formu (`MeasurementView`, S21 ve S26), bildirim zili (`NotificationBell`, dört ana sayfa), ana sayfa kartı ve kart ızgarası (`DashboardCard`, `AsyncDashboardCard`, `DashboardGrid`, `SuspendedGymBanner`; dört ana sayfa ve rapor ekranı).
+Bir modüle özgü olup birden fazla ekranda kullanılan bileşenler de bu klasörde durur ve ilgili prompt kümesinin "Çıktılar" bölümünde listelenir: ölçüm görünümü ve formu (`MeasurementView`, S21 ve S26), bildirim zili (`NotificationBell`, dört ana sayfa), ana sayfa kartı ve kart ızgarası (`DashboardCard`, `AsyncDashboardCard`, `DashboardGrid`, `SuspendedGymBanner`; dört ana sayfa ve rapor ekranı), çubuk ve çizgi grafik (`SimpleBarChart`, `SimpleLineChart`; yönetici ana sayfası ve rapor ekranı).
 
 ## 5. Yükleniyor, hata ve boş durumlar
 
@@ -258,6 +258,7 @@ Ekleme ve düzenleme formlarının bir kısmı ayrı ekran değil, ilgili ekran�
 |---|---|---|
 | Tarih | Gün ay yıl | 9 Aralık 2026 |
 | Kısa tarih | `dd.MM.yyyy` | 09.12.2026 |
+| Ay | Kısa ay adı ve yıl (grafik ekseni) | Ara 2026 |
 | Saat | 24 saat | 14:30 |
 | Tarih ve saat | Gün ay, saat | 9 Aralık 14:30 |
 | Para | Binlik nokta, ondalık virgül, sonda simge | 1.500,00 ₺ |

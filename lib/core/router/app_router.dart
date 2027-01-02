@@ -7,6 +7,7 @@ import '../../models/enums.dart';
 import '../../providers/auth/auth_providers.dart';
 import '../../providers/user/user_providers.dart';
 import '../../screens/admin/admin_shell.dart';
+import '../../screens/admin/admin_home_screen.dart';
 import '../../screens/admin/gym_applications_screen.dart';
 import '../../screens/admin/gyms_screen.dart';
 import '../../screens/admin/roles_screen.dart';
@@ -241,6 +242,8 @@ Widget _screenFor(AppRoute route, GoRouterState state) {
   if (route == Routes.trainerHome) return const TrainerHomeScreen();
   // P-13.4
   if (route == Routes.gymHome) return const GymHomeScreen();
+  // P-13.5
+  if (route == Routes.adminHome) return const AdminHomeScreen();
   // P-6.7
   if (route == Routes.membership) return const MembershipScreen();
   // P-7.3

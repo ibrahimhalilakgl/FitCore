@@ -101,6 +101,8 @@ Ekran açıldığında BR-MBR-13 ve BR-MBR-11 uygulanır. Özel durum: paketi ol
 
 Özel durum: `roles` koleksiyonu boşsa kartlar yerine kurulum adımı gösterilir — "Varsayılan rolleri yükle" (`06`, Bölüm 8).
 
+Bekleyen başvuru sayısı sıfırdan büyükse sayının yanında "İnceleme bekliyor" etiketi yer alır (vurgu yalnızca renkle verilmez). "Salonlar" kartında etkin ve askıdaki sayılar ayrı ayrı yazar. "Son başvurular" satırında salon adı, başvuran, başvuru tarihi ve durum etiketi bulunur; başvuru yoksa "Henüz başvuru yok" yazar. Sayılar ekran aşağı çekildiğinde, bekleyen başvuru sayısı ayrıca son başvurular değiştiğinde yeniden sayılır.
+
 ### S37 – Salon raporları
 
 - Tarih aralığı seçici: Bu ay (varsayılan), Geçen ay, Son 3 ay, Özel aralık. "Bu ay" ayın ilk gününden bugüne; "Geçen ay" önceki ayın ilk gününden son gününe; "Son 3 ay" içinde bulunulan ay ile önceki iki ayı kapsar (iki ay öncesinin ilk gününden bugüne). Özel aralıkta başlangıç ve bitiş aynı gün olabilir.

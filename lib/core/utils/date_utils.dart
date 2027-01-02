@@ -1,4 +1,4 @@
-// P-1.3, P-8.3, P-10.3 – Tarih ve saat biçimleri (docs/05, Bölüm 10)
+// P-1.3, P-8.3, P-10.3, P-13.5 – Tarih ve saat biçimleri (docs/05, Bölüm 10)
 import 'package:intl/intl.dart';
 
 /// Biçimler cihazın diline göre değil her zaman tr_TR'ye göre üretilir.
@@ -13,6 +13,11 @@ abstract final class AppDateUtils {
   /// 09.12.2026
   static String shortDate(DateTime value) =>
       DateFormat('dd.MM.yyyy', locale).format(value);
+
+  // P-13.5
+  /// Ara 2026 (grafik ekseninde ay)
+  static String monthYear(DateTime value) =>
+      DateFormat('MMM y', locale).format(value);
 
   // P-10.3
   /// "4 Ocak 2027 – 1 Mart 2027"; bitiş yoksa "Başlangıç: 4 Ocak 2027".

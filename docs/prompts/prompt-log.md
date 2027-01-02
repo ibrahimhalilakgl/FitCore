@@ -1211,3 +1211,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Tasarım notları** | "İçeride" salon kaydını, "Etkin üye" salonun üyelik listesini, "Bu ayın geliri" ayın ödemelerini canlı dinler. "Bugünkü giriş" toplama sorgusuyla sayılır ve salonun doluluk sayacı değiştiğinde (giriş ya da çıkış yapıldığında) yeniden sayılır; böylece sayım sorgusu kullanılırken kart güncel kalır. Etkin üye sayısı yalnızca durum alanına bakmaz: bitişi geçmiş üyelik sayılmaz. "Üyelik bekleyenler" hiç üyelik kaydı olmayan üyeleri, "Yakında bitecekler" bitişine 7 gün ya da az kalanları gösterir; ikisi de üyeler listesinin satır hesabını (`MemberRows`) yeniden kullanır. Ekran açıldığında üyelik modülünün iki toplu güncellemesi tetiklenir. Ölçüm, program ve takviye verisi bu ekranda kullanılmaz (BR-DSH-08). |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/dashboard-reporting.md` Bölüm 4 (S29): liste kartlarının satır davranışı, "+n kişi daha", veri yokken gösterilen metinler ve sayımın ne zaman yenilendiği eklendi. |
+
+### G-086 — Yönetici ana sayfası (P-13.5)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-13.5 (`docs/prompts/13-dashboard-reporting.md`) |
+| **Verilen komut** | Küme 13, sıradaki prompt. |
+| **Çıktı** | `lib/widgets/report_charts.dart` (`SimpleBarChart`, `SimpleLineChart`); `lib/providers/dashboard/admin_home_providers.dart`; `lib/screens/admin/admin_home_screen.dart` (S38); `date_utils.dart` içine `monthYear`; `app_router.dart` bağlantısı. Test: `test/widget/dashboard/admin_home_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 5 test: AC-13.6, AC-13.13). Dört ana sayfa gerçek yazı tipiyle görüntü olarak üretilip gözle incelendi (360 dp; yönetici ana sayfası 840 dp'de de); kusur görülmedi. Geçici test depoya girmedi. Gerçek cihazda denenmedi. |
+| **Tasarım notları** | Sayılar toplama sorgularıyla okunur: bekleyen başvuru, etkin ve askıdaki salon, toplam kullanıcı ve dört rolün kullanıcı sayısı; kayıtlar indirilmez. Bekleyen başvuru sayısı, canlı dinlenen son başvurular değiştiğinde yeniden sayılır. Vurgu yalnızca renkle verilmez: sayının yanında "İnceleme bekliyor" etiketi yer alır. Role göre dağılım grafiğinde dört rol adı da yazar; uzun adlar iki satıra bölünür. Grafik bileşenleri rapor ekranında da kullanılacak biçimde ortak yazıldı; dikey eksen, ölçüm grafiğinde bulunan kusur tekrarlanmasın diye yuvarlak aralıklarla ve yaklaşık dört çizgiyle çizilir. `roles` kaydı yokken kurulum adımını uygulamanın tamamını saran kurulum kapısı (`SetupGate`, P-3.6) göstermeye devam eder; bu ekranda ek iş gerekmedi. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/05` Bölüm 4 ve 10: grafik bileşenleri ve eksendeki ay biçimi ("Ara 2026") eklendi. `docs/modules/dashboard-reporting.md` Bölüm 4 (S38): vurgu etiketi, kartların içeriği, veri yokken gösterilen metin ve sayımların ne zaman yenilendiği eklendi. `docs/prompts/13-dashboard-reporting.md`: Çıktılar'a `report_charts.dart` eklendi. |
