@@ -62,7 +62,7 @@ yenifit/                              depo kökü = Flutter projesi
 │   │   ├── errors/                   app_failure.dart, failure_mapper.dart
 │   │   ├── router/                   app_router.dart, route_names.dart, route_guard.dart
 │   │   ├── theme/                    app_theme.dart, theme_colors.dart, spacing.dart
-│   │   └── utils/                    date_utils.dart, formatters.dart, validators.dart, user_rules.dart, gym_rules.dart, membership_utils.dart, visit_utils.dart, slot_utils.dart, workout_utils.dart, supplement_utils.dart, measurement_utils.dart, announcement_utils.dart
+│   │   └── utils/                    date_utils.dart, formatters.dart, validators.dart, user_rules.dart, gym_rules.dart, membership_utils.dart, visit_utils.dart, slot_utils.dart, workout_utils.dart, supplement_utils.dart, measurement_utils.dart, announcement_utils.dart, report_limits.dart
 │   ├── models/                       koleksiyon başına bir dosya ve enums.dart
 │   ├── services/                     auth_service.dart, firebase_providers.dart, preferences_provider.dart
 │   ├── repositories/                 koleksiyon başına bir dosya

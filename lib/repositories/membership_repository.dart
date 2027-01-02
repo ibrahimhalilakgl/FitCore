@@ -1,7 +1,8 @@
-// P-6.3 – P-6.5, P-6.7, P-7.4 – `memberships` koleksiyonunun veri erişimi
+// P-6.3, P-13.1 – P-6.5, P-6.7, P-7.4 – `memberships` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/report_limits.dart';
 import '../core/constants/collections.dart';
 import '../core/constants/notification_texts.dart';
 import '../core/errors/app_failure.dart';
@@ -560,5 +561,29 @@ class MembershipRepository {
       targetId: membership.id,
       summary: '${membership.memberName} üyeliği yeniden başlatıldı',
     );
+  }
+
+  // P-13.1
+  /// Salonda [from] (dahil) ile [to] (hariç) arasında verilen üyelikler,
+  /// yeniden eskiye; "Yeni üyelikler" ve "Pakete göre satış" raporlarında
+  /// kullanılır.
+  // BR-DSH-07
+  Future<List<Membership>> fetchCreatedBetween({
+    required String gymId,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    try {
+      final snapshot = await _memberships
+          .where('gymId', isEqualTo: gymId)
+          .where('createdAt', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+          .where('createdAt', isLessThan: Timestamp.fromDate(to))
+          .orderBy('createdAt', descending: true)
+          .limit(ReportLimits.queryLimit)
+          .get();
+      return ReportLimits.ensureWithin(_fromSnapshot(snapshot));
+    } catch (error) {
+      throw mapFailure(error);
+    }
   }
 }

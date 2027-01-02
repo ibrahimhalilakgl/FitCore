@@ -1,7 +1,8 @@
-// P-6.6 – `payments` koleksiyonunun veri erişimi
+// P-6.6, P-13.1 – `payments` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/report_limits.dart';
 import '../core/constants/collections.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
@@ -81,8 +82,10 @@ class PaymentRepository {
           .where('paidAt', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
           .where('paidAt', isLessThan: Timestamp.fromDate(to))
           .orderBy('paidAt', descending: true)
+          // P-13.1: bir rapor sorgusu en fazla 2000 kayıt okur (BR-DSH-07).
+          .limit(ReportLimits.queryLimit)
           .get();
-      return _fromSnapshot(snapshot);
+      return ReportLimits.ensureWithin(_fromSnapshot(snapshot));
     } catch (error) {
       throw mapFailure(error);
     }
@@ -173,5 +176,22 @@ class PaymentRepository {
     } catch (error) {
       throw mapFailure(error);
     }
+  }
+
+  // P-13.1
+  /// Salonun [from] anından sonraki ödemeleri, yeniden eskiye; canlı dinlenir.
+  /// Salon ana sayfasındaki "Bu ayın geliri" kartı ayın ilk anını verir.
+  Stream<List<Payment>> watchGymPaymentsSince({
+    required String gymId,
+    required DateTime from,
+  }) {
+    return _payments
+        .where('gymId', isEqualTo: gymId)
+        .where('paidAt', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+        .orderBy('paidAt', descending: true)
+        .limit(ReportLimits.queryLimit)
+        .snapshots()
+        .map(_fromSnapshot)
+        .handleError((Object error) => throw mapFailure(error));
   }
 }

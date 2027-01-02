@@ -1,8 +1,9 @@
-// P-8.3 – P-8.7 – `appointments` ve `appointment_slots` koleksiyonlarının veri
+// P-8.3, P-13.1 – P-8.7 – `appointments` ve `appointment_slots` koleksiyonlarının veri
 // erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/report_limits.dart';
 import '../core/constants/collections.dart';
 import '../core/constants/notification_texts.dart';
 import '../core/errors/app_failure.dart';
@@ -630,5 +631,43 @@ class AppointmentRepository {
                 ..sort((a, b) => b.startAt.compareTo(a.startAt)),
         )
         .handleError((Object error) => throw mapFailure(error));
+  }
+
+  // P-13.1
+  /// Salonun [from] (dahil) ile [to] (hariç) arasında başlayan randevuları;
+  /// "Antrenör başına randevu" raporunda kullanılır.
+  // BR-DSH-07
+  Future<List<Appointment>> fetchGymAppointmentsBetween({
+    required String gymId,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    try {
+      final snapshot = await _appointments
+          .where('gymId', isEqualTo: gymId)
+          .where('startAt', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+          .where('startAt', isLessThan: Timestamp.fromDate(to))
+          .orderBy('startAt')
+          .limit(ReportLimits.queryLimit)
+          .get();
+      return ReportLimits.ensureWithin(_fromSnapshot(snapshot));
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-13.1
+  /// Antrenörün yanıt bekleyen talep sayısı; toplama sorgusuyla (count).
+  Future<int> countPendingRequests(String trainerId) async {
+    try {
+      final snapshot = await _appointments
+          .where('trainerId', isEqualTo: trainerId)
+          .where('status', isEqualTo: AppointmentStatus.pending.value)
+          .count()
+          .get();
+      return snapshot.count ?? 0;
+    } catch (error) {
+      throw mapFailure(error);
+    }
   }
 }

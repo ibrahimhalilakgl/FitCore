@@ -1,4 +1,4 @@
-// P-8.7 – `trainer_clients` koleksiyonunun veri erişimi
+// P-8.7, P-13.1 – `trainer_clients` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -164,6 +164,21 @@ class TrainerClientRepository {
         'endedAt': Timestamp.fromDate(now),
         'updatedAt': FieldValue.serverTimestamp(),
       });
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-13.1
+  /// Antrenörün etkin öğrenci sayısı; toplama sorgusuyla (count).
+  Future<int> countActiveClients(String trainerId) async {
+    try {
+      final snapshot = await _links
+          .where('trainerId', isEqualTo: trainerId)
+          .where('status', isEqualTo: ClientStatus.active.value)
+          .count()
+          .get();
+      return snapshot.count ?? 0;
     } catch (error) {
       throw mapFailure(error);
     }

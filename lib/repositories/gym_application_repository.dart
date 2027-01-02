@@ -1,4 +1,4 @@
-// P-5.1, P-5.2 – `gym_applications` koleksiyonunun veri erişimi
+// P-5.1, P-5.2, P-13.1 – `gym_applications` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -294,5 +294,35 @@ class GymApplicationRepository {
     } catch (error) {
       throw mapFailure(error);
     }
+  }
+
+  // P-13.1
+  /// Bekleyen başvuru sayısı; toplama sorgusuyla (count).
+  Future<int> countPending() async {
+    try {
+      final snapshot = await _applications
+          .where('status', isEqualTo: ApplicationStatus.pending.value)
+          .count()
+          .get();
+      return snapshot.count ?? 0;
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-13.1
+  /// En yeni [limit] başvuru, durumu ne olursa olsun; canlı dinlenir.
+  Stream<List<GymApplication>> watchLatest({int limit = 5}) {
+    return _applications
+        .orderBy('createdAt', descending: true)
+        .limit(limit)
+        .snapshots()
+        .map(
+          (snapshot) => [
+            for (final doc in snapshot.docs)
+              GymApplication.fromMap(doc.id, doc.data()),
+          ],
+        )
+        .handleError((Object error) => throw mapFailure(error));
   }
 }

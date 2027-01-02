@@ -9,6 +9,10 @@ abstract final class AppStrings {
   static const String save = 'Kaydet';
   static const String cancel = 'Vazgeç';
   static const String retry = 'Yeniden dene';
+
+  // P-13.1
+  static const String reportTooWide =
+      'Seçilen aralık çok geniş; daha kısa bir aralık seçin.';
   static const String approve = 'Onayla';
   static const String reject = 'Reddet';
   static const String cancelAction = 'İptal et';

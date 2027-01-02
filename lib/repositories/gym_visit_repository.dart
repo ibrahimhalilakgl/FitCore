@@ -1,7 +1,8 @@
-// P-7.2 – `gym_visits` koleksiyonunun veri erişimi
+// P-7.2, P-13.1 – `gym_visits` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/utils/report_limits.dart';
 import '../core/constants/collections.dart';
 import '../core/errors/app_failure.dart';
 import '../core/errors/failure_mapper.dart';
@@ -250,6 +251,48 @@ class GymVisitRepository {
       if (counter == open) return false;
       await _gym(gymId).update({'currentOccupancy': open});
       return true;
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-13.1
+  /// Salonun [from] (dahil) ile [to] (hariç) arasındaki giriş kayıtları;
+  /// "Girişler" raporunda kullanılır.
+  // BR-DSH-07
+  Future<List<GymVisit>> fetchVisitsBetween({
+    required String gymId,
+    required DateTime from,
+    required DateTime to,
+  }) async {
+    try {
+      final snapshot = await _visits
+          .where('gymId', isEqualTo: gymId)
+          .where('checkInAt', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+          .where('checkInAt', isLessThan: Timestamp.fromDate(to))
+          .orderBy('checkInAt', descending: true)
+          .limit(ReportLimits.queryLimit)
+          .get();
+      return ReportLimits.ensureWithin(_fromSnapshot(snapshot));
+    } catch (error) {
+      throw mapFailure(error);
+    }
+  }
+
+  // P-13.1
+  /// Salonun [from] anından sonraki giriş sayısı. Kayıtlar indirilmez;
+  /// Firestore'un toplama sorgusu (count) kullanılır.
+  Future<int> countVisitsSince({
+    required String gymId,
+    required DateTime from,
+  }) async {
+    try {
+      final snapshot = await _visits
+          .where('gymId', isEqualTo: gymId)
+          .where('checkInAt', isGreaterThanOrEqualTo: Timestamp.fromDate(from))
+          .count()
+          .get();
+      return snapshot.count ?? 0;
     } catch (error) {
       throw mapFailure(error);
     }

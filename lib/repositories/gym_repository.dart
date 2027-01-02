@@ -1,4 +1,4 @@
-// P-3.1, P-5.3 – P-5.5 – `gyms` koleksiyonunun veri erişimi
+// P-3.1, P-5.3, P-13.1 – P-5.5 – `gyms` koleksiyonunun veri erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -170,5 +170,19 @@ class GymRepository {
           return data == null ? null : Gym.fromMap(snapshot.id, data);
         })
         .handleError((Object error) => throw mapFailure(error));
+  }
+
+  // P-13.1
+  /// Verilen durumdaki salon sayısı; toplama sorgusuyla (count).
+  Future<int> countByStatus(GymStatus status) async {
+    try {
+      final snapshot = await _gyms
+          .where('status', isEqualTo: status.value)
+          .count()
+          .get();
+      return snapshot.count ?? 0;
+    } catch (error) {
+      throw mapFailure(error);
+    }
   }
 }

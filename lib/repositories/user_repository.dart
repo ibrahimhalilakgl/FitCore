@@ -1,4 +1,4 @@
-// P-3.1, P-4.1 – P-4.3, P-5.3, P-6.3, P-7.4 – `users` koleksiyonunun veri
+// P-3.1, P-4.1, P-13.1 – P-4.3, P-5.3, P-6.3, P-7.4 – `users` koleksiyonunun veri
 // erişimi
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -332,5 +332,20 @@ class UserRepository {
           return data == null ? null : AppUser.fromMap(snapshot.id, data);
         })
         .handleError((Object error) => throw mapFailure(error));
+  }
+
+  // P-13.1
+  /// Kullanıcı sayısı; [role] verilirse yalnızca o roldekiler. Kayıtlar
+  /// indirilmez; toplama sorgusu (count) kullanılır.
+  Future<int> countUsers({UserRole? role}) async {
+    try {
+      final Query<Map<String, dynamic>> query = role == null
+          ? _users
+          : _users.where('role', isEqualTo: role.value);
+      final snapshot = await query.count().get();
+      return snapshot.count ?? 0;
+    } catch (error) {
+      throw mapFailure(error);
+    }
   }
 }

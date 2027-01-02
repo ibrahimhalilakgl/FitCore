@@ -587,6 +587,7 @@ Tek alanlı dizinleri Firestore kendisi oluşturur. Aşağıdaki bileşik dizinl
 | `gym_applications` | `status`, `createdAt` ↓ | Başvurular, duruma göre |
 | `memberships` | `gymId`, `status`, `endDate` | Yakında bitecek ve süresi dolmuş üyelikler |
 | `memberships` | `memberId`, `startDate` ↓ | Üyenin üyelik geçmişi |
+| `memberships` | `gymId`, `createdAt` ↓ | Rapor: seçilen aralıkta verilen üyelikler |
 | `payments` | `gymId`, `paidAt` ↓ | Salon ödemeleri ve gelir raporu |
 | `payments` | `memberId`, `paidAt` ↓ | Üyenin ödemeleri |
 | `gym_visits` | `gymId`, `checkInAt` ↓ | Günün giriş listesi ve giriş raporu |

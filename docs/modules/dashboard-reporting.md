@@ -31,6 +31,7 @@ Hesaplama kuralları:
 - Sayım gereken yerde Firestore'un toplama sorgusu (`count`) kullanılır; kayıtların tamamı indirilmez.
 - Tutar toplamı ve güne göre dağılım için ilgili tarih aralığının kayıtları okunur ve istemcide toplanır. Rapor tarih aralığı en fazla 366 gündür; bir sorgu en fazla 2000 kayıt okur. Sınır aşılırsa "Seçilen aralık çok geniş; daha kısa bir aralık seçin." gösterilir.
 - Rapor hesapları `providers/dashboard/` altında saf işlevlerle yapılır ve birim testleriyle doğrulanır.
+- Sınırlar (`366` gün, `2000` kayıt) `core/constants/app_constants.dart` içindedir; repository, sınırı aşan sorguda hata verir.
 
 ## 4. Ekranlar
 
@@ -97,7 +98,7 @@ Ekran açıldığında BR-MBR-13 ve BR-MBR-11 uygulanır. Özel durum: paketi ol
 
 ### S37 – Salon raporları
 
-- Tarih aralığı seçici: Bu ay (varsayılan), Geçen ay, Son 3 ay, Özel aralık.
+- Tarih aralığı seçici: Bu ay (varsayılan), Geçen ay, Son 3 ay, Özel aralık. "Bu ay" ayın ilk gününden bugüne; "Geçen ay" önceki ayın ilk gününden son gününe; "Son 3 ay" içinde bulunulan ay ile önceki iki ayı kapsar (iki ay öncesinin ilk gününden bugüne). Özel aralıkta başlangıç ve bitiş aynı gün olabilir.
 - Özet kartları: toplam gelir, yeni üyelik sayısı, toplam giriş sayısı, tamamlanan randevu sayısı.
 - Grafikler ve tablolar:
 

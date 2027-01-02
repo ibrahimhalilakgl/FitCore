@@ -22,6 +22,12 @@ abstract final class AppConstants {
   /// Ayarlar ekranında gösterilen uygulama sürümü; pubspec.yaml ile aynıdır.
   static const String appVersion = '1.0.0';
 
+  // P-13.1
+  /// Rapor aralığının en fazla gün sayısı ve bir rapor sorgusunun okuyacağı
+  /// en fazla kayıt sayısı (BR-DSH-07).
+  static const int reportMaxDays = 366;
+  static const int reportMaxRecords = 2000;
+
   /// Uzun listelerde bir sayfada getirilen kayıt sayısı (docs/03, Bölüm 6).
   static const int pageSize = 20;
 
