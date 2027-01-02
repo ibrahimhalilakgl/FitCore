@@ -1108,3 +1108,18 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Karşılaşılan sorun** | (1) İki doküman çelişiyordu: `modules/notification.md` BR-NTF-02 şablonların `app_strings.dart` içinde durduğunu, `docs/03` Bölüm 3 ve P-12.1 ise `notification_texts.dart` içinde durduğunu söylüyordu. Mimari doküman ve prompt aynı dosyayı gösterdiği için modül dokümanı düzeltildi. (2) Koruma testi ilk hâlinde bütün `lib/` klasörünü tarıyordu ve `enums.dart` içindeki "Randevu iptal edildi" etiketine takıldı; bu bir bildirim başlığı değil, bildirim türünün adıdır. Tarama bildirim oluşturan katmanlarla sınırlandı. |
 | **Sonuç** | Kabul edildi; commit atıldı. |
 | **Doküman değişikliği** | `docs/modules/notification.md` BR-NTF-02: dosya adı `notification_texts.dart` oldu. `docs/prompts/02-database-implementation.md` P-2.6: `addToBatch` imzasındaki `title, body` yerine `text` yazıldı. |
+
+### G-079 — Bildirimler ekranı ve zil rozeti (P-12.2)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Kod üretimi |
+| **Prompt** | P-12.2 (`docs/prompts/12-notification.md`) |
+| **Verilen komut** | Küme 12, sıradaki prompt. |
+| **Çıktı** | `lib/repositories/notification_repository.dart` (ek: `watchNotifications`, `watchUnreadCount`, `markRead`, `markAllRead`, `delete`); `lib/providers/notification/notification_providers.dart`; `lib/screens/common/notifications_screen.dart` (S06); `lib/widgets/notification_bell.dart`; `app_router.dart` bağlantısı. Test: `test/unit/notification/notification_repository_test.dart`, `test/widget/notification/notifications_screen_test.dart`. |
+| **Doğrulama** | `flutter analyze`: 0 sorun. `flutter test`: tüm testler geçti (bu promptta eklenen 12 test: AC-12.4 – AC-12.7). Gerçek kurallara karşı doğrulama küme sonunda emülatör testleriyle yapılacak. |
+| **Tasarım notları** | Okunmamış sayısı ayrı bir canlı sorgudur (alıcı ve `isRead == false`); zil rozeti ve "Tümünü okundu yap" düğmesi aynı sayıyı kullanır. Okundu yapma isteği yalnızca `isRead` alanını içerir; kurallar alıcının başka alanı değiştirmesini reddeder (BR-NTF-04). "Tümünü okundu yap" okunmamışları tek toplu yazmada günceller; test, açılan toplu yazma sayısını sayarak bunu doğrular. Yana kaydırılan satır listeden hemen kalkar, silme isteği arkadan gider; silinemezse satır geri gelir. Zil, ana sayfalara küme 13'te yerleştirilecek. |
+| **Karşılaşılan sorun** | Sayfalama testi ilk çalıştırmada düştü: liste yalnızca ekrana sığan satırları çizdiği için 20 yerine 13 satır bulundu. Uygulamada kusur yoktu; testte ekran yükseltildi. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/modules/notification.md`: S06'ya "Daha fazla göster" ve düğmenin okunmamış yokken etkin olmadığı, BR-NTF-05'e Firestore'un toplu yazma sınırı notu eklendi. `docs/prompts/12-notification.md`: AC-12.5, AC-12.6 ve AC-12.7'nin doğrulama türleri "widget testi, elle" oldu. |

@@ -37,10 +37,10 @@ Bildirim oluşturma, diğer modüllerin kullandığı ortak bir yardımcı üzer
 
 ### S06 – Bildirimler
 
-- Kullanıcının bildirimleri yeniden eskiye listelenir; sayfa başına 20 kayıt.
+- Kullanıcının bildirimleri yeniden eskiye listelenir; sayfa başına 20 kayıt. Devamı "Daha fazla göster" ile gelir.
 - Satır: türe özgü simge, başlık, metin, göreli zaman; okunmamış bildirim kalın yazıyla ve nokta işaretiyle gösterilir.
 - Satıra dokununca bildirim okundu olur ve (Ö2) ilgili ekran açılır (Bölüm 5, "Açılan ekran" sütunu).
-- Üst çubukta "Tümünü okundu yap".
+- Üst çubukta "Tümünü okundu yap"; okunmamış bildirim yokken etkin değildir.
 - Satır yana kaydırılarak silinir.
 - Boş durum: "Bildiriminiz yok".
 
@@ -83,7 +83,7 @@ Okunmamış bildirim sayısı her ana sayfanın üst çubuğundaki zil simgesind
 | BR-NTF-02 | Bildirimin başlığı ve metni oluşturulurken yazılır ve sonradan değişmez. Metin şablonları tek yerde tutulur (`core/constants/notification_texts.dart`). |
 | BR-NTF-03 | Kullanıcı kendi yaptığı işlem için bildirim almaz; bildirim her zaman karşı tarafa gider. |
 | BR-NTF-04 | Alıcı bildirimde yalnızca `isRead` alanını değiştirebilir ve bildirimi silebilir. |
-| BR-NTF-05 | "Tümünü okundu yap" okunmamış bildirimleri tek toplu yazmada günceller. |
+| BR-NTF-05 | "Tümünü okundu yap" okunmamış bildirimleri tek toplu yazmada günceller. (Firestore bir toplu yazmada en fazla 500 işlem kabul eder; okunmamış sayısı 450'yi aşarsa 450'lik toplu yazmalara bölünür.) |
 | BR-NTF-06 | Okunmamış sayısı canlı dinlenir; yeni bildirim geldiğinde rozet yenileme gerektirmeden değişir. |
 | BR-NTF-07 | Bildirim gönderen ve alıcı aynı salonda olmalıdır; yalnızca platform yöneticisi her kullanıcıya bildirim gönderebilir. Bu kural Security Rules'ta uygulanır. |
 | BR-NTF-08 | Salon duyurusunu yalnızca o salonun yöneticisi, sistem duyurusunu (Ö2) yalnızca platform yöneticisi yayınlar, düzenler ve siler. |

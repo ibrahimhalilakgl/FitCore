@@ -78,9 +78,9 @@ değiştirdiğini raporda belirt.
 - **AC-12.2** `visibleTo`: üye `trainers` duyurusunu, antrenör `members` duyurusunu görmez; salon yöneticisi hepsini görür (BR-NTF-09, TC-NTF-02). — birim testi
 - **AC-12.3** `canPin`: üç sabit duyuru varken false döner (BR-NTF-10, TC-NTF-10). — birim testi
 - **AC-12.4** `markAllRead` okunmamış bildirimleri tek toplu yazmada günceller (BR-NTF-05). — birim testi
-- **AC-12.5** Üyeye üyelik verilince zil rozeti bir artar ve bildirim S06'da okunmamış görünür (TC-NTF-03). — elle
-- **AC-12.6** Bildirime dokununca okundu olur ve rozet azalır; "Tümünü okundu yap" rozeti kaldırır (TC-NTF-04, TC-NTF-05). — elle
-- **AC-12.7** Bildirim yana kaydırılarak silinir (TC-NTF-06). — elle
+- **AC-12.5** Üyeye üyelik verilince zil rozeti bir artar ve bildirim S06'da okunmamış görünür (TC-NTF-03). — widget testi, elle
+- **AC-12.6** Bildirime dokununca okundu olur ve rozet azalır; "Tümünü okundu yap" rozeti kaldırır (TC-NTF-04, TC-NTF-05). — widget testi, elle
+- **AC-12.7** Bildirim yana kaydırılarak silinir (TC-NTF-06). — widget testi, elle
 - **AC-12.8** Yalnızca üyelere yönelik sabitlenmiş duyuruyu üyeler en üstte görür, antrenörler görmez (TC-NTF-07). — elle
 - **AC-12.9** Başka salonun üyesi bu salonun duyurusunu görmez (TC-NTF-09). — elle
 - **AC-12.10** Olay denetimi: Ö2 olmayan her olay doğru alıcıda, doğru tür, başlık ve metinle bildirim oluşturur; sonuç raporda olay olay listelenmiştir (TC-NTF-11). — elle
