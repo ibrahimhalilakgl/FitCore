@@ -1285,3 +1285,17 @@ Her kayıtta şunlar bulunur: verilen komut, komuta girdi olan dokümanlar, üre
 | **Doğrulama** | Listedeki hiçbir adım yapay zekâ aracı tarafından denenmedi. Adımlar dokümanlardan ve yazılan ekranlardan çıkarıldı; öğrenci denedikçe sonuçları bildirecek, bulunan hatalar o zaman düzeltilecek. Akış 5.4'ün altıncı adımı (değerlendirme) ve akış 5.5'in "antrenmanını kaydeder" adımı ikinci öncelikli işlerdir ve yapılmamıştır; listede "kapsam dışı" olarak işaretlidir. |
 | **Sonuç** | Liste hazır; öğrencinin denemesi bekleniyor. |
 | **Doküman değişikliği** | `docs/test-report.md` oluşturuldu. |
+
+### G-091 — Test raporu ve izlenebilirlik (P-14.4)
+
+| | |
+|---|---|
+| **Tarih** | 2027-01-02 |
+| **Aşama** | Belgeleme |
+| **Prompt** | P-14.4 (`docs/prompts/14-testing.md`) |
+| **Verilen komut** | Küme 14, sıradaki prompt. |
+| **Çıktı** | `docs/test-report.md` (özet; 200 kabul kriterinin doğrulama türü, test dosyası ve durumu; RT-01 – RT-25; iş kuralı ve test senaryosu denetimi; bulunan hatalar ve düzeltmeleri; tutarlılık denetimi; bilinen açık sorunlar; kapsam dışı bırakılanlar; elle test listesi). `docs/traceability.md` (106 gereksinimin ekranı, kümesi, promptu ve durumu; kümelerin kodu, testi ve kabul kriterleri; ödevin zorunlu kriterleri). `docs/prompts/README.md` Bölüm 5: küme 14 satırı. |
+| **Doğrulama** | Raporlar yazılmadan hemen önce çalıştırıldı: `flutter analyze` 0 sorun; `flutter test` 670 test geçti; `cd firestore-tests && npm test` 97 test geçti. Raporda "Geçti" yalnızca bu çalıştırmalarda geçen testi olan kriter için yazıldı; elle denenmesi gereken her madde "denenmedi" olarak bırakıldı. İki doküman denetim verilerinden betikle üretildi; tablolar elle yazılmadığı için sayılar denetimle aynıdır. |
+| **Bulunan tutarsızlık** | İzlenebilirlik tablosu gözden geçirilirken görüldü: FR-APT-04 (`docs/02`, birinci öncelik) "üye antrenörün profilini, puan ortalamasını ve yorumlarını görür" der; `docs/prompts/08` ise S16 ve S17'deki puan ortalaması ve yorumları ikinci öncelikli P-8.8'e bırakır ve P-8.8 uygulanmamıştır. Gereksinim kısmen karşılanıyor; tabloda "Kısmen" olarak işaretlendi ve açık sorunlara yazıldı. İki doküman çeliştiği için düzeltme yapılmadı; öğrencinin kararı bekleniyor. |
+| **Sonuç** | Kabul edildi; commit atıldı. |
+| **Doküman değişikliği** | `docs/test-report.md` tamamlandı; `docs/traceability.md` oluşturuldu; `docs/prompts/README.md` Bölüm 5 güncellendi. |
